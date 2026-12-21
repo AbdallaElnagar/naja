@@ -1,5 +1,6 @@
 import { listSurahs } from '@/lib/quran';
 import { Badge } from '@/components/ui/badge';
+import { Search } from 'lucide-react';
 import { dict, formatNumber, getLocale } from '@/lib/i18n';
 
 export const metadata = { title: 'فهرس السور' };
@@ -17,6 +18,25 @@ export default async function QuranIndexPage() {
           <span className="numerals-ltr">{formatNumber(surahs.length, locale)}</span> {t['quran.subtitle']}
         </p>
       </div>
+      <form action="/quran/search" method="get" role="search" className="flex flex-wrap items-center gap-2">
+        <label className="flex min-w-0 flex-1 items-center gap-2 rounded-md border border-border bg-card px-3">
+          <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+          <input
+            type="search"
+            name="q"
+            placeholder={t['search.placeholder']}
+            aria-label={t['search.title']}
+            autoComplete="off"
+            className="h-11 w-full min-w-0 bg-transparent text-sm outline-none"
+          />
+        </label>
+        <button
+          type="submit"
+          className="inline-flex h-11 items-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90"
+        >
+          {t['search.submit']}
+        </button>
+      </form>
       <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {surahs.map((surah) => (
           <li key={surah.id}>

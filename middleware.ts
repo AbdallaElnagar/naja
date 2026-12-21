@@ -14,7 +14,7 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const surahMatch = pathname.match(/^\/quran\/([^/]+)\/?$/);
-  if (surahMatch) {
+  if (surahMatch && surahMatch[1] !== 'search') {
     const raw = decodeURIComponent(surahMatch[1]);
     const id = Number(raw);
     if (!/^\d+$/.test(raw) || !Number.isInteger(id) || id < 1 || id > 114) {
