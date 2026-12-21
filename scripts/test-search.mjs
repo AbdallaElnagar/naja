@@ -37,7 +37,17 @@ await page.screenshot({ path: `${outDir}/01-search-results.png`, fullPage: false
 results.push({ step: 'search-from-index', ...first });
 
 // 2) open the first result in the reader
-const href = await page.evaluate(() => document.querySelector('li a[href^="/quran/"]')?.getAttribute('href') ?? null);
+const href = await page.evaluate(() => {
+  const link = [...document.querySelectorAll('a')].find((a) => (a.getAttribute('href') ?? '').startsWith('/quran/') && a.getAttribute('href').includes('#ayah-'));
+  return link?.getAttribute('href') ?? null;
+});
+results.push({ step: 'first-result-href', href });
+if (!href) {
+  await page.screenshot({ path: `${outDir}/debug-no-link.png`, fullPage: true });
+  await browser.close();
+  console.log(JSON.stringify({ base, outDir, results }, null, 2));
+  process.exit(0);
+}
 await page.goto(`${base}${href}`, { waitUntil: 'networkidle0' });
 const reader = await page.evaluate(() => {
   const hash = location.hash;
