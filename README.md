@@ -70,7 +70,7 @@ licenses/               نصوص التراخيص (Tanzil notice, OFL fonts)
 
 ## قرارات وانحرافات موثّقة
 
-1. **مفيش Supabase متصل ولا Postgres server في البيئة.** الـmigrations بتتحقق على PGlite (Postgres 19 WASM) — 24 فحص. التطبيق بيقرأ `data/generated/quran.snapshot.json` المولّد من نفس الـpipeline، و`lib/quran.ts` هو المكان الوحيد اللي يتغيّر لما Supabase يتوصل.
+1. **الداتابيز الحقيقية متصلة الآن** (Supabase، 15 migration مطبَّقة، والبيانات مستوردة). الـmigrations بتتحقق محليًا على PGlite (Postgres 19 WASM) كـharness قبل التطبيق. التطبيق بيقرأ من Postgres لما `NEXT_PUBLIC_SUPABASE_URL` و`SUPABASE_SERVICE_ROLE_KEY` موجودين، ويرجع لملفات `data/generated/*.snapshot.json` لو مش موجودين — والفرق بينهم مكشوف من `/api/status`.
 2. **`bookmarks.entity_id` و`content_error_reports.entity_id` بقوا `text` مش `uuid`** — في المستند `entity_id uuid` مع `entity_type` فيه `'ayah'`، وid الآية عدد صحيح (1..6236)، فالـuuid مستحيل يشتغل. تم التصحيح مع تعليق في الـmigration.
 3. **`articles."references"` بين علامات تنصيص** — `REFERENCES` كلمة محجوزة في Postgres، مش ممكن تُستخدم كاسم عمود بدون quoting.
 4. **`ayahs.text_uthmani_simple` فاضل NULL** — محتاج ملف النص «البسيط» من Tanzil؛ مرفوض يتولّد محليًا (ده تعديل على النص).
@@ -78,3 +78,14 @@ licenses/               نصوص التراخيص (Tanzil notice, OFL fonts)
 6. **خط KFGQPC Uthmanic Hafs مش مستخدم** — المستند بيشترط استخدام الخط مع **نصه المطابق** من حزمة QuranEnc `Hafs_20`؛ إحنا مستوردين نص Tanzil، فاستخدام Amiri Quran هو الاختيار المتسق.
 7. **مفيش monorepo (pnpm/turborepo) في المرحلة 1** — مش محتاج قبل وجود تطبيق الموبايل و`packages/shared`.
 8. **shadcn primitives مكتوبة بنفس نمط shadcn** (button/card/badge) و`components.json` جاهز لـ`npx shadcn add` — الـCLI التفاعلي مش هيشتغل في البيئة دي.
+
+## المصادقة (Auth)
+
+- تسجيل / دخول / خروج بالبريد وكلمة المرور عبر Supabase Auth، وجلسة على السيرفر بكوكيز `HttpOnly` عن طريق `@supabase/ssr`، والتجديد في `middleware.ts`.
+- صفحة `/account` محمية: بتقرأ بروفايل المستخدم من `public.profiles` تحت RLS، وبتسمح بتعديل الاسم وتسجيل الخروج.
+- `/api/status` مسار قراءة فقط لإثبات إن النشر بيقرأ من الداتابيز: `dataSource` + عدّادات PostgREST حقيقية + `dbRoundTripMs` (وبيرجّع 503 لو الداتابيز وقعت).
+- التفاصيل وإعدادات لوحة Supabase وخطوات ما قبل الإطلاق: [`docs/auth.md`](docs/auth.md).
+
+### ⚠️ قبل الإطلاق العام
+
+**تأكيد البريد (Confirm email) مقفول حاليًا للسرعة، ولازم يترجع ON قبل ما الموقع يبقى للناس.** الخطوات في `docs/auth.md`.

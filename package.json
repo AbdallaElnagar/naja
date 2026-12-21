@@ -15,9 +15,11 @@
     "test:repos": "tsx scripts/test-repos.mjs",
     "compare:prayer-times": "node scripts/compare-prayer-times.mjs",
     "supabase:build": "node scripts/build-apply-all.mjs",
-    "supabase:test": "node scripts/test-apply-all.mjs"
+    "supabase:test": "node scripts/test-apply-all.mjs",
+    "test:auth": "node scripts/test-auth.mjs"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.7.0",
     "@supabase/supabase-js": "^2.120.1",
     "adhan": "^4.4.6",
     "class-variance-authority": "^0.7.1",
