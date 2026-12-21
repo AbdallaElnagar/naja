@@ -18,7 +18,8 @@
     "supabase:test": "node scripts/test-apply-all.mjs",
     "test:auth": "node scripts/test-auth.mjs",
     "test:state": "node scripts/test-user-state.mjs",
-    "test:admin": "node scripts/test-admin.mjs"
+    "test:admin": "node scripts/test-admin.mjs",
+    "test:roles": "node scripts/test-role-delete.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.7.0",
