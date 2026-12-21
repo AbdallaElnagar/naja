@@ -31,15 +31,17 @@
 |---|---|
 | Authentication → Sign In / Providers → Email | Email provider = ON، **Confirm email = OFF** (مؤقتًا)، Allow new users to sign up = ON |
 | Authentication → URL Configuration → Site URL | `https://naja-ten.vercel.app` |
-| Authentication → URL Configuration → Redirect URLs | `https://naja-ten.vercel.app/**`، `http://localhost:3000/**` |
+| Authentication → URL Configuration → Redirect URLs | **الإنتاج:** `https://naja-ten.vercel.app/auth/callback` (مسار محدد، مش wildcard). **التطوير:** `http://localhost:3000/**` |
 
 ## ⚠️ قبل الإطلاق العام — إلزامي
 
 **تأكيد البريد لازم يترجع ON.** حاليًا مقفول للسرعة في التطوير، ومعناه إن أي حد يقدر يسجّل بأي بريد حتى لو مش بتاعه. قبل ما الموقع يبقى للناس:
 
 1. Authentication → Sign In / Providers → Email → **Confirm email = ON** → Save.
-2. Authentication → Email Templates → راجع قالب «Confirm signup» (عربي).
-3. جرّب الدورة كاملة: تسجيل → استلام رابط → `/auth/callback` → جلسة → `/account`.
+   لو الإيميل لسه مش جاهز، الحل المؤقت هو **قفل التسجيل** بدل سيبانه مفتوح: نفس الصفحة → **Allow new users to sign up = OFF** (الدخول للحسابات الموجودة بيفضل شغال).
+2. Authentication → URL Configuration → Redirect URLs: اتأكد إن الإنتاج فيه `https://naja-ten.vercel.app/auth/callback` بالمسار المحدد، وشيل `https://naja-ten.vercel.app/**` (الـwildcard بيسمح بأي مسار كهدف تحويل، وده مش محتاجينه).
+3. Authentication → Email Templates → راجع قالب «Confirm signup» (عربي).
+4. جرّب الدورة كاملة: تسجيل → استلام رابط → `/auth/callback` → جلسة → `/account`.
 
 الكود جاهز للحالتين: لو التأكيد مفتوح، `signUp` مش بيرجّع جلسة، والصفحة بتحوّل لـ`/auth/sign-in?e=check_email` وتقول للمستخدم يفتح الرابط. مفيش تغيير كود مطلوب.
 
