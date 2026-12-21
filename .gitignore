@@ -1,0 +1,20 @@
+# dependencies and build output
+node_modules/
+.next/
+out/
+.turbo/
+
+# secrets and local env - never commit
+.env
+.env.*
+!.env.example
+.vault/
+*.pem
+*.key
+
+# OS noise
+.DS_Store
+*.log
+
+# raw reference data that is downloaded, not authored (regenerate with scripts/generate-reference-data.mjs)
+data/geonames/

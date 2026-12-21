@@ -1,0 +1,19 @@
+{
+  "imported_at": "2026-12-21T11:51:05.143Z",
+  "text_file": "data/tanzil/quran-uthmani.txt",
+  "text_file_sha256": "bf4f57b968d03f4131c070b1e285da9be0e0a108a21c910e872801ca273312c8",
+  "metadata_file": "data/tanzil/quran-data.xml",
+  "metadata_sha256": "8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a",
+  "source_version": "Uthmani, Version 1.1",
+  "surahs": 114,
+  "ayahs": 6236,
+  "ayahs_inserted": 6236,
+  "round_trip_md5": "1585e1b10c5e79bbd47264ffcc2654c4",
+  "sajda_ayahs": 15,
+  "juz_count": 30,
+  "page_count": 604,
+  "hizb_count": 60,
+  "simple_text_file": "data/tanzil/quran-simple.txt",
+  "simple_text_sha256": "f3268cfe7a400add8a8024fe23368d66f58cc8baa51773fe94e323625c66344b",
+  "immutability_trigger_armed": true
+}

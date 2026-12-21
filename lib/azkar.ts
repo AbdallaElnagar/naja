@@ -1,0 +1,126 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { dataSource, serviceClient } from '@/lib/supabase-server';
+
+/**
+ * Azkar data access, same two sources as lib/quran.ts.
+ * Every item carries the publisher's grade wording and its reference; nothing is
+ * generated or edited here.
+ */
+export type AzkarItem = {
+  id: string;
+  text_ar: string;
+  reference: string;
+  grade: string;
+  grade_enum: string | null;
+  attribution: string;
+  explanation: string;
+  source_url: string;
+};
+
+export type AzkarCategory = { id: string; title: string; items: AzkarItem[] };
+
+export type AzkarSnapshot = {
+  generated_at: string;
+  source: {
+    key: string;
+    name: string;
+    publisher: string;
+    url: string;
+    attribution_text: string;
+    version: string;
+    publisher_is_reviewer: boolean;
+  };
+  counts: { categories: number; items: number; skipped: number };
+  categories: AzkarCategory[];
+};
+
+const SNAPSHOT_PATH = path.join(process.cwd(), 'data', 'generated', 'azkar.snapshot.json');
+let cached: AzkarSnapshot | null = null;
+
+function snapshot(): AzkarSnapshot {
+  if (!cached) cached = JSON.parse(readFileSync(SNAPSHOT_PATH, 'utf8')) as AzkarSnapshot;
+  return cached;
+}
+
+export async function getAzkar(): Promise<AzkarSnapshot> {
+  if (dataSource() !== 'postgres') return snapshot();
+
+  const client = serviceClient();
+  const [categoriesResult, itemsResult] = await Promise.all([
+    client
+      .from('azkar_categories')
+      .select('id,slug,name_ar,sort_order')
+      .eq('is_published', true)
+      .order('sort_order'),
+    client
+      .from('azkar_items')
+      .select('id,category_id,text_ar,reference,sort_order,hadith_id,hadiths(external_url)')
+      .eq('status', 'published')
+      .order('sort_order'),
+  ]);
+  if (categoriesResult.error) throw new Error(`azkar categories: ${categoriesResult.error.message}`);
+  if (itemsResult.error) throw new Error(`azkar items: ${itemsResult.error.message}`);
+
+  const hadithIds = [...new Set((itemsResult.data ?? []).map((row) => row.hadith_id).filter(Boolean))];
+  const gradesResult = await client
+    .from('hadith_grades')
+    .select('hadith_id,grade,grade_text,grade_reference,grader')
+    .in('hadith_id', hadithIds.length ? hadithIds : ['00000000-0000-0000-0000-000000000000']);
+  if (gradesResult.error) throw new Error(`hadith grades: ${gradesResult.error.message}`);
+  const grades = new Map((gradesResult.data ?? []).map((row) => [row.hadith_id, row]));
+
+  const categories: AzkarCategory[] = (categoriesResult.data ?? []).map((category) => ({
+    id: String(category.id),
+    title: category.name_ar,
+    items: (itemsResult.data ?? [])
+      .filter((item) => item.category_id === category.id)
+      .map((item) => {
+        const grade = grades.get(item.hadith_id);
+        return {
+          id: String(item.id),
+          text_ar: item.text_ar,
+          reference: item.reference,
+          grade: grade?.grade_text ?? grade?.grade ?? '',
+          grade_enum: (grade?.grade as string | null) ?? null,
+          attribution: grade?.grade_reference ?? '',
+          explanation: '',
+          source_url: (item.hadiths as { external_url?: string } | null)?.external_url ?? '',
+        };
+      }),
+  }));
+
+  const { data: sourceRow } = await client
+    .from('content_sources')
+    .select('key,name,publisher,url,attribution_text,version,publisher_is_reviewer')
+    .eq('key', 'hadeethenc')
+    .maybeSingle();
+
+  return {
+    generated_at: new Date().toISOString(),
+    source: {
+      key: 'hadeethenc',
+      name: sourceRow?.name ?? 'HadeethEnc',
+      publisher: sourceRow?.publisher ?? 'HadeethEnc.com',
+      url: sourceRow?.url ?? 'https://hadeethenc.com',
+      attribution_text: sourceRow?.attribution_text ?? '',
+      version: sourceRow?.version ?? '',
+      publisher_is_reviewer: Boolean(sourceRow?.publisher_is_reviewer),
+    },
+    counts: {
+      categories: categories.length,
+      items: categories.reduce((sum, category) => sum + category.items.length, 0),
+      skipped: 0,
+    },
+    categories,
+  };
+}
+
+export type FlatAzkarItem = { item: AzkarItem; category: AzkarCategory };
+
+export async function azkarAt(index: number): Promise<FlatAzkarItem | null> {
+  const azkar = await getAzkar();
+  const all = azkar.categories.flatMap((category) => category.items.map((item) => ({ item, category })));
+  if (all.length === 0) return null;
+  return all[((index % all.length) + all.length) % all.length];
+}

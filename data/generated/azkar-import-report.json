@@ -1,0 +1,64 @@
+{
+  "imported_at": "2026-12-21T11:51:28.029Z",
+  "source": "hadeethenc",
+  "language": "ar",
+  "categories": [
+    {
+      "id": "301",
+      "title": "أذكار الصباح والمساء",
+      "listed": 9
+    },
+    {
+      "id": "302",
+      "title": "الأذكار المطلقة",
+      "listed": 10
+    },
+    {
+      "id": "303",
+      "title": "أذكار الدخول والخروج من المنزل",
+      "listed": 2
+    },
+    {
+      "id": "305",
+      "title": "أذكار الدخول والخروج من الخلاء",
+      "listed": 1
+    },
+    {
+      "id": "306",
+      "title": "أذكار الدخول والخروج من المسجد",
+      "listed": 2
+    },
+    {
+      "id": "307",
+      "title": "الأذكار التي تقال في أوقات الشدة",
+      "listed": 4
+    },
+    {
+      "id": "308",
+      "title": "الأذكار للأمور العارضة",
+      "listed": 32
+    },
+    {
+      "id": "465",
+      "title": "أذكار الصلاة",
+      "listed": 31
+    }
+  ],
+  "skipped": [],
+  "accepted": 91,
+  "counts": {
+    "categories": 8,
+    "items": 91,
+    "items_without_reference": 0,
+    "items_without_hadith": 0,
+    "unpublished": 0,
+    "item_events": 91,
+    "hadith_events": 91,
+    "grades": 91,
+    "references": 91
+  },
+  "review_events": {
+    "azkar_item": 91,
+    "hadith": 91
+  }
+}

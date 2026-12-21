@@ -1,0 +1,43 @@
+{
+  "name": "naja",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "db:validate": "node scripts/validate-schema.mjs",
+    "import:quran": "node scripts/import-quran.mjs",
+    "screenshot": "node scripts/screenshot.mjs",
+    "db:apply": "node scripts/apply-migrations.mjs",
+    "import:azkar": "node scripts/import-azkar.mjs",
+    "test:repos": "tsx scripts/test-repos.mjs",
+    "compare:prayer-times": "node scripts/compare-prayer-times.mjs",
+    "supabase:build": "node scripts/build-apply-all.mjs",
+    "supabase:test": "node scripts/test-apply-all.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
+    "adhan": "^4.4.6",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.468.0",
+    "next": "^15.5.0",
+    "pg": "^8.23.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwind-merge": "^2.5.5"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@tailwindcss/postcss": "^4.0.0",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "puppeteer-core": "^24.0.0",
+    "tailwindcss": "^4.0.0",
+    "tw-animate-css": "^1.2.0",
+    "typescript": "^5.7.0"
+  }
+}

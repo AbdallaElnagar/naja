@@ -1,0 +1,49 @@
+'use client';
+
+import * as React from 'react';
+import { BookOpen } from 'lucide-react';
+import { LAST_READ_KEY, type LastRead } from '@/components/quran/last-read-tracker';
+
+export function ContinueReading({ labels }: { labels: { continue: string; start: string } }) {
+  const [last, setLast] = React.useState<LastRead | null>(null);
+  const [ready, setReady] = React.useState(false);
+
+  React.useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(LAST_READ_KEY);
+      if (raw) setLast(JSON.parse(raw) as LastRead);
+    } catch {
+      /* ignore */
+    }
+    setReady(true);
+  }, []);
+
+  if (!ready) {
+    return <span className="inline-block h-11 w-48 animate-pulse rounded-md bg-muted" aria-hidden />;
+  }
+
+  if (!last) {
+    return (
+      <a
+        href="/quran"
+        className="inline-flex h-11 items-center gap-2 rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90"
+      >
+        <BookOpen className="size-4" />
+        {labels.start}
+      </a>
+    );
+  }
+
+  return (
+    <a
+      href={`/quran/${last.surahId}#ayah-${last.ayahNumber}`}
+      className="inline-flex h-11 items-center gap-2 rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90"
+    >
+      <BookOpen className="size-4" />
+      {labels.continue}
+      <span className="rounded-full bg-primary-foreground/15 px-2 py-0.5 text-xs">
+        {last.surahName} · <span className="numerals-ltr">{last.ayahNumber}</span>
+      </span>
+    </a>
+  );
+}
