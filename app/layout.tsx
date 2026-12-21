@@ -46,6 +46,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     { href: '/prayer-times', label: t['nav.prayer'] },
     { href: '/qibla', label: t['nav.qibla'] },
     { href: '/licenses', label: t['nav.sources'] },
+    { href: '/bookmarks', label: t['nav.bookmarks'] },
     { href: '/account', label: t['nav.account'] },
   ];
 

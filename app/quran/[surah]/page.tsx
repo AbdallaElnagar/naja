@@ -4,6 +4,8 @@ import { getSource, getSurah, listSurahs } from '@/lib/quran';
 import { Badge } from '@/components/ui/badge';
 import { ReaderControls } from '@/components/quran/reader-controls';
 import { LastReadTracker } from '@/components/quran/last-read-tracker';
+import { BookmarksProvider } from '@/components/quran/bookmarks-provider';
+import { BookmarkButton } from '@/components/quran/bookmark-button';
 import { AttributionNote } from '@/components/shared/attribution-note';
 import { dict, formatNumber, getLocale } from '@/lib/i18n';
 
@@ -87,10 +89,17 @@ export default async function SurahPage({ params }: { params: Promise<Params> })
         </div>
       </header>
 
+      <BookmarksProvider>
       <section aria-label={`${t['quran.surahOf']} ${surah.name_ar}`} className="rounded-xl bg-card px-6 py-8 shadow-soft sm:px-8">
         <div className="flex flex-col gap-6">
           {surah.ayahs.map((ayah) => (
-            <p key={ayah.id} id={`ayah-${ayah.ayah_number}`} data-ayah={ayah.ayah_number} className="quran-text scroll-mt-24">
+            <p
+              key={ayah.id}
+              id={`ayah-${ayah.ayah_number}`}
+              data-ayah={ayah.ayah_number}
+              data-ayah-id={ayah.id}
+              className="quran-text scroll-mt-24"
+            >
               {ayah.text_uthmani}{' '}
               <span
                 className="mx-1 inline-grid size-7 translate-y-1 place-items-center rounded-full border border-accent/60 align-middle text-[11px] leading-none text-accent-ink"
@@ -98,6 +107,7 @@ export default async function SurahPage({ params }: { params: Promise<Params> })
               >
                 {arabicNumber.format(ayah.ayah_number)}
               </span>
+              <BookmarkButton ayahId={ayah.id} label={t['quran.bookmark']} signInLabel={t['quran.bookmarkSignIn']} />
               {ayah.sajda ? (
                 <Badge variant="accent" className="mx-1 translate-y-1 align-middle text-[11px]">
                   {t['quran.sajda']}
@@ -107,6 +117,7 @@ export default async function SurahPage({ params }: { params: Promise<Params> })
           ))}
         </div>
       </section>
+      </BookmarksProvider>
 
       <nav className="flex items-center justify-between gap-3">
         {prev ? (

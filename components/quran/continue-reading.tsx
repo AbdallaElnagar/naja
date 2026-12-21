@@ -4,18 +4,44 @@ import * as React from 'react';
 import { BookOpen } from 'lucide-react';
 import { LAST_READ_KEY, type LastRead } from '@/components/quran/last-read-tracker';
 
+type ServerLastRead = { surahId: number; surahName: string; ayahNumber: number };
+
 export function ContinueReading({ labels }: { labels: { continue: string; start: string } }) {
-  const [last, setLast] = React.useState<LastRead | null>(null);
+  const [last, setLast] = React.useState<ServerLastRead | null>(null);
   const [ready, setReady] = React.useState(false);
 
   React.useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(LAST_READ_KEY);
-      if (raw) setLast(JSON.parse(raw) as LastRead);
-    } catch {
-      /* ignore */
-    }
-    setReady(true);
+    let cancelled = false;
+
+    const local = (): ServerLastRead | null => {
+      try {
+        const raw = window.localStorage.getItem(LAST_READ_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw) as LastRead;
+        if (!parsed?.surahId || !parsed?.ayahNumber) return null;
+        return { surahId: parsed.surahId, surahName: parsed.surahName, ayahNumber: parsed.ayahNumber };
+      } catch {
+        return null;
+      }
+    };
+
+    // The account copy wins when there is one; otherwise the local copy, as before.
+    fetch('/api/me/state', { cache: 'no-store' })
+      .then((response) => response.json())
+      .then((data: { signedIn?: boolean; lastRead?: ServerLastRead | null }) => {
+        if (cancelled) return;
+        setLast(data?.signedIn && data.lastRead ? data.lastRead : local());
+        setReady(true);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setLast(local());
+        setReady(true);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   if (!ready) {

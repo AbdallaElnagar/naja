@@ -6,13 +6,57 @@ export const LAST_READ_KEY = 'naja-last-read';
 
 export type LastRead = { surahId: number; surahName: string; ayahNumber: number; updatedAt: string };
 
-/** Records the first verse currently in view, so "continue reading" works without an account. */
+/**
+ * Records the first verse in view.
+ *
+ * Signed out: localStorage only, exactly as before.
+ * Signed in: the same value is also written to `public.reading_progress`, so the
+ * position follows the reader to another device.
+ */
 export function LastReadTracker({ surahId, surahName }: { surahId: number; surahName: string }) {
   React.useEffect(() => {
     const verses = Array.from(document.querySelectorAll<HTMLElement>('[data-ayah]'));
     if (verses.length === 0) return;
 
     let current = verses[0];
+    let signedIn = false;
+    let cancelled = false;
+    let lastSentAyahId: number | null = null;
+
+    function save() {
+      const ayahNumber = Number(current.dataset.ayah);
+      if (!Number.isFinite(ayahNumber)) return;
+      const value: LastRead = { surahId, surahName, ayahNumber, updatedAt: new Date().toISOString() };
+      try {
+        window.localStorage.setItem(LAST_READ_KEY, JSON.stringify(value));
+      } catch {
+        /* storage can be unavailable; the server copy still works */
+      }
+
+      const ayahId = Number(current.dataset.ayahId);
+      if (!signedIn || !Number.isInteger(ayahId) || ayahId < 1 || lastSentAyahId === ayahId) return;
+      lastSentAyahId = ayahId;
+      fetch('/api/me/last-read', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ surahId, ayahId }),
+        keepalive: true,
+      }).catch(() => {
+        lastSentAyahId = null;
+      });
+    }
+
+    fetch('/api/me/state', { cache: 'no-store' })
+      .then((response) => response.json())
+      .then((data: { signedIn?: boolean }) => {
+        if (cancelled) return;
+        signedIn = Boolean(data?.signedIn);
+        if (signedIn) save();
+      })
+      .catch(() => {
+        /* stay local-only */
+      });
+
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries
@@ -24,17 +68,12 @@ export function LastReadTracker({ surahId, surahName }: { surahId: number; surah
     );
     verses.forEach((verse) => observer.observe(verse));
 
-    const save = () => {
-      const ayahNumber = Number(current.dataset.ayah);
-      if (!Number.isFinite(ayahNumber)) return;
-      const value: LastRead = { surahId, surahName, ayahNumber, updatedAt: new Date().toISOString() };
-      window.localStorage.setItem(LAST_READ_KEY, JSON.stringify(value));
-    };
     save();
     const timer = window.setInterval(save, 10000);
     window.addEventListener('pagehide', save);
 
     return () => {
+      cancelled = true;
       observer.disconnect();
       window.clearInterval(timer);
       window.removeEventListener('pagehide', save);
