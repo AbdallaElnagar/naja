@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { dict, getLocale } from '@/lib/i18n';
 import { authConfigured, getCurrentProfile, getCurrentRoles, getCurrentUser } from '@/lib/supabase-auth';
+import { isStaff } from '@/lib/admin';
 import { AUTH_ERROR_KEYS, isAuthErrorCode } from '@/lib/auth-errors';
 import { signOutAction, updateProfileAction } from '../auth/actions';
 
@@ -83,6 +84,11 @@ export default async function AccountPage({
       {saved && (
         <p className="rounded-md border border-border bg-muted px-3 py-2 text-sm">{t['account.saved']}</p>
       )}
+      {e === 'forbidden' && (
+        <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm">
+          {t['account.forbidden']}
+        </p>
+      )}
       {errorKey && (
         <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm">
           {t[errorKey]}
@@ -126,6 +132,12 @@ export default async function AccountPage({
           </form>
         </CardContent>
       </Card>
+
+      {isStaff(roles) && (
+        <a href="/admin" className="text-sm text-accent-ink underline-offset-4 hover:underline">
+          {t['account.openAdmin']}
+        </a>
+      )}
 
       <form action={signOutAction}>
         <Button type="submit" variant="outline">
