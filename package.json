@@ -16,7 +16,8 @@
     "compare:prayer-times": "node scripts/compare-prayer-times.mjs",
     "supabase:build": "node scripts/build-apply-all.mjs",
     "supabase:test": "node scripts/test-apply-all.mjs",
-    "test:auth": "node scripts/test-auth.mjs"
+    "test:auth": "node scripts/test-auth.mjs",
+    "test:state": "node scripts/test-user-state.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.7.0",
