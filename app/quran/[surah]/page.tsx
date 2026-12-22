@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }) 
   return { title: `سورة ${found.name_ar}` };
 }
 
-const arabicNumber = new Intl.NumberFormat('ar-EG');
+const ayahNumber = new Intl.NumberFormat('en-US');
 
 export default async function SurahPage({ params }: { params: Promise<Params> }) {
   const { surah: raw } = await params;
@@ -105,7 +105,7 @@ export default async function SurahPage({ params }: { params: Promise<Params> })
                 className="mx-1 inline-grid size-7 translate-y-1 place-items-center rounded-full border border-accent/60 align-middle text-[11px] leading-none text-accent-ink"
                 aria-label={`${formatNumber(ayah.ayah_number, locale)}`}
               >
-                {arabicNumber.format(ayah.ayah_number)}
+                {ayahNumber.format(ayah.ayah_number)}
               </span>
               <BookmarkButton ayahId={ayah.id} label={t['quran.bookmark']} signInLabel={t['quran.bookmarkSignIn']} />
               {ayah.sajda ? (

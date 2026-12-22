@@ -12,7 +12,7 @@ export function direction(locale: Locale): 'rtl' | 'ltr' {
   return locale === 'ar' ? 'rtl' : 'ltr';
 }
 
-/** Locale-aware number formatting; times stay Latin per the design tokens. */
-export function formatNumber(value: number, locale: Locale): string {
-  return new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-US').format(value);
+/** Numbers are always Latin digits in both locales (Arabic-Indic 5 reads as 0 at body size). */
+export function formatNumber(value: number, _locale?: Locale): string {
+  return new Intl.NumberFormat('en-US').format(value);
 }

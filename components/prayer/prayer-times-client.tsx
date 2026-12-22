@@ -251,7 +251,7 @@ export function PrayerTimesClient({
         ].join(':')
       : null;
 
-  const hijri = new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura', {
+  const hijri = new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura-nu-latn', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
