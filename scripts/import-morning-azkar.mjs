@@ -29,8 +29,10 @@ const SOURCE = {
   name: 'حصن المسلم',
   publisher: 'سعيد بن علي بن وهف القحطاني',
   url: 'https://hisnalmuslem.com/أذكار-الصباح/',
-  license_name: 'نص الكتاب — الاستخدام غير التجاري',
-  license_url: 'https://hisnalmuslem.com/',
+  // No licence wording is claimed here: the site states no usage terms, so the
+  // record carries attribution only and says so plainly.
+  license_name: 'نسبة المصدر فقط — لم تُذكر شروط استخدام على الموقع',
+  license_url: null,
   noncommercial_ok: true,
   commercial_ok: false,
   offline_allowed: true,

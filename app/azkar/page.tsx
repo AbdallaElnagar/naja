@@ -14,7 +14,7 @@ import {
 export const metadata = { title: 'الأذكار' };
 
 /** The two categories that carry the daily wird, then the rest grouped. */
-const FEATURED = ['hadeethenc-301', 'hadeethenc-465'];
+const FEATURED = ['azkar-morning', 'hadeethenc-301', 'hadeethenc-465'];
 const DAILY = ['hadeethenc-303', 'hadeethenc-305', 'hadeethenc-306'];
 const VARIED = ['hadeethenc-302', 'hadeethenc-307', 'hadeethenc-308'];
 
@@ -56,7 +56,11 @@ export default async function AzkarPage() {
             <span className="numerals-ltr">{formatNumber(azkar.counts.items, locale)}</span>{' '}
             {ar ? 'ذكرًا في' : 'items in'}{' '}
             <span className="numerals-ltr">{formatNumber(azkar.counts.categories, locale)}</span>{' '}
-            {ar ? 'أبواب، منقولة حرفيًا من' : 'categories, reproduced verbatim from'} {azkar.source.name}.
+            {ar ? 'بابًا، والنصوص والتخريج من المصادر المذكورة في' : 'categories, texts and references from the sources listed in'}{' '}
+            <a href="/licenses" className="text-accent-ink underline underline-offset-4">
+              {ar ? 'صفحة التراخيص' : 'the licences page'}
+            </a>
+            .
           </p>
         </div>
 

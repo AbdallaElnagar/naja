@@ -52,6 +52,48 @@ export default async function LicensesPage() {
           </dl>
         </CardContent>
       </Card>
+
+      <Card>
+        <CardContent className="flex flex-col gap-2 pt-6 text-sm">
+          <h2 className="text-base font-semibold">الأذكار والأحاديث</h2>
+          <p className="text-muted-foreground" dir="auto">
+            أذكار الصباح: حصن المسلم — سعيد بن علي بن وهف القحطاني، الباب 28. النص والتخريج منقولان كما هما من
+            نسخة hisnalmuslem.com. باقي الأذكار والأحاديث: HadeethEnc.com مع التخريج والدرجة كما نشرها.
+          </p>
+          <dl className="mt-2 grid gap-2 text-muted-foreground sm:grid-cols-2">
+            <div>
+              <dt className="text-foreground">حصن المسلم</dt>
+              <dd>
+                <a
+                  className="text-accent-ink underline underline-offset-4"
+                  href="https://hisnalmuslem.com/%D8%A3%D8%B0%D9%83%D8%A7%D8%B1-%D8%A7%D9%84%D8%B5%D8%A8%D8%A7%D8%AD/"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  الباب 28 — أذكار الصباح
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-foreground">شروط الاستخدام</dt>
+              <dd>نسبة المصدر فقط — الموقع لا يذكر شروط استخدام، ولم تُنسب إليه أي شروط من عندنا.</dd>
+            </div>
+            <div>
+              <dt className="text-foreground">HadeethEnc</dt>
+              <dd>
+                <a
+                  className="text-accent-ink underline underline-offset-4"
+                  href="https://hadeethenc.com"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  hadeethenc.com
+                </a>
+              </dd>
+            </div>
+          </dl>
+        </CardContent>
+      </Card>
     </div>
   );
 }
