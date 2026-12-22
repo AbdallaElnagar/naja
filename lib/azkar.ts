@@ -93,6 +93,7 @@ export async function getAzkar(): Promise<AzkarSnapshot> {
           grade_enum: (grade?.grade as string | null) ?? null,
           attribution: grade?.grade_reference ?? '',
           explanation: '',
+          repeat_count: Number(item.repeat_count ?? 1),
           source_url: (item.hadiths as { external_url?: string } | null)?.external_url ?? '',
         };
       }),
