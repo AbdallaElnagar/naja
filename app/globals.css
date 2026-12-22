@@ -233,3 +233,94 @@ html {
   color: var(--accent-ink);
   white-space: nowrap;
 }
+
+/* ---- tasbih screen: immersive, full-bleed, matches the reference ---- */
+/* The screen owns the whole viewport: site header, footer and the mobile tab
+   bar step aside, and <main> drops its max-width and padding. */
+body:has([data-immersive]) > header,
+body:has([data-immersive]) > footer,
+body:has([data-immersive]) > nav {
+  display: none;
+}
+body:has([data-immersive]) > main {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tasbih-screen {
+  --ts-top: #0f3b31;
+  --ts-mid: #0a231d;
+  --ts-bottom: #040d0a;
+  --ts-card: #071a15;
+  --ts-card-border: rgb(255 255 255 / 0.05);
+  --ts-ink: #f4faf7;
+  --ts-ink-dim: #9fb8ae;
+  --ts-mint: #86efac;
+  --ts-string: #b8a878;
+  --ts-control: rgb(255 255 255 / 0.06);
+  --ts-control-ring: rgb(255 255 255 / 0.10);
+  --ts-sheet-border: rgb(255 255 255 / 0.10);
+  position: relative;
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  overflow: hidden;
+  padding: max(10px, env(safe-area-inset-top)) 20px max(16px, env(safe-area-inset-bottom));
+  color: var(--ts-ink);
+  background:
+    radial-gradient(120% 55% at 50% -8%, #11463a 0%, transparent 62%),
+    linear-gradient(180deg, var(--ts-top) 0%, var(--ts-mid) 42%, var(--ts-bottom) 100%);
+}
+
+html:not(.dark) .tasbih-screen {
+  --ts-top: #d7efe0;
+  --ts-mid: #e9f6ee;
+  --ts-bottom: #f7fbf8;
+  --ts-card: #ffffff;
+  --ts-card-border: rgb(14 60 44 / 0.08);
+  --ts-ink: #0d2a21;
+  --ts-ink-dim: #5c7a6d;
+  --ts-mint: #15803d;
+  --ts-string: #93a58c;
+  --ts-control: rgb(14 60 44 / 0.06);
+  --ts-control-ring: rgb(14 60 44 / 0.14);
+  --ts-sheet-border: rgb(14 60 44 / 0.10);
+  background:
+    radial-gradient(120% 55% at 50% -8%, #c3e8d2 0%, transparent 62%),
+    linear-gradient(180deg, var(--ts-top) 0%, var(--ts-mid) 42%, var(--ts-bottom) 100%);
+}
+
+.tasbih-bead {
+  position: absolute;
+  /* physical left/top: the bead is placed with pixel coordinates measured from
+     the container's top-left corner, whatever the document direction */
+  left: 0;
+  top: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 34% 28%, #f0ffd0 0%, #b7f7a8 26%, #4ade80 62%, #22a45a 100%);
+  box-shadow:
+    0 0 0 6px rgb(134 239 172 / 0.10),
+    0 0 26px 6px rgb(74 222 128 / 0.35),
+    inset 0 -3px 8px rgb(16 90 50 / 0.45);
+  transition: transform 280ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  will-change: transform;
+}
+
+html:not(.dark) .tasbih-bead {
+  box-shadow:
+    0 0 0 6px rgb(21 128 61 / 0.08),
+    0 6px 18px 0 rgb(21 128 61 / 0.25),
+    inset 0 -3px 8px rgb(16 90 50 / 0.35);
+}
+
+.tasbih-tap {
+  background-image: linear-gradient(150deg, #34d399 0%, #6ee7a0 42%, #d9c53c 100%);
+  box-shadow: 0 22px 50px -18px rgb(74 222 128 / 0.55), inset 0 2px 10px rgb(255 255 255 / 0.35);
+  transition: transform 120ms var(--ease-calm), box-shadow 160ms var(--ease-calm);
+}
+.tasbih-tap:active {
+  transform: scale(0.955);
+}

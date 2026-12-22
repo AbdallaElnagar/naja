@@ -10,25 +10,19 @@ export default async function TasbihPage() {
   const ar = locale === 'ar';
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{ar ? 'المسبحة' : 'Tasbih'}</h1>
-        <p className="text-sm text-muted-foreground">
-          {ar
-            ? 'اضغط في أي مكان في المربع الكبير للتسبيح. الجولة تزيد لوحدها لما توصل للعدد.'
-            : 'Tap anywhere in the big square to count. The round ticks over when you reach the target.'}
-        </p>
-      </div>
+    <div data-immersive>
       <TasbihClient
         presets={TASBIH_PRESETS}
         labels={{
-          tap: ar ? 'اضغط للتسبيح' : 'Tap to count',
-          of: ar ? 'من' : 'of',
-          rounds: ar ? 'الجولات' : 'Rounds',
-          roundDone: ar ? 'تمت جولة' : 'Round complete',
+          back: ar ? 'رجوع' : 'Back',
           reset: ar ? 'تصفير' : 'Reset',
-          hint: ar ? 'العداد والجولات محفوظين على جهازك' : 'Counter and rounds are saved on your device',
-          source: ar ? 'المصدر' : 'Source',
+          tap: ar ? 'سبّح' : 'Count',
+          change: ar ? 'تغيير الذكر' : 'Change dhikr',
+          rounds: ar ? 'جولات' : 'Rounds',
+          roundUnit: ar ? 'جولات' : 'rounds',
+          today: ar ? 'اليوم' : 'Today',
+          pickTitle: ar ? 'اختار الذكر' : 'Pick a dhikr',
+          close: ar ? 'إغلاق' : 'Close',
         }}
       />
     </div>
