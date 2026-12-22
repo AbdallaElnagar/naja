@@ -22,10 +22,13 @@ export function MushafFlow({
 }) {
   const ar = locale === 'ar';
   const byId = new Map(surahs.map((surah) => [surah.id, surah]));
+  // A short page has little text, so justify stretches the words and the marks crowd
+  // the line below; give those pages more air between the lines.
+  const airy = ayahs.length <= 8;
   const bands = new Set<number>();
 
   return (
-    <div className="quran-text mushaf-flow" dir="rtl">
+    <div className={airy ? 'quran-text mushaf-flow is-airy' : 'quran-text mushaf-flow'} dir="rtl">
       {ayahs.map((ayah) => {
         const startsSurah = showSurahBand && ayah.ayah_number === 1 && !bands.has(ayah.surah_id);
         if (startsSurah) bands.add(ayah.surah_id);
