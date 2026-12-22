@@ -48,6 +48,7 @@ export function MushafFlow({
               {ayah.text_uthmani}
             </span>
             <span className="ayah-mark" aria-label={formatNumber(ayah.ayah_number, locale)}>
+              {'\u06DD'}
               {ayahNumber.format(ayah.ayah_number)}
             </span>
             {ayah.sajda ? <span className="mushaf-sajda">{ar ? '۩ سجدة' : '۩ sajda'}</span> : null}{' '}
