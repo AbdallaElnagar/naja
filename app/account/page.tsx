@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { redirect } from 'next/navigation';
-import { Bell, ChevronLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -133,17 +132,6 @@ export default async function AccountPage({
           </form>
         </CardContent>
       </Card>
-
-      <a
-        href="/notifications"
-        className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-sm transition-colors hover:border-primary/50"
-      >
-        <span className="flex items-center gap-2">
-          <Bell className="size-4 text-accent-ink" aria-hidden />
-          {t['account.notifications']}
-        </span>
-        <ChevronLeft className="size-4 text-muted-foreground" aria-hidden />
-      </a>
 
       {isStaff(roles) && (
         <a href="/admin" className="text-sm text-accent-ink underline-offset-4 hover:underline">
