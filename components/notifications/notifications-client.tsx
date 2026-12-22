@@ -27,6 +27,37 @@ function urlBase64ToUint8Array(base64String: string) {
   return output;
 }
 
+
+/**
+ * Hour and minute as two plain selects: the browser's own time input follows the
+ * device locale and prints "05:30 PM" in an Arabic screen, which reads wrong next
+ * to everything else here. This keeps 24-hour Latin digits everywhere.
+ */
+function TimeField({ value, onChange, label }: { value: string; onChange: (next: string) => void; label: string }) {
+  const [hour, minute] = value.split(':');
+  const hours = Array.from({ length: 24 }, (_, index) => String(index).padStart(2, '0'));
+  const minutes = Array.from({ length: 12 }, (_, index) => String(index * 5).padStart(2, '0'));
+  if (!minutes.includes(minute)) minutes.push(minute);
+
+  const selectClass = 'h-8 rounded-lg border border-border bg-background px-1 text-xs tabular-nums';
+
+  return (
+    <div dir="ltr" className="flex items-center gap-1">
+      <select aria-label={label} value={hour} onChange={(event) => onChange(`${event.target.value}:${minute}`)} className={selectClass}>
+        {hours.map((item) => (
+          <option key={item} value={item}>{item}</option>
+        ))}
+      </select>
+      <span className="text-xs text-muted-foreground">:</span>
+      <select aria-label={label} value={minute} onChange={(event) => onChange(`${hour}:${event.target.value}`)} className={selectClass}>
+        {minutes.map((item) => (
+          <option key={item} value={item}>{item}</option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
 export function NotificationsClient({ signedIn, labels }: { signedIn: boolean; labels: Record<string, string> }) {
   const [supported, setSupported] = React.useState(true);
   const [permission, setPermission] = React.useState<NotificationPermission>('default');
@@ -248,33 +279,24 @@ export function NotificationsClient({ signedIn, labels }: { signedIn: boolean; l
         <div className="flex flex-col gap-2">
           <p className="text-xs font-semibold text-muted-foreground">{labels.types}</p>
           {row(labels.morning, prefs.morning, (value) => save({ morning: value }), (
-            <input
-              type="time"
+            <TimeField
               value={prefs.morning_time}
-              onChange={(event) => save({ morning_time: event.target.value })}
-              lang="en-GB"
-              className="h-8 rounded-lg border border-border bg-background px-2 text-xs numerals-ltr"
-              aria-label={labels.time}
+              onChange={(next) => save({ morning_time: next })}
+              label={labels.time}
             />
           ))}
           {row(labels.evening, prefs.evening, (value) => save({ evening: value }), (
-            <input
-              type="time"
+            <TimeField
               value={prefs.evening_time}
-              onChange={(event) => save({ evening_time: event.target.value })}
-              lang="en-GB"
-              className="h-8 rounded-lg border border-border bg-background px-2 text-xs numerals-ltr"
-              aria-label={labels.time}
+              onChange={(next) => save({ evening_time: next })}
+              label={labels.time}
             />
           ))}
           {row(labels.sleep, prefs.sleep, (value) => save({ sleep: value }), (
-            <input
-              type="time"
+            <TimeField
               value={prefs.sleep_time}
-              onChange={(event) => save({ sleep_time: event.target.value })}
-              lang="en-GB"
-              className="h-8 rounded-lg border border-border bg-background px-2 text-xs numerals-ltr"
-              aria-label={labels.time}
+              onChange={(next) => save({ sleep_time: next })}
+              label={labels.time}
             />
           ))}
           {row(labels.adhan, prefs.adhan, (value) => save({ adhan: value }))}
