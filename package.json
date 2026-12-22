@@ -22,7 +22,8 @@
     "test:roles": "node scripts/test-role-delete.mjs",
     "test:search": "node scripts/test-search.mjs",
     "test:arabic": "node --experimental-strip-types scripts/test-arabic.mjs",
-    "import:prayer-methods": "node --experimental-strip-types scripts/import-prayer-methods.mjs"
+    "import:prayer-methods": "node --experimental-strip-types scripts/import-prayer-methods.mjs",
+    "test:azkar": "node scripts/test-azkar.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.7.0",

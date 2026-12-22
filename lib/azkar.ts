@@ -9,6 +9,7 @@ import { dataSource, serviceClient } from '@/lib/supabase-server';
  */
 export type AzkarItem = {
   id: string;
+  repeat_count?: number;
   text_ar: string;
   reference: string;
   grade: string;
@@ -55,7 +56,7 @@ export async function getAzkar(): Promise<AzkarSnapshot> {
       .order('sort_order'),
     client
       .from('azkar_items')
-      .select('id,category_id,text_ar,reference,sort_order,hadith_id,hadiths(external_url)')
+      .select('id,category_id,text_ar,reference,sort_order,repeat_count,hadith_id,hadiths(external_url)')
       .eq('status', 'published')
       .order('sort_order'),
   ]);

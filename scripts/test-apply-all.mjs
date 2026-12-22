@@ -54,8 +54,8 @@ try {
 const row = (await db.query(verifySql)).rows[0];
 console.log('verify.sql ->', JSON.stringify(row));
 
-check('50 tables (excluding schema_migrations)', row.tables === 50, `${row.tables}`);
-check('98 policies', row.policies === 98, `${row.policies}`);
+check('51 tables (excluding schema_migrations)', row.tables === 51, `${row.tables}`);
+check('99 policies', row.policies === 99, `${row.policies}`);
 check('triggers present', row.triggers >= 42, `${row.triggers}`);
 check('no table without RLS', row.tables_without_rls === 0, `${row.tables_without_rls}`);
 check('migration marker recorded', typeof row.migrations === 'string' && row.migrations.length > 0, String(row.migrations));
