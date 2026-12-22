@@ -88,3 +88,6 @@ export async function GET(request: Request) {
 
   return NextResponse.json({ checked: rows.length, sent, skipped, failed });
 }
+
+/** pg_net posts to this route; it runs the same check as the GET. */
+export const POST = GET;
