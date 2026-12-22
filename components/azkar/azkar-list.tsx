@@ -1,8 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Check, ExternalLink, RotateCcw } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { Check, ChevronLeft, ChevronRight, ExternalLink, Info } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
@@ -22,13 +21,17 @@ export type AzkarLabels = {
   wird: string;
   progressTemplate: string;
   done: string;
-  undo: string;
   tap: string;
   accountSaved: string;
   deviceSaved: string;
   source: string;
   reset: string;
+  next: string;
+  prev: string;
+  complete: string;
 };
+
+type Entry = { item: Item; category: string };
 
 const STORAGE_PREFIX = 'naja-azkar-';
 
@@ -38,26 +41,28 @@ function localDate(): string {
 }
 
 /**
- * The daily wird.
+ * The daily wird, one dhikr at a time.
  *
  * Signed in, completion is stored per item and per day in `public.azkar_progress`
- * (RLS: the reader's own rows). Signed out, the same set is kept on the device
- * under a date-keyed key, so the wird still resets at local midnight. If the
- * server table is not there yet, the component falls back to the device copy
- * instead of failing.
+ * (RLS: the reader's own rows). Signed out, the same set lives on the device under
+ * a date-keyed key. The text, grade and reference are the imported ones and are
+ * shown as they are; the source line is collapsed until it is asked for.
  */
-export function AzkarList({
-  categories,
-  labels,
-}: {
-  categories: AzkarCategoryView[];
-  labels: AzkarLabels;
-}) {
+export function AzkarList({ categories, labels }: { categories: AzkarCategoryView[]; labels: AzkarLabels }) {
   const [date] = React.useState(localDate);
   const [mode, setMode] = React.useState<'loading' | 'account' | 'device'>('loading');
   const [done, setDone] = React.useState<Set<string>>(new Set());
-  const [counts, setCounts] = React.useState<Record<string, number>>({});
-  const total = categories.reduce((sum, category) => sum + category.items.length, 0);
+  const [index, setIndex] = React.useState(0);
+  const [showSource, setShowSource] = React.useState(false);
+  const [count, setCount] = React.useState(0);
+
+  const entries = React.useMemo<Entry[]>(
+    () => categories.flatMap((category) => category.items.map((item) => ({ item, category: category.title }))),
+    [categories],
+  );
+  const total = entries.length;
+  const current = entries[Math.min(index, Math.max(0, total - 1))];
+  const target = Math.max(1, current?.item.repeat_count ?? 1);
 
   const readLocal = React.useCallback((): string[] => {
     try {
@@ -113,34 +118,30 @@ export function AzkarList({
     [date, mode],
   );
 
-  const toggle = React.useCallback(
-    (itemId: string) => {
-      setDone((previous) => {
-        const next = new Set(previous);
-        const isDone = !next.has(itemId);
-        if (isDone) next.add(itemId);
-        else next.delete(itemId);
-        persist(next, itemId, isDone);
-        return next;
-      });
-      setCounts((previous) => ({ ...previous, [itemId]: 0 }));
-    },
-    [persist],
-  );
+  const markDone = React.useCallback(() => {
+    if (!current) return;
+    if (count + 1 < target) {
+      setCount(count + 1);
+      return;
+    }
+    setCount(0);
+    setDone((previous) => {
+      const next = new Set(previous);
+      next.add(current.item.id);
+      persist(next, current.item.id, true);
+      return next;
+    });
+    setIndex((previous) => Math.min(previous + 1, total - 1));
+    setShowSource(false);
+  }, [count, current, persist, target, total]);
 
-  const bump = React.useCallback(
-    (item: Item) => {
-      const target = Math.max(1, item.repeat_count ?? 1);
-      setCounts((previous) => {
-        const current = (previous[item.id] ?? 0) + 1;
-        if (current >= target) {
-          toggle(item.id);
-          return { ...previous, [item.id]: 0 };
-        }
-        return { ...previous, [item.id]: current };
-      });
+  const go = React.useCallback(
+    (delta: number) => {
+      setIndex((previous) => Math.min(Math.max(previous + delta, 0), Math.max(0, total - 1)));
+      setCount(0);
+      setShowSource(false);
     },
-    [toggle],
+    [total],
   );
 
   const reset = React.useCallback(() => {
@@ -153,117 +154,120 @@ export function AzkarList({
       }
       return new Set();
     });
-    setCounts({});
+    setIndex(0);
+    setCount(0);
   }, [date, persist]);
 
-  const percent = total === 0 ? 0 : Math.round((done.size / total) * 100);
+  if (!current) return null;
+
+  const isDone = done.has(current.item.id);
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-sm font-medium">{current.category}</span>
+        <span className="numerals-ltr text-xs tabular-nums text-accent-ink">
+          {labels.progressTemplate.replace('{done}', String(done.size)).replace('{total}', String(total))}
+        </span>
+      </div>
+
+      <div className="flex flex-wrap gap-1" aria-hidden>
+        {entries.map((entry, position) => (
+          <span
+            key={entry.item.id}
+            className={cn(
+              'h-1.5 flex-1 rounded-full transition-colors duration-150',
+              done.has(entry.item.id) ? 'bg-accent' : position === index ? 'bg-accent/40' : 'bg-muted',
+            )}
+          />
+        ))}
+      </div>
+
       <Card>
-        <CardContent className="flex flex-col gap-3 pt-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="flex items-center gap-2 text-sm font-medium">
-              {labels.wird}
-              <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-normal text-muted-foreground">
-                {mode === 'account' ? labels.accountSaved : mode === 'device' ? labels.deviceSaved : '…'}
-              </span>
-            </span>
-            <span className="numerals-ltr text-sm tabular-nums text-muted-foreground">
-              {labels.progressTemplate.replace('{done}', String(done.size)).replace('{total}', String(total))}
-            </span>
-          </div>
-          <div
-            role="progressbar"
-            aria-valuenow={percent}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            className="h-2 w-full overflow-hidden rounded-full bg-muted"
-          >
-            <div className="h-full rounded-full bg-accent transition-[width] duration-300" style={{ width: `${percent}%` }} />
-          </div>
-          {done.size > 0 ? (
-            <button
-              type="button"
-              onClick={reset}
-              className="inline-flex items-center gap-1 self-start text-xs text-muted-foreground hover:text-foreground"
-            >
-              <RotateCcw className="size-3" aria-hidden />
-              {labels.reset}
-            </button>
-          ) : null}
+        <CardContent className="flex min-h-[240px] flex-col justify-center gap-4 px-5 py-8">
+          <p className="quran-text text-center !text-[24px] !leading-[46px]">{current.item.text_ar}</p>
         </CardContent>
       </Card>
 
-      {categories.map((category) => {
-        const categoryDone = category.items.filter((item) => done.has(item.id)).length;
-        return (
-          <section key={category.id} id={`cat-${category.id}`} className="flex flex-col gap-3 scroll-mt-24">
-            <div className="flex items-center gap-2">
-              <h2 className="text-lg font-semibold">{category.title}</h2>
-              <span className="numerals-ltr text-xs text-muted-foreground">
-                {categoryDone}/{category.items.length}
-              </span>
-            </div>
-            <div className="flex flex-col gap-3">
-              {category.items.map((item) => {
-                const isDone = done.has(item.id);
-                const target = Math.max(1, item.repeat_count ?? 1);
-                const count = counts[item.id] ?? 0;
-                return (
-                  <Card key={item.id} className={cn(isDone && 'border-accent/40 bg-accent/[0.04]')}>
-                    <CardContent className="flex flex-col gap-3 pt-6">
-                      <p className="text-[1.0625rem] leading-9">{item.text_ar}</p>
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                        <Badge variant="outline">{item.grade}</Badge>
-                        {item.attribution ? <span>{item.attribution}</span> : null}
-                        <span className="text-border">|</span>
-                        <span>{item.reference}</span>
-                        <a
-                          href={item.source_url}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                          className="inline-flex items-center gap-1 text-accent-ink underline decoration-accent/50 underline-offset-4"
-                        >
-                          {labels.source}
-                          <ExternalLink className="size-3" />
-                        </a>
-                        <span className="ms-auto flex items-center gap-2">
-                          {isDone ? (
-                            <button
-                              type="button"
-                              onClick={() => toggle(item.id)}
-                              className="inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1.5 text-[11px] font-medium text-accent-foreground"
-                            >
-                              <Check className="size-3" aria-hidden />
-                              {labels.done}
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => bump(item)}
-                              className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-[11px] hover:bg-muted"
-                              aria-label={labels.tap}
-                            >
-                              {target > 1 ? (
-                                <span className="numerals-ltr tabular-nums">
-                                  {count}/{target}
-                                </span>
-                              ) : (
-                                <Check className="size-3" aria-hidden />
-                              )}
-                            </button>
-                          )}
-                        </span>
-                      </div>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-          </section>
-        );
-      })}
+      <div className="flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => go(-1)}
+          disabled={index === 0}
+          aria-label={labels.prev}
+          className="grid size-12 place-items-center rounded-full bg-muted text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
+        >
+          <ChevronRight className="size-5 rtl:hidden" aria-hidden />
+          <ChevronLeft className="hidden size-5 rtl:block" aria-hidden />
+        </button>
+
+        <button
+          type="button"
+          onClick={markDone}
+          className={cn(
+            'flex size-28 flex-col items-center justify-center gap-1 rounded-full border-4 text-sm font-semibold transition-colors duration-150',
+            isDone ? 'border-accent bg-accent text-accent-foreground' : 'border-accent text-accent-ink hover:bg-accent/10',
+          )}
+          aria-label={labels.done}
+        >
+          <Check className="size-7" aria-hidden />
+          {isDone ? labels.done : target > 1 ? `${count + 1}/${target}` : labels.done}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => go(1)}
+          disabled={index >= total - 1}
+          aria-label={labels.next}
+          className="grid size-12 place-items-center rounded-full bg-muted text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
+        >
+          <ChevronLeft className="size-5 rtl:hidden" aria-hidden />
+          <ChevronRight className="hidden size-5 rtl:block" aria-hidden />
+        </button>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+        <span className="numerals-ltr tabular-nums">
+          {index + 1} / {total}
+        </span>
+        <span>{mode === 'account' ? labels.accountSaved : mode === 'device' ? labels.deviceSaved : '…'}</span>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <button
+          type="button"
+          onClick={() => setShowSource((previous) => !previous)}
+          className="inline-flex items-center gap-1.5 self-start text-xs text-muted-foreground hover:text-foreground"
+          aria-expanded={showSource}
+        >
+          <Info className="size-3.5" aria-hidden />
+          {labels.source}
+        </button>
+        {showSource ? (
+          <div className="flex flex-col gap-1.5 rounded-xl bg-muted/60 p-3 text-xs leading-6 text-muted-foreground">
+            <span className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-card px-2 py-0.5 text-[11px] text-foreground">{current.item.grade}</span>
+              {current.item.attribution ? <span>{current.item.attribution}</span> : null}
+            </span>
+            <span>{current.item.reference}</span>
+            <a
+              href={current.item.source_url}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="inline-flex items-center gap-1 text-accent-ink underline decoration-accent/50 underline-offset-4"
+            >
+              {labels.source}
+              <ExternalLink className="size-3" aria-hidden />
+            </a>
+          </div>
+        ) : null}
+      </div>
+
+      {done.size > 0 ? (
+        <button type="button" onClick={reset} className="self-start text-xs text-muted-foreground hover:text-foreground">
+          {labels.reset}
+        </button>
+      ) : null}
     </div>
   );
 }

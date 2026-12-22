@@ -34,22 +34,23 @@
 }
 
 .dark {
-  --background: 160 27% 9%;
-  --foreground: 45 26% 88%;
-  --card: 159 24% 11%;
-  --primary: 162 35% 28%;
-  --primary-foreground: 45 33% 95%;
-  --secondary: 161 36% 22%;
-  --secondary-foreground: 45 33% 95%;
-  --accent: 38 43% 60%;
-  --accent-foreground: 160 27% 9%;
-  --accent-ink: 38 50% 69%;
-  --muted: 156 22% 14%;
-  --muted-foreground: 140 6% 63%;
-  --border: 154 17% 18%;
-  --ring: 38 43% 60%;
-  --destructive: 8 66% 65%;
-  --success: 157 32% 50%;
+  /* Near-black surfaces with a single green accent, per the approved direction. */
+  --background: 240 5% 5%;
+  --foreground: 60 6% 96%;
+  --card: 240 4% 9%;
+  --primary: 152 55% 42%;
+  --primary-foreground: 240 5% 5%;
+  --secondary: 240 4% 14%;
+  --secondary-foreground: 60 6% 96%;
+  --accent: 152 58% 52%;
+  --accent-foreground: 240 5% 5%;
+  --accent-ink: 152 58% 60%;
+  --muted: 240 4% 13%;
+  --muted-foreground: 60 3% 62%;
+  --border: 240 4% 18%;
+  --ring: 152 58% 52%;
+  --destructive: 0 68% 62%;
+  --success: 152 58% 52%;
 }
 
 @theme inline {

@@ -5,6 +5,7 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import { SiteNav } from '@/components/layout/site-nav';
 import { LocaleToggle } from '@/components/layout/locale-toggle';
 import { PwaProvider } from '@/components/pwa/pwa-provider';
+import { Logo } from '@/components/layout/logo';
 import { dict, direction, getLocale } from '@/lib/i18n';
 
 const plexArabic = localFont({
@@ -32,10 +33,13 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: 'نَجا', statusBarStyle: 'default' },
 };
 
+// Dark is the default look; the switch keeps light one tap away and the choice
+// is remembered per device. Both themes come from the same tokens, so no page
+// has a light and a dark copy.
 const themeInit = `
 try {
   var stored = localStorage.getItem('naja-theme');
-  var dark = stored === 'dark' || (stored === null && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  var dark = stored === 'light' ? false : true;
   if (dark) document.documentElement.classList.add('dark');
 } catch (e) {}
 `;
@@ -61,6 +65,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       dir={direction(locale)}
       className={`${plexArabic.variable} ${amiriQuran.variable}`}
       suppressHydrationWarning
+      style={{ colorScheme: 'dark light' }}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
@@ -75,9 +80,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur">
           <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-2 px-4">
             <a href="/" className="flex shrink-0 items-center gap-2.5">
-              <span aria-hidden className="grid size-9 place-items-center rounded-lg bg-primary text-primary-foreground">
-                <span className="font-quran text-xl leading-none">ن</span>
-              </span>
+              <Logo size={36} className="text-accent-ink" />
               <span className="text-lg font-semibold tracking-tight">نَجا</span>
             </a>
             <div className="flex min-w-0 items-center gap-1">

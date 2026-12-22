@@ -57,6 +57,12 @@ export default async function PrayerTimesPage() {
             : 'Times are astronomically calculated. Your local mosque may differ by a few minutes; always check locally.',
           accountSaved: ar ? 'محفوظ في حسابك' : 'Saved to your account',
           deviceSaved: ar ? 'محفوظ على جهازك' : 'Saved on this device',
+          night: ar ? 'الليل وقيامه' : 'The night',
+          midnight: ar ? 'منتصف الليل' : 'Midnight',
+          lastThird: ar ? 'الثلث الأخير' : 'Last third',
+          nightLength: ar ? 'طول الليل' : 'Night length',
+          nightRange: ar ? 'من المغرب إلى الفجر' : 'Maghrib to Fajr',
+          noCity: ar ? 'مفيش نتائج. جرّب اسم تاني.' : 'No matches. Try another name.',
         }}
       />
     </div>

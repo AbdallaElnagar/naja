@@ -5,6 +5,7 @@ import { Compass, Loader2, MapPin, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 import { PRAYER_METHODS, DEFAULT_METHOD_KEY } from '@/lib/prayer-methods.generated';
 
 type City = { id: number; name: string; name_ar?: string; country: string; lat: number; lon: number; timezone: string };
@@ -53,6 +54,7 @@ export type PrayerLabels = {
   useLocation: string; chooseCity: string; cityPlaceholder: string; method: string; madhab: string;
   shafi: string; hanafi: string; loading: string; note: string; next: string; localNote: string;
   accountSaved: string; deviceSaved: string;
+  night: string; midnight: string; lastThird: string; nightLength: string; nightRange: string; noCity: string;
 };
 
 /** Settings read from the signed-in account; null for a signed-out visitor. */
@@ -145,9 +147,32 @@ export function PrayerTimesClient({
   }, [place, method, madhab]);
 
   React.useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 30000);
+    const timer = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
+
+  /**
+   * The night runs from Maghrib to the next Fajr. Its middle and its last third
+   * are what the reader needs for qiyam, so both are computed here from the same
+   * adhan parameters — tomorrow's Fajr is asked for explicitly rather than
+   * approximated.
+   */
+  const night = React.useMemo(() => {
+    if (!times?.maghrib || !times?.fajr) return null;
+    const start = times.maghrib.getTime();
+    const todayFajr = times.fajr.getTime();
+    const tomorrowFajr = todayFajr > start ? todayFajr : todayFajr + 24 * 3600 * 1000;
+    const length = tomorrowFajr - start;
+    if (length <= 0) return null;
+    return {
+      start: new Date(start),
+      middle: new Date(start + length / 2),
+      lastThird: new Date(start + (length * 2) / 3),
+      end: new Date(tomorrowFajr),
+      hours: Math.floor(length / 3600000),
+      minutes: Math.round((length % 3600000) / 60000),
+    };
+  }, [times]);
 
   React.useEffect(() => {
     if (query.trim().length < 2) {
@@ -216,10 +241,14 @@ export function PrayerTimesClient({
     return null;
   }, [times, now]);
 
-  const remaining = nextPrayer && now ? nextPrayer.time.getTime() - now.getTime() : 0;
-  const remainingText =
+  const remaining = nextPrayer && now ? Math.max(0, nextPrayer.time.getTime() - now.getTime()) : 0;
+  const countdown =
     remaining > 0
-      ? `${Math.floor(remaining / 3600000)}:${String(Math.floor((remaining % 3600000) / 60000)).padStart(2, '0')}`
+      ? [
+          String(Math.floor(remaining / 3600000)).padStart(2, '0'),
+          String(Math.floor((remaining % 3600000) / 60000)).padStart(2, '0'),
+          String(Math.floor((remaining % 60000) / 1000)).padStart(2, '0'),
+        ].join(':')
       : null;
 
   const hijri = new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura', {
@@ -229,20 +258,90 @@ export function PrayerTimesClient({
   }).format(new Date());
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/15 px-3 py-1.5 text-xs font-medium text-accent-ink">
+          <MapPin className="size-3.5" aria-hidden />
+          {place.label}
+        </span>
+        <span className="rounded-full bg-card px-3 py-1.5 text-xs text-muted-foreground">{hijri}</span>
+      </div>
+
       <Card>
-        <CardContent className="flex flex-col gap-4 pt-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <MapPin className="size-4 text-muted-foreground" />
-              <span className="font-medium">{place.label}</span>
-              <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
-                {account ? labels.accountSaved : labels.deviceSaved}
+        <CardContent className="flex flex-col items-center gap-1 px-3 pb-4 pt-6">
+          <span className="text-xs text-muted-foreground">{labels.next}</span>
+          <span className="text-2xl font-semibold text-accent-ink">{nextPrayer?.label ?? '—'}</span>
+          <span className="numerals-ltr text-[44px] font-bold leading-tight tabular-nums tracking-tight sm:text-5xl">
+            {countdown ?? '--:--:--'}
+          </span>
+
+          <ul className="mt-4 grid w-full grid-cols-6 gap-1">
+            {PRAYERS.map((prayer) => {
+              const time = times?.[prayer.key];
+              const isNext = nextPrayer?.key === prayer.key;
+              return (
+                <li key={prayer.key} className="min-w-0">
+                  <div
+                    className={cn(
+                      'flex h-full flex-col items-center gap-1 rounded-xl px-1 py-2 text-center',
+                      isNext ? 'bg-accent text-accent-foreground' : 'bg-muted/60 text-muted-foreground',
+                    )}
+                  >
+                    <span className="truncate text-[10px] leading-none sm:text-[11px]">{prayer.label}</span>
+                    <span className={cn('numerals-ltr text-[11px] tabular-nums sm:text-xs', isNext ? 'font-semibold' : '')}>
+                      {time ? formatTime(time, place.timezone).time : '—'}
+                    </span>
+                    <span className="text-[9px] leading-none opacity-70">{time ? formatTime(time, place.timezone).period : ''}</span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="mt-2 text-[11px] text-muted-foreground">{labels.localNote}</p>
+        </CardContent>
+      </Card>
+
+      {night ? (
+        <Card>
+          <CardContent className="flex flex-col gap-3 pt-5">
+            <span className="text-sm font-medium">{labels.night}</span>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="flex flex-col gap-0.5 rounded-xl bg-muted/60 p-3">
+                <span className="text-[11px] text-muted-foreground">{labels.midnight}</span>
+                <span className="numerals-ltr text-lg font-semibold tabular-nums">
+                  {formatTime(night.middle, place.timezone).time} {formatTime(night.middle, place.timezone).period}
+                </span>
+              </div>
+              <div className="flex flex-col gap-0.5 rounded-xl bg-accent/12 p-3">
+                <span className="text-[11px] text-accent-ink">{labels.lastThird}</span>
+                <span className="numerals-ltr text-lg font-semibold tabular-nums text-accent-ink">
+                  {formatTime(night.lastThird, place.timezone).time} {formatTime(night.lastThird, place.timezone).period}
+                </span>
+              </div>
+            </div>
+            <p className="text-[11px] text-muted-foreground">
+              {labels.nightLength}:{' '}
+              <span className="numerals-ltr tabular-nums">
+                {night.hours}:{String(night.minutes).padStart(2, '0')}
+              </span>{' '}
+              · {labels.nightRange}{' '}
+              <span className="numerals-ltr">
+                {formatTime(night.start, place.timezone).time} — {formatTime(night.end, place.timezone).time}
               </span>
-              <span className="text-xs text-muted-foreground numerals-ltr">
+            </p>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      <Card>
+        <CardContent className="flex flex-col gap-4 pt-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+              <MapPin className="size-4" aria-hidden />
+              <span className="numerals-ltr">
                 {place.lat.toFixed(3)}, {place.lon.toFixed(3)}
               </span>
-            </div>
+            </span>
             <Button variant="outline" size="sm" onClick={useMyLocation} disabled={locating}>
               {locating ? <Loader2 className="animate-spin" /> : <Compass />}
               {labels.useLocation}
@@ -289,7 +388,7 @@ export function PrayerTimesClient({
               </ul>
             ) : null}
             {results && results.length === 0 ? (
-              <p className="text-xs text-muted-foreground">مفيش نتائج. جرّب اسم تاني.</p>
+              <p className="text-xs text-muted-foreground">{labels.noCity}</p>
             ) : null}
           </div>
 
@@ -328,47 +427,10 @@ export function PrayerTimesClient({
               </select>
             </label>
           </div>
+          <p className="text-[11px] text-muted-foreground">
+            {account ? labels.accountSaved : labels.deviceSaved}
+          </p>
           {error ? <p className="text-xs text-destructive">{error}</p> : null}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardContent className="pt-6">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="text-sm text-muted-foreground">{hijri}</p>
-              <p className="text-xs text-muted-foreground">{labels.localNote}</p>
-            </div>
-            {nextPrayer && remainingText ? (
-              <Badge variant="accent">
-                {nextPrayer.label} · <span className="numerals-ltr">{remainingText}</span>
-              </Badge>
-            ) : null}
-          </div>
-          {times ? (
-            <ul className="divide-y divide-border">
-              {PRAYERS.map((prayer) => {
-                const time = times[prayer.key];
-                const isNext = nextPrayer?.key === prayer.key;
-                return (
-                  <li
-                    key={prayer.key}
-                    className={`flex items-center justify-between py-3 ${isNext ? 'text-foreground' : 'text-muted-foreground'}`}
-                  >
-                    <span className={isNext ? 'font-semibold' : ''}>{prayer.label}</span>
-                    <span className={`flex items-baseline gap-1 ${isNext ? 'font-semibold' : ''}`}>
-                      <span className="numerals-ltr tabular-nums">
-                        {time ? formatTime(time, place.timezone).time : '—'}
-                      </span>
-                      <span className="text-xs">{time ? formatTime(time, place.timezone).period : ''}</span>
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <p className="py-6 text-center text-sm text-muted-foreground">{labels.loading}</p>
-          )}
         </CardContent>
       </Card>
 

@@ -35,7 +35,7 @@ await page.evaluate(() => {
   worker?.postMessage({ type: 'PRECACHE_QURAN' });
 });
 const precache = await page
-  .waitForFunction(() => window.localStorage.getItem('naja-offline-ready') === '1', { timeout: 180000, polling: 1000 })
+  .waitForFunction(() => window.localStorage.getItem('naja-offline-ready') === '1', { timeout: 55000, polling: 1000 })
   .then(() => true)
   .catch(() => false);
 results.push({ step: 'precache', finished: precache });
