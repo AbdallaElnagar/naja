@@ -169,6 +169,8 @@ self.addEventListener('message', (event) => {
         }
       };
       await Promise.all([worker(), worker(), worker(), worker()]);
+      // A cache entry, not just a message: the flag has to survive a closed tab.
+      await cache.put('/__offline-ready', new Response(String(Date.now())));
       client?.postMessage({ type: 'PRECACHE_DONE', done, total: urls.length });
     })(),
   );

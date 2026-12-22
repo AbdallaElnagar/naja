@@ -63,12 +63,22 @@ export function PwaProvider({
         });
         return navigator.serviceWorker.ready;
       })
-      .then(() => {
+      .then(async () => {
         let ready = false;
         try {
           ready = window.localStorage.getItem(READY_KEY) === '1';
         } catch {
           /* ignore */
+        }
+        if (!ready && typeof caches !== 'undefined') {
+          ready = Boolean(await caches.match('/__offline-ready').catch(() => undefined));
+          if (ready) {
+            try {
+              window.localStorage.setItem(READY_KEY, '1');
+            } catch {
+              /* ignore */
+            }
+          }
         }
         setStatus((previous) => ({ ...previous, ready }));
         // Store the whole library once, quietly, on the first visit.
