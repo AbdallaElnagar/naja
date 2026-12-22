@@ -326,7 +326,8 @@ export function PrayerTimesClient({
               </span>{' '}
               · {labels.nightRange}{' '}
               <span className="numerals-ltr">
-                {formatTime(night.start, place.timezone).time} — {formatTime(night.end, place.timezone).time}
+                {formatTime(night.start, place.timezone).time} {formatTime(night.start, place.timezone).period} —{' '}
+                {formatTime(night.end, place.timezone).time} {formatTime(night.end, place.timezone).period}
               </span>
             </p>
           </CardContent>

@@ -172,15 +172,17 @@ export function AzkarList({ categories, labels }: { categories: AzkarCategoryVie
       </div>
 
       <div className="flex flex-wrap gap-1" aria-hidden>
-        {entries.map((entry, position) => (
-          <span
-            key={entry.item.id}
-            className={cn(
-              'h-1.5 flex-1 rounded-full transition-colors duration-150',
-              done.has(entry.item.id) ? 'bg-accent' : position === index ? 'bg-accent/40' : 'bg-muted',
-            )}
-          />
-        ))}
+        {entries
+          .filter((entry) => entry.category === current.category)
+          .map((entry) => (
+            <span
+              key={entry.item.id}
+              className={cn(
+                'h-1.5 flex-1 rounded-full transition-colors duration-150',
+                done.has(entry.item.id) ? 'bg-accent' : entry.item.id === current.item.id ? 'bg-accent/40' : 'bg-muted',
+              )}
+            />
+          ))}
       </div>
 
       <Card>
@@ -197,8 +199,7 @@ export function AzkarList({ categories, labels }: { categories: AzkarCategoryVie
           aria-label={labels.prev}
           className="grid size-12 place-items-center rounded-full bg-muted text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
         >
-          <ChevronRight className="size-5 rtl:hidden" aria-hidden />
-          <ChevronLeft className="hidden size-5 rtl:block" aria-hidden />
+          <ChevronRight className="size-5" aria-hidden />
         </button>
 
         <button
@@ -221,8 +222,7 @@ export function AzkarList({ categories, labels }: { categories: AzkarCategoryVie
           aria-label={labels.next}
           className="grid size-12 place-items-center rounded-full bg-muted text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
         >
-          <ChevronLeft className="size-5 rtl:hidden" aria-hidden />
-          <ChevronRight className="hidden size-5 rtl:block" aria-hidden />
+          <ChevronLeft className="size-5" aria-hidden />
         </button>
       </div>
 
