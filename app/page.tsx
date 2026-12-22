@@ -1,10 +1,11 @@
-import { ArrowLeft, Bookmark, BookOpen, CircleDot, Clock, Compass, Search, ShieldCheck, Sparkles, User } from 'lucide-react';
+import { ArrowLeft, Bookmark, BookOpen, CircleDot, Clock, Compass, HandHeart, Search, ShieldCheck, Sparkles, User } from 'lucide-react';
 import { PrayerHero } from '@/components/home/prayer-hero';
 import { HomeDate } from '@/components/home/home-date';
 import { DailyHabits } from '@/components/home/daily-habits';
 import { TilawaCard } from '@/components/home/tilawa-card';
 import { ayahAt, getSource, listSurahs } from '@/lib/quran';
 import { azkarAt, getAzkar } from '@/lib/azkar';
+import { duaAt, getDuas } from '@/lib/duas';
 import { dayIndex } from '@/lib/daily';
 import { getLocale } from '@/lib/i18n';
 
@@ -16,6 +17,7 @@ const SECTIONS = [
   { href: '/quran', ar: 'المصحف', en: 'Quran', icon: BookOpen },
   { href: '/quran/search', ar: 'بحث في القرآن', en: 'Search', icon: Search },
   { href: '/azkar', ar: 'الأذكار', en: 'Azkar', icon: Sparkles },
+  { href: '/duas', ar: 'الأدعية', en: 'Duas', icon: HandHeart },
   { href: '/tasbih', ar: 'تسبيح', en: 'Tasbih', icon: CircleDot },
   { href: '/prayer-times', ar: 'المواقيت', en: 'Prayer times', icon: Clock },
   { href: '/qibla', ar: 'القبلة', en: 'Qibla', icon: Compass },
@@ -30,11 +32,13 @@ export default async function HomePage() {
 
   const surahs = await listSurahs();
   const azkar = await getAzkar();
+  const duas = await getDuas();
   const source = await getSource();
 
   const verse = await ayahAt(dayIndex(6236));
   const hadith = await azkarAt(dayIndex(azkar.counts.items) * 2);
   const dhikr = await azkarAt(dayIndex(azkar.counts.items) * 2 + 1);
+  const dua = await duaAt(dayIndex(duas.counts.items) * 3);
 
   const surahAyahCounts: Record<string, number> = {};
   for (const surah of surahs) surahAyahCounts[String(surah.id)] = surah.ayah_count;
@@ -142,6 +146,30 @@ export default async function HomePage() {
             <span className="line-clamp-1">{dhikr.item.reference}</span>
             <a
               href={`/azkar/${dhikr.category.slug}`}
+              className="inline-flex shrink-0 items-center gap-1 text-accent-ink underline decoration-accent/40 underline-offset-4"
+            >
+              {ar ? 'المزيد' : 'More'}
+              <ArrowLeft className="size-3 rtl:rotate-180" />
+            </a>
+          </div>
+        </section>
+      ) : null}
+
+
+      {dua ? (
+        <section className="rounded-3xl border border-border bg-card p-4 shadow-card">
+          <div className="flex items-center justify-between">
+            <span className="flex items-center gap-2 text-xs font-medium">
+              <HandHeart className="size-3.5 text-accent-ink" />
+              {ar ? 'دعاء اليوم' : 'Dua of the day'}
+            </span>
+            <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">{dua.category.title}</span>
+          </div>
+          <p className="mt-2 line-clamp-4 text-[15px] leading-8">{dua.dua.text_ar}</p>
+          <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+            <span className="line-clamp-1">{dua.dua.reference}</span>
+            <a
+              href="/duas"
               className="inline-flex shrink-0 items-center gap-1 text-accent-ink underline decoration-accent/40 underline-offset-4"
             >
               {ar ? 'المزيد' : 'More'}
