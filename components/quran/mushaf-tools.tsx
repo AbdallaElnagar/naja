@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, ListTree, Minus, Plus, Type, X } from 'lucide-react';
 
 const SCALE: Record<number, { size: string; lineHeight: string }> = {
@@ -37,7 +38,10 @@ export function MushafTools({
   };
 }) {
   const [open, setOpen] = React.useState(false);
+  const [mounted, setMounted] = React.useState(false);
   const [scale, setScale] = React.useState(3);
+
+  React.useEffect(() => setMounted(true), []);
 
   React.useEffect(() => {
     const stored = Number(window.localStorage.getItem('naja-quran-scale') ?? '3');
@@ -67,7 +71,7 @@ export function MushafTools({
         <Type className="size-5" aria-hidden />
       </button>
 
-      {open ? (
+      {open && mounted ? createPortal(
         <>
           <button
             type="button"
@@ -156,7 +160,8 @@ export function MushafTools({
               </a>
             </div>
           </div>
-        </>
+        </>,
+        document.body,
       ) : null}
     </>
   );
