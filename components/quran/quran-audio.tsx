@@ -32,6 +32,7 @@ export function QuranAudio({
   const [started, setStarted] = React.useState(false);
 
   const current = tracks[index];
+  const src = started && current ? audioUrl(reciter, current.surahId, current.ayah) : undefined;
 
   React.useEffect(() => {
     try {
@@ -105,7 +106,6 @@ export function QuranAudio({
     else setPlaying(false);
   };
 
-  const src = started && current ? audioUrl(reciter, current.surahId, current.ayah) : undefined;
 
   return (
     <>
