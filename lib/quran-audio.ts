@@ -26,6 +26,13 @@ export const RECITERS: Reciter[] = [
 
 export const DEFAULT_RECITER = RECITERS[0];
 
+/** How many ayahs a surah has, from the same offsets table. */
+export function ayahCount(surahId: number): number {
+  const start = AYAH_OFFSETS[surahId - 1];
+  const end = AYAH_OFFSETS[surahId] ?? 6236;
+  return start === undefined ? 0 : end - start;
+}
+
 /** 1-6236, the number the CDN files are named by. */
 export function globalAyahNumber(surahId: number, ayahNumber: number): number {
   const offset = AYAH_OFFSETS[surahId - 1];

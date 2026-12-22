@@ -109,6 +109,11 @@ export default async function SurahPage({ params }: { params: Promise<Params> })
           of: ar ? 'من' : 'of',
           credit: ar ? 'التلاوة عبر AlQuran Cloud (islamic.network)' : 'Recitation via AlQuran Cloud (islamic.network)',
           close: ar ? 'إغلاق' : 'Close',
+          download: ar ? 'تحميل السورة للاستخدام أوفلاين' : 'Download this surah for offline',
+          downloading: ar ? 'بيتحمّل' : 'Downloading',
+          downloaded: ar ? 'السورة محفوظة على جهازك' : 'Stored on this device',
+          remove: ar ? 'امسح التحميل' : 'Remove the download',
+          sizeHint: ar ? 'ميجا' : 'MB',
         }}
       />
 

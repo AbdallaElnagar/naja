@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -30,8 +30,23 @@ export const metadata: Metadata = {
   description: 'منصة إسلامية مجانية: القرآن الكريم والترجمات والأذكار ومواقيت الصلاة.',
   manifest: '/manifest.webmanifest',
   applicationName: 'نَجا',
-  themeColor: '#1a120c',
-  appleWebApp: { capable: true, title: 'نَجا', statusBarStyle: 'default' },
+  appleWebApp: { capable: true, title: 'نَجا', statusBarStyle: 'black-translucent' },
+  icons: {
+    icon: [
+      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+    shortcut: ['/icons/favicon.png'],
+  },
+};
+
+// The installed app and the splash screen take these two colours.
+export const viewport: Viewport = {
+  themeColor: '#0c1a15',
+  colorScheme: 'dark light',
+  width: 'device-width',
+  initialScale: 1,
 };
 
 // Dark is the default look; the switch keeps light one tap away and the choice
@@ -101,8 +116,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             ready: locale === 'ar' ? 'القرآن والأذكار محفوظين على جهازك' : 'The Quran and azkar are stored on this device',
             note:
               locale === 'ar'
-                ? 'الصفحات اللي زرتها بتشتغل من الكاش.'
-                : 'Pages you already opened keep working from the cache.',
+                ? 'كل حاجة محفوظة على جهازك — التنقّل والنص شغالين.'
+                : 'Everything is stored on your device — navigation and text keep working.',
+            update: locale === 'ar' ? 'فيه تحديث جديد جاهز' : 'A new version is ready',
+            reload: locale === 'ar' ? 'إعادة تحميل' : 'Reload',
           }}
         />
         <main id="main" className="mx-auto w-full max-w-5xl px-4 pb-28 pt-5 md:pb-10 md:pt-8">

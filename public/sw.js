@@ -1,24 +1,64 @@
-/* NAJA service worker — offline first for the reader. */
-const VERSION = 'naja-v5';
+/* NAJA service worker — offline first.
+ *
+ * The app shell is precached on install; the whole mushaf (604 pages of text),
+ * the 114 surah pages, the azkar and the duas are stored by PRECACHE_ALL, which
+ * the app starts once and reports progress for. Downloaded recitations live in
+ * their own cache and survive version changes.
+ */
+const VERSION = 'naja-v6';
 const SHELL_CACHE = `${VERSION}-shell`;
 const PAGE_CACHE = `${VERSION}-pages`;
 const ASSET_CACHE = `${VERSION}-assets`;
+const MEDIA_CACHE = 'naja-media'; // kept across versions: a download is user data
 
-const SHELL = ['/', '/quran', '/azkar', '/tasbih',
-  '/duas', '/offline', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
+const SHELL = [
+  '/',
+  '/quran',
+  '/azkar',
+  '/duas',
+  '/tasbih',
+  '/prayer-times',
+  '/qibla',
+  '/bookmarks',
+  '/account',
+  '/notifications',
+  '/offline',
+  '/manifest.webmanifest',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
+  '/icons/icon-maskable-512.png',
+  '/icons/apple-touch-icon.png',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()),
+    (async () => {
+      const cache = await caches.open(SHELL_CACHE);
+      // One miss must not fail the whole install.
+      await Promise.all(
+        SHELL.map(async (url) => {
+          try {
+            const response = await fetch(url, { cache: 'reload' });
+            if (response.ok) await cache.put(url, response);
+          } catch {
+            /* retried on the next install */
+          }
+        }),
+      );
+    })(),
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) => Promise.all(keys.filter((key) => !key.startsWith(VERSION)).map((key) => caches.delete(key))))
-      .then(() => self.clients.claim()),
+    (async () => {
+      const keys = await caches.keys();
+      const keep = new Set([SHELL_CACHE, PAGE_CACHE, ASSET_CACHE, MEDIA_CACHE]);
+      await Promise.all(keys.filter((key) => !keep.has(key)).map((key) => caches.delete(key)));
+      await self.clients.claim();
+      const clients = await self.clients.matchAll({ type: 'window' });
+      for (const client of clients) client.postMessage({ type: 'SW_ACTIVE', version: VERSION });
+    })(),
   );
 });
 
@@ -31,20 +71,24 @@ async function cacheFirst(request, cacheName) {
   return response;
 }
 
+/** Fresh when the network answers within three seconds, cached when it does not. */
 async function networkFirst(request, cacheName, fallbackUrl) {
   const cache = await caches.open(cacheName);
   try {
-    const response = await fetch(request);
+    const response = await Promise.race([
+      fetch(request),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 3000)),
+    ]);
     if (response.ok) cache.put(request, response.clone());
     return response;
-  } catch (error) {
+  } catch {
     const hit = await cache.match(request);
     if (hit) return hit;
     if (fallbackUrl) {
-      const fallback = await cache.match(fallbackUrl);
+      const fallback = (await cache.match(fallbackUrl)) || (await caches.match(fallbackUrl));
       if (fallback) return fallback;
     }
-    throw error;
+    throw new Error('offline and not cached');
   }
 }
 
@@ -53,36 +97,55 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+
+  // Recitations come through our own proxy so they can be stored and replayed.
+  if (url.origin === self.location.origin && url.pathname.startsWith('/api/audio/')) {
+    event.respondWith(cacheFirst(request, MEDIA_CACHE));
+    return;
+  }
+
   if (url.origin !== self.location.origin) return;
 
-  // Build assets and fonts never change under the same URL: serve them from cache.
-  if (url.pathname.startsWith('/_next/static') || url.pathname.startsWith('/icons/') || url.pathname.endsWith('.ttf')) {
+  if (url.pathname.startsWith('/_next/static') || url.pathname.startsWith('/icons/') || url.pathname.endsWith('.ttf') || url.pathname === '/manifest.webmanifest') {
     event.respondWith(cacheFirst(request, ASSET_CACHE));
     return;
   }
 
-  // Pages and data: fresh when online, cached when not.
+  // Personal data is never stored: it belongs to a signed-in account.
+  if (url.pathname.startsWith('/api/me/') || url.pathname.startsWith('/api/push/') || url.pathname.startsWith('/api/notifications/')) return;
+
   if (request.mode === 'navigate') {
     event.respondWith(networkFirst(request, PAGE_CACHE, '/offline'));
     return;
   }
 
-  if (url.pathname.startsWith('/api/')) {
+  // RSC payloads and other same-origin GETs: keep the last good copy.
+  if (url.origin === self.location.origin) {
     event.respondWith(networkFirst(request, PAGE_CACHE));
-    return;
   }
 });
 
-/** The reader asks for the whole mushaf to be stored for offline use. */
+/** The app asks for the whole library to be stored once. */
 self.addEventListener('message', (event) => {
   const data = event.data || {};
-  if (data.type !== 'PRECACHE_QURAN') return;
+
+  if (data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+    return;
+  }
+
+  if (data.type !== 'PRECACHE_ALL') return;
 
   const client = event.source;
   event.waitUntil(
     (async () => {
       const cache = await caches.open(PAGE_CACHE);
-      const urls = ['/quran', '/azkar', ...Array.from({ length: 114 }, (_, index) => `/quran/${index + 1}`)];
+      const urls = [
+        ...SHELL,
+        ...Array.from({ length: 604 }, (_, index) => `/quran/page/${index + 1}`),
+        ...Array.from({ length: 114 }, (_, index) => `/quran/${index + 1}`),
+        '/quran/search',
+      ];
       let done = 0;
       for (const url of urls) {
         try {
@@ -91,17 +154,19 @@ self.addEventListener('message', (event) => {
             if (response.ok) await cache.put(url, response);
           }
         } catch {
-          /* a failed page is retried on the next attempt */
+          /* a failed page is retried next time */
         }
         done += 1;
-        client?.postMessage({ type: 'PRECACHE_PROGRESS', done, total: urls.length });
+        if (done % 10 === 0 || done === urls.length) {
+          client?.postMessage({ type: 'PRECACHE_PROGRESS', done, total: urls.length });
+        }
       }
       client?.postMessage({ type: 'PRECACHE_DONE', done, total: urls.length });
     })(),
   );
 });
 
-/* ---- Web Push: real notifications from the server ---- */
+/* ---- Web Push ---- */
 self.addEventListener('push', (event) => {
   let data = {};
   try {
@@ -112,7 +177,6 @@ self.addEventListener('push', (event) => {
   const title = data.title || 'نَجا';
   event.waitUntil(
     (async () => {
-      // Tell any open tab what arrived, so the app can refresh without a reload.
       const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
       for (const client of open) client.postMessage({ type: 'naja-push', payload: data });
       await self.registration.showNotification(title, {

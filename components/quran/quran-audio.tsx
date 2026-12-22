@@ -1,8 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { Check, ListMusic, Pause, Play, X } from 'lucide-react';
-import { DEFAULT_RECITER, RECITERS, audioUrl, type Reciter } from '@/lib/quran-audio';
+import { Check, Download, ListMusic, Pause, Play, Trash2, X } from 'lucide-react';
+import { DEFAULT_RECITER, RECITERS, ayahCount, type Reciter } from '@/lib/quran-audio';
 import { cn } from '@/lib/utils';
 
 export type AudioTrack = { surahId: number; ayah: number };
@@ -21,7 +21,21 @@ export function QuranAudio({
 }: {
   tracks: AudioTrack[];
   locale: 'ar' | 'en';
-  labels: { play: string; pause: string; reciter: string; speed: string; ayah: string; of: string; credit: string; close: string };
+  labels: {
+    play: string;
+    pause: string;
+    reciter: string;
+    speed: string;
+    ayah: string;
+    of: string;
+    credit: string;
+    close: string;
+    download: string;
+    downloading: string;
+    downloaded: string;
+    remove: string;
+    sizeHint: string;
+  };
 }) {
   const audioRef = React.useRef<HTMLAudioElement | null>(null);
   const [index, setIndex] = React.useState(0);
@@ -30,9 +44,16 @@ export function QuranAudio({
   const [speed, setSpeed] = React.useState(1);
   const [picking, setPicking] = React.useState(false);
   const [started, setStarted] = React.useState(false);
+  const [pack, setPack] = React.useState<{ state: 'idle' | 'busy' | 'done'; done: number; total: number; bytes: number }>({
+    state: 'idle',
+    done: 0,
+    total: 0,
+    bytes: 0,
+  });
 
   const current = tracks[index];
-  const src = started && current ? audioUrl(reciter, current.surahId, current.ayah) : undefined;
+  // Same-origin proxy: the browser may then store the file for offline use.
+  const src = started && current ? `/api/audio/${reciter.id}/${current.surahId}/${current.ayah}` : undefined;
 
   React.useEffect(() => {
     try {
@@ -89,6 +110,60 @@ export function QuranAudio({
     node?.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }, [playing, index, src, current?.ayah]);
 
+  const packKey = current ? `/api/audio/__pack/${reciter.id}/${current.surahId}` : '';
+
+  React.useEffect(() => {
+    if (!packKey || typeof caches === 'undefined') return;
+    let cancelled = false;
+    caches
+      .match(packKey)
+      .then((hit) => {
+        if (!cancelled) setPack((previous) => ({ ...previous, state: hit ? 'done' : 'idle' }));
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [packKey]);
+
+  const downloadSurah = async () => {
+    if (!current || typeof caches === 'undefined') return;
+    const total = ayahCount(current.surahId);
+    if (!total) return;
+    setPack({ state: 'busy', done: 0, total, bytes: 0 });
+    const cache = await caches.open('naja-media');
+    let bytes = 0;
+    for (let number = 1; number <= total; number += 1) {
+      const url = `/api/audio/${reciter.id}/${current.surahId}/${number}`;
+      try {
+        if (!(await cache.match(url))) {
+          const response = await fetch(url);
+          if (response.ok) {
+            const blob = await response.blob();
+            bytes += blob.size;
+            await cache.put(url, new Response(blob, { headers: { 'content-type': 'audio/mpeg' } }));
+          }
+        }
+      } catch {
+        /* a single failed ayah is skipped; the pack still finishes */
+      }
+      setPack({ state: 'busy', done: number, total, bytes });
+    }
+    await cache.put(packKey, new Response('ok'));
+    setPack({ state: 'done', done: total, total, bytes });
+  };
+
+  const removePack = async () => {
+    if (!current || typeof caches === 'undefined') return;
+    const cache = await caches.open('naja-media');
+    const total = ayahCount(current.surahId);
+    for (let number = 1; number <= total; number += 1) {
+      await cache.delete(`/api/audio/${reciter.id}/${current.surahId}/${number}`).catch(() => undefined);
+    }
+    await cache.delete(packKey).catch(() => undefined);
+    setPack({ state: 'idle', done: 0, total: 0, bytes: 0 });
+  };
+
   const toggle = () => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -135,6 +210,24 @@ export function QuranAudio({
           </button>
           <button
             type="button"
+            onClick={() => (pack.state === 'done' ? removePack() : downloadSurah())}
+            aria-label={pack.state === 'done' ? labels.remove : labels.download}
+            disabled={pack.state === 'busy'}
+            className={cn(
+              'numerals-ltr grid h-9 shrink-0 place-items-center rounded-full px-2 text-[11px] tabular-nums',
+              pack.state === 'done' ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground',
+            )}
+          >
+            {pack.state === 'busy' ? (
+              `${pack.done}/${pack.total}`
+            ) : pack.state === 'done' ? (
+              <Check className="size-4" aria-hidden />
+            ) : (
+              <Download className="size-4" aria-hidden />
+            )}
+          </button>
+          <button
+            type="button"
             onClick={() => setPicking(true)}
             aria-label={labels.reciter}
             className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground"
@@ -142,7 +235,13 @@ export function QuranAudio({
             <ListMusic className="size-4" aria-hidden />
           </button>
         </div>
-        <p className="mt-1 px-1 text-center text-[10px] text-muted-foreground">{labels.credit}</p>
+        <p className="mt-1 px-1 text-center text-[10px] text-muted-foreground">
+          {pack.state === 'done'
+            ? `${labels.downloaded} · ${(pack.bytes / 1048576).toFixed(1)} ${labels.sizeHint}`
+            : pack.state === 'busy'
+              ? `${labels.downloading} ${pack.done}/${pack.total}`
+              : labels.credit}
+        </p>
         <audio ref={audioRef} src={src} preload="none" onEnded={onEnded} />
       </div>
 
