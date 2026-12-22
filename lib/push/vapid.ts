@@ -1,9 +1,23 @@
-import webpush from 'web-push';
 import { serviceClient } from '../supabase-server';
 
 type Keys = { publicKey: string; privateKey: string };
+type WebPush = typeof import('web-push');
 
 let cached: Keys | null = null;
+let library: WebPush | null = null;
+
+/**
+ * web-push ships CommonJS with no ES default export, so it is loaded lazily and
+ * unwrapped here instead of being imported statically (which the bundler warns
+ * about and can resolve to an empty namespace).
+ */
+async function webpush(): Promise<WebPush> {
+  if (!library) {
+    const imported = await import('web-push');
+    library = ((imported as unknown as { default?: WebPush }).default ?? imported) as WebPush;
+  }
+  return library;
+}
 
 async function fromDatabase(): Promise<Keys | null> {
   const supabase = serviceClient();
@@ -36,18 +50,20 @@ export async function vapidKeys(): Promise<Keys> {
     return cached;
   }
 
-  const generated = webpush.generateVAPIDKeys();
+  const api = await webpush();
+  const generated = api.generateVAPIDKeys();
   const supabase = serviceClient();
   await supabase.from('app_secrets').upsert([
     { key: 'vapid_public', value: generated.publicKey },
     { key: 'vapid_private', value: generated.privateKey },
   ]);
-  cached = generated as Keys;
+  cached = { publicKey: generated.publicKey, privateKey: generated.privateKey };
   return cached;
 }
 
-export async function pushApi() {
+export async function pushApi(): Promise<WebPush> {
   const keys = await vapidKeys();
-  webpush.setVapidDetails(process.env.VAPID_SUBJECT ?? 'mailto:hello@naja.app', keys.publicKey, keys.privateKey);
-  return webpush;
+  const api = await webpush();
+  api.setVapidDetails(process.env.VAPID_SUBJECT ?? 'mailto:hello@naja.app', keys.publicKey, keys.privateKey);
+  return api;
 }
