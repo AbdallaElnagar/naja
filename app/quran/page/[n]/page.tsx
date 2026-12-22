@@ -67,6 +67,7 @@ export default async function MushafPageRoute({ params }: { params: Promise<Para
               index: ar ? 'فهرس السور' : 'Surah index',
               previous: ar ? 'الصفحة السابقة' : 'Previous page',
               next: ar ? 'الصفحة التالية' : 'Next page',
+              close: ar ? 'إغلاق' : 'Close',
             }}
           />
           <a

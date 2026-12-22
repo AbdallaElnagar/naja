@@ -5,8 +5,9 @@ const ayahNumber = new Intl.NumberFormat('en-US');
 
 /**
  * Continuous mushaf flow: the ayat of one page run together as one justified
- * paragraph, each closed by a small rosette carrying its number, exactly like a
- * printed page. A surah band is drawn only where a surah actually begins.
+ * paragraph, each closed by the printed end-of-ayah rosette (U+06DD) with its
+ * number inside. The mark sits in the same text run as its verse, so nothing
+ * separates it from the last word.
  */
 export function MushafFlow({
   ayahs,
@@ -33,9 +34,7 @@ export function MushafFlow({
           <span key={ayah.id}>
             {startsSurah && surah ? (
               <span className="mushaf-surah-band">
-                <span className="mushaf-surah-band__name">
-                  {ar ? `سورة ${surah.name_ar}` : surah.name_en}
-                </span>
+                <span className="mushaf-surah-band__name">{ar ? `سورة ${surah.name_ar}` : surah.name_en}</span>
               </span>
             ) : null}
             <span
@@ -46,10 +45,10 @@ export function MushafFlow({
               className="mushaf-ayah scroll-mt-24"
             >
               {ayah.text_uthmani}
-            </span>
-            <span className="ayah-mark" aria-label={formatNumber(ayah.ayah_number, locale)}>
-              {'\u06DD'}
-              {ayahNumber.format(ayah.ayah_number)}
+              <span className="ayah-mark" aria-label={formatNumber(ayah.ayah_number, locale)}>
+                {'\u06DD'}
+                {ayahNumber.format(ayah.ayah_number)}
+              </span>
             </span>
             {ayah.sajda ? <span className="mushaf-sajda">{ar ? '۩ سجدة' : '۩ sajda'}</span> : null}{' '}
           </span>
