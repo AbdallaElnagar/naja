@@ -49,7 +49,7 @@ export default async function AzkarPage() {
         }))}
         labels={{
           wird: locale === 'ar' ? 'ورد اليوم' : "Today's wird",
-          progress: (done, total) => (locale === 'ar' ? `${done} من ${total}` : `${done} of ${total}`),
+          progressTemplate: locale === 'ar' ? '{done} من {total}' : '{done} of {total}',
           done: locale === 'ar' ? 'تم' : 'Done',
           undo: locale === 'ar' ? 'تراجع' : 'Undo',
           tap: locale === 'ar' ? 'اضغط للعدّ' : 'Tap to count',

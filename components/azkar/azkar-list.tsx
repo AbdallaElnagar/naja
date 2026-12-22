@@ -20,7 +20,7 @@ export type AzkarCategoryView = { id: string; title: string; items: Item[] };
 
 export type AzkarLabels = {
   wird: string;
-  progress: (done: number, total: number) => string;
+  progressTemplate: string;
   done: string;
   undo: string;
   tap: string;
@@ -170,7 +170,7 @@ export function AzkarList({
               </span>
             </span>
             <span className="numerals-ltr text-sm tabular-nums text-muted-foreground">
-              {labels.progress(done.size, total)}
+              {labels.progressTemplate.replace('{done}', String(done.size)).replace('{total}', String(total))}
             </span>
           </div>
           <div
