@@ -84,6 +84,18 @@ export default async function MushafPageRoute({ params }: { params: Promise<Para
         </span>
       </div>
 
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <a
+          href={`/quran/${firstSurah?.id ?? first.surah_id}`}
+          className="rounded-xl border border-border bg-card px-3 py-2 text-muted-foreground"
+        >
+          {ar ? 'ابدأ من أول السورة' : 'Start of the surah'}
+        </a>
+        <a href="/quran" className="rounded-xl border border-border bg-card px-3 py-2 text-muted-foreground">
+          {ar ? 'فهرس السور' : 'Surah index'}
+        </a>
+      </div>
+
       <nav className="flex items-center justify-between gap-2">
         {page.page > 1 ? (
           <a

@@ -1,5 +1,6 @@
 import { listSurahs } from '@/lib/quran';
 import { Badge } from '@/components/ui/badge';
+import { ContinueReading } from '@/components/quran/continue-reading';
 import { Search } from 'lucide-react';
 import { dict, formatNumber, getLocale } from '@/lib/i18n';
 
@@ -17,6 +18,12 @@ export default async function QuranIndexPage() {
         <p className="text-sm text-muted-foreground">
           <span className="numerals-ltr">{formatNumber(surahs.length, locale)}</span> {t['quran.subtitle']}
         </p>
+      </div>
+      <ContinueReading labels={{ continue: locale === 'ar' ? 'أكمل من حيث وقفت' : 'Continue where you stopped', start: locale === 'ar' ? 'ابدأ من الفاتحة' : 'Start from Al-Fatiha' }} />
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        <a href="/quran/page/1" className="rounded-xl border border-border bg-card px-3 py-2 text-accent-ink">
+          {locale === 'ar' ? 'المصحف بالصفحات — 604 صفحة' : 'Mushaf pages — 604'}
+        </a>
       </div>
       <form action="/quran/search" method="get" role="search" className="flex flex-wrap items-center gap-2">
         <label className="flex min-w-0 flex-1 items-center gap-2 rounded-md border border-border bg-card px-3">
