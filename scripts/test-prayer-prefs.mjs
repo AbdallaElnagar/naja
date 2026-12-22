@@ -83,7 +83,7 @@ await pageA.evaluate(() => {
   selects[1].dispatchEvent(new Event('change', { bubbles: true }));
 });
 // choose a city
-await pageA.type('#city', 'الرياض', { delay: 30 });
+await pageA.type('#city', 'Riyadh', { delay: 30 });
 await pageA.waitForSelector('ul button', { timeout: 15000 });
 await pageA.click('ul button');
 await pageA.waitForNetworkIdle({ idleTime: 800 }).catch(() => {});

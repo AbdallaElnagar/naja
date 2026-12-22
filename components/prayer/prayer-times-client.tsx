@@ -97,13 +97,23 @@ export function PrayerTimesClient({
     if (savedMethod && PRAYER_METHODS.some((m) => m.key === savedMethod)) setMethod(savedMethod);
   }, [account]);
 
+  // Always send the complete state: the row is one record, and a partial write
+  // would be a chance to lose the other fields.
   const persist = React.useCallback(
-    (patch: Record<string, unknown>) => {
+    (next: { method: string; madhab: 'shafi' | 'hanafi'; place: Place }) => {
       if (!account) return;
       fetch('/api/me/prayer-preferences', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(patch),
+        body: JSON.stringify({
+          methodKey: next.method,
+          madhab: next.madhab,
+          latitude: next.place.lat,
+          longitude: next.place.lon,
+          placeLabel: next.place.label,
+          timezone: next.place.timezone ?? null,
+          useDeviceLocation: next.place.label === 'موقعي الحالي',
+        }),
       }).catch(() => {
         /* the local copy still holds the choice */
       });
@@ -165,13 +175,7 @@ export function PrayerTimesClient({
     window.localStorage.setItem('naja-place', JSON.stringify(next));
     setResults(null);
     setQuery('');
-    persist({
-      latitude: next.lat,
-      longitude: next.lon,
-      placeLabel: next.label,
-      timezone: next.timezone ?? null,
-      useDeviceLocation: next.label === 'موقعي الحالي',
-    });
+    persist({ method, madhab, place: next });
   }
 
   function useMyLocation() {
@@ -292,7 +296,7 @@ export function PrayerTimesClient({
                 onChange={(event) => {
                   setMethod(event.target.value);
                   window.localStorage.setItem('naja-method', event.target.value);
-                  persist({ methodKey: event.target.value });
+                  persist({ method: event.target.value, madhab, place });
                 }}
                 className="h-10 rounded-md border border-border bg-background px-3 text-sm outline-none focus-visible:border-ring"
               >
@@ -310,7 +314,7 @@ export function PrayerTimesClient({
                 onChange={(event) => {
                   const next = event.target.value as 'shafi' | 'hanafi';
                   setMadhab(next);
-                  persist({ madhab: next });
+                  persist({ method, madhab: next, place });
                 }}
                 className="h-10 rounded-md border border-border bg-background px-3 text-sm outline-none focus-visible:border-ring"
               >

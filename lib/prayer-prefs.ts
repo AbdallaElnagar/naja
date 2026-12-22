@@ -69,7 +69,24 @@ export async function savePrayerPreferences(patch: PrayerPreferencesPatch): Prom
   const userId = userData.user?.id;
   if (!userId) return false;
 
-  const update: Record<string, unknown> = { user_id: userId, updated_at: new Date().toISOString() };
+  // An upsert writes the whole row, so a partial save must start from what is
+  // already stored — otherwise saving the madhab would wipe the method.
+  const existing = await getPrayerPreferences();
+  const update: Record<string, unknown> = {
+    user_id: userId,
+    updated_at: new Date().toISOString(),
+    asr_madhab: existing?.madhab ?? 'shafi',
+    timezone: existing?.timezone ?? null,
+    latitude: existing?.latitude ?? null,
+    longitude: existing?.longitude ?? null,
+    manual_city: existing?.placeLabel ?? null,
+    use_device_location: existing?.useDeviceLocation ?? true,
+  };
+  if (existing?.methodKey) {
+    const existingId = await methodIdForKey(existing.methodKey);
+    if (existingId) update.method_id = existingId;
+  }
+
   if (patch.madhab) update.asr_madhab = patch.madhab;
   if (patch.timezone !== undefined) update.timezone = patch.timezone;
   if (patch.latitude !== undefined) update.latitude = patch.latitude;
