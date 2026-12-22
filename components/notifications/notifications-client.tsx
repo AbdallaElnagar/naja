@@ -42,6 +42,14 @@ const MESSAGES: Record<string, { ar: string; en: string }> = {
     ar: 'المتصفح رفض طلب الإذن. اتأكد إنك بتفتح الموقع من رابط https ومش في وضع التصفح المتخفي، وجرّب تاني.',
     en: 'The browser refused the permission request. Make sure you are on https and not in private mode, then try again.',
   },
+  inapp: {
+    ar: 'إنت فاتح الصفحة من جوّه تطبيق تاني (واتساب أو انستجرام مثلًا). الإشعارات مش بتشتغل في المتصفح الداخلي — اضغط القائمة ⋮ واختار «فتح في كروم»، وبعدها شغّل الإشعارات من هناك.',
+    en: 'This page is open inside another app (WhatsApp, Instagram...). Notifications do not work in those browsers — open it in Chrome from the ⋮ menu, then enable them there.',
+  },
+  unsupportedPush: {
+    ar: 'المتصفح ده مش بيدعم إشعارات الويب. لو إنت في وضع التصفح المتخفي اقفلها، أو افتح الموقع في كروم عادي.',
+    en: 'This browser does not support web push. Leave private mode, or open the site in normal Chrome.',
+  },
   subscribe: {
     ar: 'حصلت مشكلة وإحنا بنسجّل الجهاز. اضغط «شغّل الإشعارات» تاني — لو كرّرت نفس المشكلة افتح «تفاصيل» وابعتلي السطر اللي فيها.',
     en: 'Something failed while registering this device. Tap again; if it repeats, open Details and send the line inside.',
@@ -105,6 +113,7 @@ export function NotificationsClient({ signedIn, locale, labels }: { signedIn: bo
   const [testState, setTestState] = React.useState<'idle' | 'sending' | 'done' | 'failed'>('idle');
   const [testCount, setTestCount] = React.useState(0);
   const [iosHint, setIosHint] = React.useState(false);
+  const [inApp, setInApp] = React.useState(false);
   const [error, setError] = React.useState<{ code: string; detail: string } | null>(null);
 
   React.useEffect(() => {
@@ -116,6 +125,9 @@ export function NotificationsClient({ signedIn, locale, labels }: { signedIn: bo
     const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const standalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
     setIosHint(isIos && !standalone);
+    // In-app browsers (WhatsApp, Instagram, Facebook, Android WebView) expose no
+    // Push API at all, which surfaces as a bare "permission denied" on subscribe.
+    setInApp(/\bwv\b|WebView|Instagram|FBAN|FBAV|Line\/|WhatsApp/i.test(ua));
 
     if (!signedIn) return;
     fetch('/api/notifications/prefs')
@@ -199,7 +211,9 @@ export function NotificationsClient({ signedIn, locale, labels }: { signedIn: bo
       await save({ enabled: true });
     } catch (cause) {
       console.error('[naja] push subscribe failed:', cause);
-      setError({ code: 'subscribe', detail: describe(cause) });
+      const message = cause instanceof Error ? `${cause.name}: ${cause.message}` : String(cause);
+      const blocked = /permission denied|not supported|incognito/i.test(message);
+      setError({ code: blocked ? 'unsupportedPush' : 'subscribe', detail: message });
     } finally {
       setBusy(false);
     }
@@ -273,6 +287,13 @@ export function NotificationsClient({ signedIn, locale, labels }: { signedIn: bo
         </p>
       ) : null}
 
+      {inApp ? (
+        <div className="rounded-2xl border border-destructive/40 bg-destructive/10 p-4">
+          <p className="text-sm font-semibold">{locale === 'ar' ? 'افتح الصفحة في كروم الأول' : 'Open this page in Chrome first'}</p>
+          <p className="mt-1 text-xs leading-6 text-muted-foreground">{MESSAGES.inapp[locale]}</p>
+        </div>
+      ) : null}
+
       {iosHint ? (
         <div className="rounded-2xl border border-accent/40 bg-accent/10 p-4">
           <p className="flex items-center gap-2 text-sm font-semibold">
@@ -317,7 +338,7 @@ export function NotificationsClient({ signedIn, locale, labels }: { signedIn: bo
             <button
               type="button"
               onClick={enable}
-              disabled={busy || !signedIn || !supported || permission === 'denied'}
+              disabled={busy || !signedIn || !supported || permission === 'denied' || inApp}
               className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
             >
               {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Bell className="size-4" aria-hidden />}
