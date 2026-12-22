@@ -1,192 +1,163 @@
-import { ArrowLeft, BookOpen, Compass, MoonStar, ShieldCheck, Sparkles } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { ContinueReading } from '@/components/quran/continue-reading';
-import { HomePrayerSummary } from '@/components/prayer/home-prayer-summary';
+import { ArrowLeft, Bookmark, BookOpen, Clock, Compass, Search, ShieldCheck, Sparkles, User } from 'lucide-react';
+import { PrayerHero } from '@/components/home/prayer-hero';
+import { HomeDate } from '@/components/home/home-date';
+import { DailyHabits } from '@/components/home/daily-habits';
+import { TilawaCard } from '@/components/home/tilawa-card';
 import { ayahAt, getSource, listSurahs } from '@/lib/quran';
 import { azkarAt, getAzkar } from '@/lib/azkar';
 import { dayIndex } from '@/lib/daily';
-import { dict, formatNumber, getLocale } from '@/lib/i18n';
+import { getLocale } from '@/lib/i18n';
 
 // The locale comes from a cookie and the "of the day" picks change daily, so the
 // page is rendered per request; the data itself is read from memory snapshots.
 export const dynamic = 'force-dynamic';
 
+const SECTIONS = [
+  { href: '/quran', ar: 'المصحف', en: 'Quran', icon: BookOpen },
+  { href: '/quran/search', ar: 'بحث في القرآن', en: 'Search', icon: Search },
+  { href: '/azkar', ar: 'الأذكار', en: 'Azkar', icon: Sparkles },
+  { href: '/prayer-times', ar: 'المواقيت', en: 'Prayer times', icon: Clock },
+  { href: '/qibla', ar: 'القبلة', en: 'Qibla', icon: Compass },
+  { href: '/bookmarks', ar: 'المحفوظات', en: 'Saved', icon: Bookmark },
+  { href: '/account', ar: 'حسابي', en: 'Account', icon: User },
+  { href: '/licenses', ar: 'المصادر', en: 'Sources', icon: ShieldCheck },
+];
+
 export default async function HomePage() {
   const locale = await getLocale();
-  const t = dict(locale);
+  const ar = locale === 'ar';
 
   const surahs = await listSurahs();
-  const ayahCount = surahs.reduce((sum, s) => sum + s.ayah_count, 0);
   const azkar = await getAzkar();
   const source = await getSource();
 
   const verse = await ayahAt(dayIndex(6236));
-  const hadith = await azkarAt(dayIndex(azkar.counts.items, new Date()) * 2);
-  const dhikr = await azkarAt(dayIndex(azkar.counts.items, new Date()) * 2 + 1);
+  const hadith = await azkarAt(dayIndex(azkar.counts.items) * 2);
+  const dhikr = await azkarAt(dayIndex(azkar.counts.items) * 2 + 1);
 
-  const rtl = locale === 'ar';
+  const surahAyahCounts: Record<string, number> = {};
+  for (const surah of surahs) surahAyahCounts[String(surah.id)] = surah.ayah_count;
 
   return (
-    <div className="flex flex-col gap-8">
-      <section className="flex flex-col items-start gap-4 pt-2">
-        <Badge variant="accent">{rtl ? 'المرحلة 1' : 'Phase 1'}</Badge>
-        <h1 className="max-w-2xl text-3xl font-semibold leading-tight sm:text-4xl">{t['home.title']}</h1>
-        <p className="max-w-2xl text-muted-foreground">{t['home.subtitle']}</p>
-        <ContinueReading labels={{ continue: t['home.continueReading'], start: t['home.startReading'] }} />
-      </section>
+    <div className="mx-auto flex w-full max-w-lg flex-col gap-4 pb-2">
+      <header className="flex items-start justify-between gap-3 pt-1">
+        <div className="flex flex-col gap-1">
+          <h1 className="font-quran text-2xl font-semibold leading-tight">{ar ? 'يومك مع نَجا' : 'Your day with Naja'}</h1>
+          <p className="text-xs text-muted-foreground">
+            {ar ? 'وردك، مواقيتك، وأذكارك في مكان واحد' : 'Your reading, prayer times and azkar in one place'}
+          </p>
+        </div>
+        <a
+          href="/quran/search"
+          aria-label={ar ? 'بحث في القرآن' : 'Search the Quran'}
+          className="grid size-10 shrink-0 place-items-center rounded-2xl border border-border bg-card text-muted-foreground"
+        >
+          <Search className="size-4" />
+        </a>
+      </header>
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        {verse ? (
-          <Card className="lg:col-span-2">
-            <CardContent className="flex flex-col gap-4 pt-6">
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-sm font-medium">
-                  <Sparkles className="size-4 text-accent-ink" />
-                  {t['home.verseOfDay']}
-                </span>
-                <Badge variant="muted">
-                  {rtl ? 'سورة' : 'Surah'} {verse.surah.name_ar}
-                </Badge>
-              </div>
-              <p className="quran-text !text-[26px] !leading-[48px]">{verse.ayah.text_uthmani}</p>
-              <a
-                href={`/quran/${verse.surah.id}#ayah-${verse.ayah.ayah_number}`}
-                className="inline-flex items-center gap-1 self-start text-sm text-accent-ink underline decoration-accent/50 underline-offset-4"
-              >
-                {t['home.readVerse']}
-                <ArrowLeft className="size-3.5 rtl:rotate-180" />
-              </a>
-            </CardContent>
-          </Card>
-        ) : null}
+      <HomeDate locale={locale} />
 
-        <Card>
-          <CardContent className="flex flex-col gap-3 pt-6">
-            <span className="flex items-center gap-2 text-sm font-medium">
-              <MoonStar className="size-4 text-accent-ink" />
-              {t['home.prayerSummary']}
+      <PrayerHero locale={locale} />
+
+      {verse ? (
+        <section className="pattern-islamic rounded-3xl border border-border bg-card p-4 shadow-card">
+          <div className="flex items-center justify-between">
+            <span className="flex items-center gap-2 text-xs font-medium">
+              <Sparkles className="size-3.5 text-accent-ink" />
+              {ar ? 'آية اليوم' : 'Verse of the day'}
             </span>
-            <HomePrayerSummary
-              locale={locale}
-              labels={{ setLocation: t['home.setLocation'], open: t['home.openPrayer'] }}
-            />
-          </CardContent>
-        </Card>
+            <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
+              {ar ? `سورة ${verse.surah.name_ar}` : verse.surah.name_ar}
+            </span>
+          </div>
+          <p className="quran-text mt-3 !text-[22px] !leading-[40px]">{verse.ayah.text_uthmani}</p>
+          <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
+            <a
+              href={`/quran/${verse.surah.id}#ayah-${verse.ayah.ayah_number}`}
+              className="inline-flex items-center gap-1 text-accent-ink underline decoration-accent/40 underline-offset-4"
+            >
+              {ar ? 'اقرأ في المصحف' : 'Read in the Quran'}
+              <ArrowLeft className="size-3 rtl:rotate-180" />
+            </a>
+            <span className="numerals-ltr tabular-nums">
+              {ar ? `الآية ${verse.ayah.ayah_number}` : `Ayah ${verse.ayah.ayah_number}`}
+            </span>
+          </div>
+        </section>
+      ) : null}
 
-        {hadith ? (
-          <Card className="lg:col-span-3">
-            <CardContent className="flex flex-col gap-3 pt-6">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-sm font-medium">{t['home.hadithOfDay']}</span>
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <Badge variant="outline">{hadith.item.grade}</Badge>
-                  {hadith.item.attribution ? <span>{hadith.item.attribution}</span> : null}
-                </div>
-              </div>
-              <p className="text-[1.0625rem] leading-9">{hadith.item.text_ar}</p>
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-                <span className="line-clamp-2">{hadith.item.reference}</span>
-                <a
-                  href={hadith.item.source_url}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="text-accent-ink underline decoration-accent/50 underline-offset-4"
-                >
-                  {t['azkar.source']}
-                </a>
-              </div>
-            </CardContent>
-          </Card>
-        ) : null}
+      <DailyHabits locale={locale} />
 
-        {dhikr ? (
-          <Card className="lg:col-span-3">
-            <CardContent className="flex flex-col gap-3 pt-6">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-sm font-medium">{t['home.dhikrOfDay']}</span>
-                <Badge variant="muted">{dhikr.category.title}</Badge>
-              </div>
-              <p className="text-[1.0625rem] leading-9">{dhikr.item.text_ar}</p>
-              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                <Badge variant="outline">{dhikr.item.grade}</Badge>
-                <span className="line-clamp-2">{dhikr.item.reference}</span>
-              </div>
-            </CardContent>
-          </Card>
-        ) : null}
-      </div>
+      <TilawaCard surahAyahCounts={surahAyahCounts} locale={locale} />
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">{t['home.quickAccess']}</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { href: '/quran', label: t['home.openQuran'], icon: BookOpen },
-            { href: '/azkar', label: t['home.openAzkar'], icon: MoonStar },
-            { href: '/qibla', label: t['home.openQibla'], icon: Compass },
-            { href: '/licenses', label: t['nav.sources'], icon: ShieldCheck },
-          ].map(({ href, label, icon: Icon }) => (
+      <section className="flex flex-col gap-2">
+        <h2 className="px-1 text-sm font-semibold">{ar ? 'الأقسام' : 'Sections'}</h2>
+        <div className="grid grid-cols-4 gap-2">
+          {SECTIONS.map(({ href, ar: labelAr, en, icon: Icon }) => (
             <a
               key={href}
               href={href}
-              className="flex items-center gap-3 rounded-lg bg-card p-4 text-sm shadow-soft transition-colors duration-150 ease-calm hover:bg-muted"
+              className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-card px-1 py-3 text-center transition-colors duration-150 hover:bg-muted/60"
             >
-              <span className="grid size-9 place-items-center rounded-md bg-muted text-accent-ink">
-                <Icon className="size-4" />
+              <span className="grid size-10 place-items-center rounded-xl bg-primary/12 text-primary">
+                <Icon className="size-5" />
               </span>
-              {label}
+              <span className="text-[11px] leading-tight">{ar ? labelAr : en}</span>
             </a>
           ))}
         </div>
       </section>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Card>
-          <CardContent className="pt-6">
-            <CardTitle className="text-3xl numerals-ltr">{formatNumber(surahs.length, locale)}</CardTitle>
-            <CardDescription>{t['home.count.surahs']}</CardDescription>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-6">
-            <CardTitle className="text-3xl numerals-ltr">{formatNumber(ayahCount, locale)}</CardTitle>
-            <CardDescription>{t['home.count.ayahs']}</CardDescription>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-6">
-            <CardTitle className="text-3xl numerals-ltr">{formatNumber(azkar.counts.items, locale)}</CardTitle>
-            <CardDescription>{t['home.count.azkar']}</CardDescription>
-          </CardContent>
-        </Card>
-      </div>
-
-      <Card>
-        <CardContent className="flex flex-col gap-3 pt-6 text-sm">
-          <div className="flex items-center gap-2 font-medium">
-            <ShieldCheck className="size-4 text-success" />
-            {t['home.provenance']}
+      {hadith ? (
+        <section className="rounded-3xl border border-border bg-card p-4 shadow-card">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium">{ar ? 'حديث اليوم' : 'Hadith of the day'}</span>
+            <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">{hadith.item.grade}</span>
           </div>
-          <dl className="grid gap-2 text-muted-foreground sm:grid-cols-2">
-            <div className="flex gap-2">
-              <dt className="text-foreground">{rtl ? 'المصدر:' : 'Source:'}</dt>
-              <dd>{source.name}</dd>
-            </div>
-            <div className="flex gap-2">
-              <dt className="text-foreground">{rtl ? 'الترخيص:' : 'Licence:'}</dt>
-              <dd>{source.license_name}</dd>
-            </div>
-            <div className="flex gap-2">
-              <dt className="text-foreground">{rtl ? 'النسخة:' : 'Version:'}</dt>
-              <dd className="numerals-ltr">{source.version}</dd>
-            </div>
-            <div className="flex gap-2">
-              <dt className="text-foreground">SHA-256:</dt>
-              <dd className="numerals-ltr break-all">{source.checksum_sha256.slice(0, 32)}…</dd>
-            </div>
-          </dl>
-        </CardContent>
-      </Card>
+          <p className="mt-2 line-clamp-4 text-[15px] leading-8">{hadith.item.text_ar}</p>
+          <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+            <span className="line-clamp-1">{hadith.item.reference}</span>
+            <a
+              href={hadith.item.source_url}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="shrink-0 text-accent-ink underline decoration-accent/40 underline-offset-4"
+            >
+              {ar ? 'المصدر' : 'Source'}
+            </a>
+          </div>
+        </section>
+      ) : null}
+
+      {dhikr ? (
+        <section className="rounded-3xl border border-border bg-card p-4 shadow-card">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium">{ar ? 'ذكر اليوم' : 'Dhikr of the day'}</span>
+            <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">{dhikr.category.title}</span>
+          </div>
+          <p className="mt-2 line-clamp-4 text-[15px] leading-8">{dhikr.item.text_ar}</p>
+          <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+            <span className="line-clamp-1">{dhikr.item.reference}</span>
+            <a
+              href={`/azkar/${dhikr.category.slug}`}
+              className="inline-flex shrink-0 items-center gap-1 text-accent-ink underline decoration-accent/40 underline-offset-4"
+            >
+              {ar ? 'المزيد' : 'More'}
+              <ArrowLeft className="size-3 rtl:rotate-180" />
+            </a>
+          </div>
+        </section>
+      ) : null}
+
+      <p className="px-1 pt-1 text-center text-[11px] leading-5 text-muted-foreground">
+        {ar ? 'المحتوى منقول حرفيًا من ' : 'Content reproduced verbatim from '}
+        {source.name}
+        {' · '}
+        <a href="/licenses" className="underline underline-offset-4">
+          {ar ? 'المصادر والترخيص' : 'Sources and licence'}
+        </a>
+      </p>
     </div>
   );
 }

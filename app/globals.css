@@ -9,22 +9,23 @@
    (not #89938B) and accent-ink for gold text on light surfaces.
    --------------------------------------------------------------------------- */
 :root {
-  --background: 45 33% 95%;
-  --foreground: 140 12% 14%;
-  --card: 0 0% 100%;
-  --primary: 165 44% 16%;
-  --primary-foreground: 45 33% 95%;
-  --secondary: 161 36% 22%;
-  --secondary-foreground: 45 33% 95%;
-  --accent: 38 43% 60%;
-  --accent-foreground: 165 44% 16%;
-  --accent-ink: 38 39% 39%;
-  --muted: 43 30% 91%;
-  --muted-foreground: 138 5% 42%;
-  --border: 43 24% 85%;
-  --ring: 38 39% 39%;
+  /* Warm parchment with a deep green ink: the light side of the brown/green pair. */
+  --background: 40 33% 96%;
+  --foreground: 26 28% 14%;
+  --card: 42 45% 99%;
+  --primary: 158 42% 22%;
+  --primary-foreground: 40 33% 96%;
+  --secondary: 30 24% 90%;
+  --secondary-foreground: 26 28% 14%;
+  --accent: 38 45% 58%;
+  --accent-foreground: 158 42% 18%;
+  --accent-ink: 30 45% 34%;
+  --muted: 40 28% 92%;
+  --muted-foreground: 28 10% 40%;
+  --border: 38 22% 86%;
+  --ring: 30 45% 34%;
   --destructive: 7 54% 40%;
-  --success: 158 55% 27%;
+  --success: 158 48% 26%;
   --radius: 0.75rem;
 
   /* Quran text scale 1-6 (section 5.4): size / line-height */
@@ -34,23 +35,23 @@
 }
 
 .dark {
-  /* Near-black surfaces with a single green accent, per the approved direction. */
-  --background: 240 5% 5%;
-  --foreground: 60 6% 96%;
-  --card: 240 4% 9%;
-  --primary: 152 55% 42%;
-  --primary-foreground: 240 5% 5%;
-  --secondary: 240 4% 14%;
-  --secondary-foreground: 60 6% 96%;
-  --accent: 152 58% 52%;
-  --accent-foreground: 240 5% 5%;
-  --accent-ink: 152 58% 60%;
-  --muted: 240 4% 13%;
-  --muted-foreground: 60 3% 62%;
-  --border: 240 4% 18%;
-  --ring: 152 58% 52%;
-  --destructive: 0 68% 62%;
-  --success: 152 58% 52%;
+  /* Deep brown surfaces with a green accent: the dark side of the same pair. */
+  --background: 26 22% 7%;
+  --foreground: 40 30% 93%;
+  --card: 26 17% 11%;
+  --primary: 150 42% 40%;
+  --primary-foreground: 40 33% 96%;
+  --secondary: 26 14% 16%;
+  --secondary-foreground: 40 30% 93%;
+  --accent: 145 42% 52%;
+  --accent-foreground: 26 22% 7%;
+  --accent-ink: 145 45% 60%;
+  --muted: 26 13% 15%;
+  --muted-foreground: 36 12% 66%;
+  --border: 28 12% 22%;
+  --ring: 145 45% 55%;
+  --destructive: 0 62% 58%;
+  --success: 145 45% 52%;
 }
 
 @theme inline {
@@ -116,6 +117,19 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+
+/* A quiet eight-point star lattice, drawn with two squares. It sits behind the
+   prayer and verse cards at very low contrast, so text stays the loudest thing. */
+.pattern-islamic {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23120c08' stroke-opacity='0.06' stroke-width='1'%3E%3Crect x='14' y='14' width='44' height='44'/%3E%3Crect x='14' y='14' width='44' height='44' transform='rotate(45 36 36)'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 72px 72px;
+}
+
+.dark .pattern-islamic {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23f3e7d6' stroke-opacity='0.06' stroke-width='1'%3E%3Crect x='14' y='14' width='44' height='44'/%3E%3Crect x='14' y='14' width='44' height='44' transform='rotate(45 36 36)'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 72px 72px;
 }
 
 /* Quran text: no justification, no letter-spacing, no synthetic bold. */

@@ -3,6 +3,7 @@ import localFont from 'next/font/local';
 import './globals.css';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { SiteNav } from '@/components/layout/site-nav';
+import { BottomTabs } from '@/components/layout/bottom-tabs';
 import { LocaleToggle } from '@/components/layout/locale-toggle';
 import { PwaProvider } from '@/components/pwa/pwa-provider';
 import { Logo } from '@/components/layout/logo';
@@ -29,7 +30,7 @@ export const metadata: Metadata = {
   description: 'منصة إسلامية مجانية: القرآن الكريم والترجمات والأذكار ومواقيت الصلاة.',
   manifest: '/manifest.webmanifest',
   applicationName: 'نَجا',
-  themeColor: '#0f3d33',
+  themeColor: '#1a120c',
   appleWebApp: { capable: true, title: 'نَجا', statusBarStyle: 'default' },
 };
 
@@ -91,9 +92,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <ThemeToggle label={t['nav.toggleTheme']} />
             </div>
           </div>
-          <div className="mx-auto w-full max-w-5xl overflow-x-auto px-2 pb-2 md:hidden">
-            <SiteNav items={items} locale={locale} />
-          </div>
         </header>
         <PwaProvider
           labels={{
@@ -107,12 +105,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 : 'Pages you already opened keep working from the cache.',
           }}
         />
-        <main id="main" className="mx-auto w-full max-w-5xl px-4 py-8">
+        <main id="main" className="mx-auto w-full max-w-5xl px-4 pb-28 pt-5 md:pb-10 md:pt-8">
           {children}
         </main>
-        <footer className="mx-auto w-full max-w-5xl px-4 pb-10 pt-4 text-xs text-muted-foreground">
+        <footer className="mx-auto w-full max-w-5xl px-4 pb-24 pt-4 text-xs text-muted-foreground md:pb-10">
           <p>نَجا — {t['brand.tagline']}</p>
         </footer>
+        <BottomTabs locale={locale} />
       </body>
     </html>
   );
