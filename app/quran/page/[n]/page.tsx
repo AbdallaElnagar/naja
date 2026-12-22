@@ -36,7 +36,7 @@ export default async function MushafPageRoute({ params }: { params: Promise<Para
   const surahNames = page.surahs.map((surah) => surah.name_ar).join(' • ');
 
   return (
-    <article className="flex flex-col gap-3 pb-[calc(env(safe-area-inset-bottom)+8rem)] md:pb-10">
+    <article className="flex flex-col gap-3 pb-6 md:pb-10">
       <LastReadTracker surahId={first.surah_id} surahName={firstSurah?.name_ar ?? ''} page={page.page} />
 
       <header className="sticky top-2 z-20 flex items-center justify-between gap-2 rounded-2xl border border-border bg-card/95 px-3 py-2 text-xs shadow-card backdrop-blur">
