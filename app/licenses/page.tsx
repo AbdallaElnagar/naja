@@ -57,8 +57,9 @@ export default async function LicensesPage() {
         <CardContent className="flex flex-col gap-2 pt-6 text-sm">
           <h2 className="text-base font-semibold">الأذكار والأحاديث</h2>
           <p className="text-muted-foreground" dir="auto">
-            أذكار الصباح: حصن المسلم — سعيد بن علي بن وهف القحطاني، الباب 28. النص والتخريج منقولان كما هما من
-            نسخة hisnalmuslem.com. باقي الأذكار والأحاديث: HadeethEnc.com مع التخريج والدرجة كما نشرها.
+            أذكار الصباح وأذكار المساء: حصن المسلم — سعيد بن علي بن وهف القحطاني، البابان 28 و29. النص والتخريج
+            منقولان كما هما من نسخة hisnalmuslem.com. باقي الأذكار والأحاديث: HadeethEnc.com مع التخريج والدرجة
+            كما نشرها.
           </p>
           <dl className="mt-2 grid gap-2 text-muted-foreground sm:grid-cols-2">
             <div>
@@ -71,6 +72,15 @@ export default async function LicensesPage() {
                   rel="noreferrer noopener"
                 >
                   الباب 28 — أذكار الصباح
+                </a>
+                <span className="mx-1 text-muted-foreground/60">·</span>
+                <a
+                  className="text-accent-ink underline underline-offset-4"
+                  href="https://hisnalmuslem.com/%D8%A3%D8%B0%D9%83%D8%A7%D8%B1-%D8%A7%D9%84%D9%85%D8%B3%D8%A7%D8%A1/"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  الباب 29 — أذكار المساء
                 </a>
               </dd>
             </div>

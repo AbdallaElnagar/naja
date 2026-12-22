@@ -14,7 +14,7 @@ import {
 export const metadata = { title: 'الأذكار' };
 
 /** The two categories that carry the daily wird, then the rest grouped. */
-const FEATURED = ['azkar-morning', 'hadeethenc-301', 'hadeethenc-465'];
+const FEATURED = ['azkar-morning', 'azkar-evening', 'hadeethenc-465'];
 const DAILY = ['hadeethenc-303', 'hadeethenc-305', 'hadeethenc-306'];
 const VARIED = ['hadeethenc-302', 'hadeethenc-307', 'hadeethenc-308'];
 
