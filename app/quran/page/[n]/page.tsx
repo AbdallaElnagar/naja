@@ -4,6 +4,7 @@ import { basmalaText, getPage } from '@/lib/quran';
 import { MushafFlow } from '@/components/quran/mushaf-flow';
 import { MushafTaps } from '@/components/quran/mushaf-taps';
 import { MushafTools } from '@/components/quran/mushaf-tools';
+import { QuranAudio } from '@/components/quran/quran-audio';
 import { LastReadTracker } from '@/components/quran/last-read-tracker';
 import { formatNumber, getLocale } from '@/lib/i18n';
 
@@ -92,6 +93,21 @@ export default async function MushafPageRoute({ params }: { params: Promise<Para
           <MushafFlow ayahs={page.ayahs} surahs={page.surahs} locale={locale} basmala={basmala} />
         </section>
       </MushafTaps>
+
+      <QuranAudio
+        tracks={page.ayahs.map((ayah) => ({ surahId: ayah.surah_id, ayah: ayah.ayah_number }))}
+        locale={locale}
+        labels={{
+          play: ar ? 'تشغيل التلاوة' : 'Play recitation',
+          pause: ar ? 'إيقاف' : 'Pause',
+          reciter: ar ? 'القارئ' : 'Reciter',
+          speed: ar ? 'السرعة' : 'Speed',
+          ayah: ar ? 'الآية' : 'Ayah',
+          of: ar ? 'من' : 'of',
+          credit: ar ? 'التلاوة عبر AlQuran Cloud (islamic.network)' : 'Recitation via AlQuran Cloud (islamic.network)',
+          close: ar ? 'إغلاق' : 'Close',
+        }}
+      />
     </article>
   );
 }

@@ -56,6 +56,17 @@ export function MushafTaps({ children, labels }: { children: React.ReactNode; la
       const ayahId = Number(target.dataset.ayahId);
       if (!Number.isInteger(ayahId)) return;
 
+      // Tapping the ayah's rosette starts the recitation from that ayah; the
+      // bookmark toggle stays on the words themselves.
+      if ((event.target as HTMLElement | null)?.closest('.ayah-mark')) {
+        window.dispatchEvent(
+          new CustomEvent('naja:play-ayah', {
+            detail: { surahId: Number(target.dataset.surahId), ayah: Number(target.dataset.ayah) },
+          }),
+        );
+        return;
+      }
+
       if (!signedIn) {
         setToast(labels.signIn);
         return;

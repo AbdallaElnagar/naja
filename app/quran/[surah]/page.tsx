@@ -5,6 +5,7 @@ import { LastReadTracker } from '@/components/quran/last-read-tracker';
 import { MushafFlow } from '@/components/quran/mushaf-flow';
 import { MushafTaps } from '@/components/quran/mushaf-taps';
 import { FontScale } from '@/components/quran/font-scale';
+import { QuranAudio } from '@/components/quran/quran-audio';
 import { formatNumber, getLocale } from '@/lib/i18n';
 
 type Params = { surah: string };
@@ -96,7 +97,22 @@ export default async function SurahPage({ params }: { params: Promise<Params> })
         </section>
       </MushafTaps>
 
-      <nav className="flex items-center justify-between gap-2 px-3 py-4 text-xs text-muted-foreground">
+      <QuranAudio
+        tracks={surah.ayahs.map((ayah) => ({ surahId: ayah.surah_id, ayah: ayah.ayah_number }))}
+        locale={locale}
+        labels={{
+          play: ar ? 'تشغيل التلاوة' : 'Play recitation',
+          pause: ar ? 'إيقاف' : 'Pause',
+          reciter: ar ? 'القارئ' : 'Reciter',
+          speed: ar ? 'السرعة' : 'Speed',
+          ayah: ar ? 'الآية' : 'Ayah',
+          of: ar ? 'من' : 'of',
+          credit: ar ? 'التلاوة عبر AlQuran Cloud (islamic.network)' : 'Recitation via AlQuran Cloud (islamic.network)',
+          close: ar ? 'إغلاق' : 'Close',
+        }}
+      />
+
+      <nav className="flex items-center justify-between gap-2 px-3 py-4 pb-24 text-xs text-muted-foreground md:pb-4">
         {prev ? (
           <a href={`/quran/${prev.id}`} className="inline-flex items-center gap-1 rounded-xl px-2 py-1">
             <ChevronRight className="size-4 rtl:hidden" aria-hidden />
