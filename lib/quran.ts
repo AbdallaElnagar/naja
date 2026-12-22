@@ -104,9 +104,10 @@ export async function getSurah(id: number): Promise<(Surah & { ayahs: Ayah[] }) 
       .eq('surah_id', id)
       .order('ayah_number');
     if (ayahError) throw new Error(`ayahs ${id}: ${ayahError.message}`);
-    return { ...(surah as Surah), ayahs: ayahs as Ayah[] };
+    return { ...(surah as Surah), ayahs: (ayahs as Ayah[]).map(cleanAyah) };
   }
-  return snapshot().surahs.find((s) => s.id === id) ?? null;
+  const found = snapshot().surahs.find((s) => s.id === id) ?? null;
+  return found ? { ...found, ayahs: found.ayahs.map(cleanAyah) } : null;
 }
 
 export async function getSource(): Promise<ContentSource> {
@@ -121,6 +122,47 @@ export async function getSource(): Promise<ContentSource> {
     return data as ContentSource;
   }
   return snapshot().source;
+}
+
+
+/**
+ * The basmala as the imported text carries it: ayah 1 of Al-Fatiha. Nothing here
+ * is authored — it is read from the same snapshot the reader uses.
+ */
+export function basmalaText(): string {
+  const fatiha = snapshot().surahs.find((surah) => surah.id === 1);
+  return fatiha?.ayahs[0]?.text_uthmani ?? '';
+}
+
+const DIACRITICS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
+
+function bare(text: string): string {
+  return text.replace(DIACRITICS, '').replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Tanzil carries the basmala as a prefix of the first ayah of every surah except
+ * Al-Fatiha (where it is ayah 1) and At-Tawbah (which has none). A printed mushaf
+ * puts it on its own line, so the reader drops the prefix here — display only,
+ * the stored text is untouched and the ayah numbering does not move.
+ */
+export function stripBasmala(surahId: number, ayahNumber: number, text: string): string {
+  if (ayahNumber !== 1 || surahId === 1 || surahId === 9) return text;
+  const target = bare(basmalaText());
+  if (!target || !bare(text).startsWith(target)) return text;
+  let prefix = '';
+  let index = 0;
+  while (index < text.length && bare(prefix).length < target.length) {
+    prefix += text[index];
+    index += 1;
+  }
+  // the cut can land between a letter and its vowel, so drop any leading marks too
+  return text.slice(index).replace(/^[\s\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]+/, '').trim();
+}
+
+function cleanAyah(ayah: Ayah): Ayah {
+  const text = stripBasmala(ayah.surah_id, ayah.ayah_number, ayah.text_uthmani);
+  return text === ayah.text_uthmani ? ayah : { ...ayah, text_uthmani: text };
 }
 
 export type FlatAyah = { ayah: Ayah; surah: Surah };
@@ -142,10 +184,11 @@ export async function ayahAt(index: number): Promise<FlatAyah | null> {
     const row = data as unknown as Ayah & { surahs: Surah | Surah[] };
     const { surahs, ...ayah } = row;
     const surah = Array.isArray(surahs) ? surahs[0] : surahs;
-    return { ayah: ayah as Ayah, surah };
+    return { ayah: cleanAyah(ayah as Ayah), surah };
   }
   const all = snapshot().surahs.flatMap((surah) => surah.ayahs.map((ayah) => ({ ayah, surah })));
-  return all[((index % all.length) + all.length) % all.length] ?? null;
+  const picked = all[((index % all.length) + all.length) % all.length];
+  return picked ? { ayah: cleanAyah(picked.ayah), surah: picked.surah } : null;
 }
 
 /** Integrity helper: the checksum the reader displays for the imported text. */
@@ -184,7 +227,7 @@ export async function getPage(page: number): Promise<QuranPage | null> {
     return {
       page,
       juz: (ayahs as Ayah[])[0].juz,
-      ayahs: ayahs as Ayah[],
+      ayahs: (ayahs as Ayah[]).map(cleanAyah),
       surahs: (surahs ?? []) as Surah[],
       totalPages: 604,
     };
@@ -197,7 +240,7 @@ export async function getPage(page: number): Promise<QuranPage | null> {
   return {
     page,
     juz: ayahs[0].juz,
-    ayahs,
+    ayahs: ayahs.map(cleanAyah),
     surahs: all.surahs.filter((surah) => ids.includes(surah.id)).map(({ ayahs: _a, ...surah }) => surah),
     totalPages: 604,
   };

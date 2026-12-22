@@ -14,11 +14,14 @@ export function MushafFlow({
   surahs,
   locale,
   showSurahBand = true,
+  basmala,
 }: {
   ayahs: Ayah[];
   surahs: Surah[];
   locale: 'ar' | 'en';
   showSurahBand?: boolean;
+  /** The basmala line drawn above a surah that opens on this page (not an ayah). */
+  basmala?: string | null;
 }) {
   const ar = locale === 'ar';
   const byId = new Map(surahs.map((surah) => [surah.id, surah]));
@@ -33,6 +36,7 @@ export function MushafFlow({
         const startsSurah = showSurahBand && ayah.ayah_number === 1 && !bands.has(ayah.surah_id);
         if (startsSurah) bands.add(ayah.surah_id);
         const surah = byId.get(ayah.surah_id);
+        const opensSurah = ayah.ayah_number === 1 && ayah.surah_id !== 1 && ayah.surah_id !== 9;
         return (
           <span key={ayah.id}>
             {startsSurah && surah ? (
@@ -40,6 +44,7 @@ export function MushafFlow({
                 <span className="mushaf-surah-band__name">{ar ? `سورة ${surah.name_ar}` : surah.name_en}</span>
               </span>
             ) : null}
+            {opensSurah && basmala ? <span className="mushaf-basmala">{basmala}</span> : null}
             <span
               id={`ayah-${ayah.ayah_number}`}
               data-ayah={ayah.ayah_number}

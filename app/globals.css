@@ -207,6 +207,13 @@ html {
   color: inherit;
 }
 
+.mushaf-basmala {
+  display: block;
+  text-align: center;
+  margin: 0.25em 0 0.45em;
+  font-family: var(--font-quran), serif;
+}
+
 .mushaf-surah-band {
   display: block;
   margin: 0.5em 0 0.4em;

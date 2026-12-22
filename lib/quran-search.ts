@@ -1,6 +1,6 @@
 import { dataSource, serviceClient } from '@/lib/supabase-server';
 import { normalizeArabic } from '@/lib/arabic';
-import { getSurah, listSurahs } from '@/lib/quran';
+import { getSurah, listSurahs, stripBasmala } from '@/lib/quran';
 
 /**
  * Search over the imported Quran text.
@@ -45,13 +45,14 @@ async function buildIndex(): Promise<IndexRow[]> {
       }[];
       for (const row of batch) {
         const surah = Array.isArray(row.surahs) ? row.surahs[0] : row.surahs;
+        const text = stripBasmala(row.surah_id, row.ayah_number, row.text_uthmani);
         rows.push({
           ayahId: row.id,
           surahId: row.surah_id,
           surahName: surah?.name_ar ?? '',
           ayahNumber: row.ayah_number,
-          textUthmani: row.text_uthmani,
-          normalized: normalizeArabic(row.text_uthmani_simple ?? row.text_uthmani),
+          textUthmani: text,
+          normalized: normalizeArabic(row.text_uthmani_simple ?? text),
         });
       }
       if (batch.length < pageSize) break;

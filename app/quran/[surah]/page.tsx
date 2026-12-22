@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { ChevronLeft, ChevronRight, ListTree } from 'lucide-react';
-import { getSurah, listSurahs } from '@/lib/quran';
+import { basmalaText, getSurah, listSurahs } from '@/lib/quran';
 import { LastReadTracker } from '@/components/quran/last-read-tracker';
 import { MushafFlow } from '@/components/quran/mushaf-flow';
 import { MushafTaps } from '@/components/quran/mushaf-taps';
@@ -31,6 +31,7 @@ export default async function SurahPage({ params }: { params: Promise<Params> })
   const { surah: raw } = await params;
   const locale = await getLocale();
   const ar = locale === 'ar';
+  const basmala = basmalaText();
   const id = Number(raw);
   if (!Number.isInteger(id)) notFound();
   const surah = await getSurah(id);
@@ -81,7 +82,7 @@ export default async function SurahPage({ params }: { params: Promise<Params> })
         }}
       >
         <section className="px-3 pb-2 pt-1 sm:px-4">
-          <MushafFlow ayahs={surah.ayahs} surahs={[surah]} locale={locale} showSurahBand={false} />
+          <MushafFlow ayahs={surah.ayahs} surahs={[surah]} locale={locale} showSurahBand={false} basmala={basmala} />
         </section>
       </MushafTaps>
 
