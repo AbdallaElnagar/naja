@@ -137,7 +137,12 @@ export function basmalaText(): string {
 const DIACRITICS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
 
 function bare(text: string): string {
-  return text.replace(DIACRITICS, '').replace(/\s+/g, ' ').trim();
+  return text
+    .replace(DIACRITICS, '')
+    // alef forms differ between the Uthmani text (ٱ) and the simple text (ا)
+    .replace(/[\u0671\u0623\u0625\u0622]/g, '\u0627')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 /**
