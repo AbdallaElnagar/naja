@@ -52,12 +52,28 @@ function formatTime(date: Date, timezone?: string) {
 export type PrayerLabels = {
   useLocation: string; chooseCity: string; cityPlaceholder: string; method: string; madhab: string;
   shafi: string; hanafi: string; loading: string; note: string; next: string; localNote: string;
+  accountSaved: string; deviceSaved: string;
 };
 
-export function PrayerTimesClient({ locale, labels }: { locale: 'ar' | 'en'; labels: PrayerLabels }) {
-  const [place, setPlace] = React.useState<Place>(DEFAULT_PLACE);
-  const [method, setMethod] = React.useState(DEFAULT_METHOD_KEY);
-  const [madhab, setMadhab] = React.useState<'shafi' | 'hanafi'>('shafi');
+/** Settings read from the signed-in account; null for a signed-out visitor. */
+export type AccountPrayerPrefs = {
+  method: string;
+  madhab: 'shafi' | 'hanafi';
+  place: Place | null;
+};
+
+export function PrayerTimesClient({
+  locale,
+  labels,
+  account,
+}: {
+  locale: 'ar' | 'en';
+  labels: PrayerLabels;
+  account: AccountPrayerPrefs | null;
+}) {
+  const [place, setPlace] = React.useState<Place>(account?.place ?? DEFAULT_PLACE);
+  const [method, setMethod] = React.useState(account?.method ?? DEFAULT_METHOD_KEY);
+  const [madhab, setMadhab] = React.useState<'shafi' | 'hanafi'>(account?.madhab ?? 'shafi');
   const [times, setTimes] = React.useState<Record<string, Date> | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [locating, setLocating] = React.useState(false);
@@ -66,7 +82,9 @@ export function PrayerTimesClient({ locale, labels }: { locale: 'ar' | 'en'; lab
   const [now, setNow] = React.useState<Date | null>(null);
   const PRAYERS = locale === 'ar' ? PRAYERS_AR : PRAYERS_EN;
 
+  // The account wins when there is one; a signed-out visitor keeps the local copy.
   React.useEffect(() => {
+    if (account) return;
     const saved = window.localStorage.getItem('naja-place');
     if (saved) {
       try {
@@ -77,7 +95,21 @@ export function PrayerTimesClient({ locale, labels }: { locale: 'ar' | 'en'; lab
     }
     const savedMethod = window.localStorage.getItem('naja-method');
     if (savedMethod && PRAYER_METHODS.some((m) => m.key === savedMethod)) setMethod(savedMethod);
-  }, []);
+  }, [account]);
+
+  const persist = React.useCallback(
+    (patch: Record<string, unknown>) => {
+      if (!account) return;
+      fetch('/api/me/prayer-preferences', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(patch),
+      }).catch(() => {
+        /* the local copy still holds the choice */
+      });
+    },
+    [account],
+  );
 
   React.useEffect(() => {
     let cancelled = false;
@@ -133,6 +165,13 @@ export function PrayerTimesClient({ locale, labels }: { locale: 'ar' | 'en'; lab
     window.localStorage.setItem('naja-place', JSON.stringify(next));
     setResults(null);
     setQuery('');
+    persist({
+      latitude: next.lat,
+      longitude: next.lon,
+      placeLabel: next.label,
+      timezone: next.timezone ?? null,
+      useDeviceLocation: next.label === 'موقعي الحالي',
+    });
   }
 
   function useMyLocation() {
@@ -193,6 +232,9 @@ export function PrayerTimesClient({ locale, labels }: { locale: 'ar' | 'en'; lab
             <div className="flex items-center gap-2">
               <MapPin className="size-4 text-muted-foreground" />
               <span className="font-medium">{place.label}</span>
+              <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
+                {account ? labels.accountSaved : labels.deviceSaved}
+              </span>
               <span className="text-xs text-muted-foreground numerals-ltr">
                 {place.lat.toFixed(3)}, {place.lon.toFixed(3)}
               </span>
@@ -250,6 +292,7 @@ export function PrayerTimesClient({ locale, labels }: { locale: 'ar' | 'en'; lab
                 onChange={(event) => {
                   setMethod(event.target.value);
                   window.localStorage.setItem('naja-method', event.target.value);
+                  persist({ methodKey: event.target.value });
                 }}
                 className="h-10 rounded-md border border-border bg-background px-3 text-sm outline-none focus-visible:border-ring"
               >
@@ -264,7 +307,11 @@ export function PrayerTimesClient({ locale, labels }: { locale: 'ar' | 'en'; lab
               <span className="text-muted-foreground">{labels.madhab}</span>
               <select
                 value={madhab}
-                onChange={(event) => setMadhab(event.target.value as 'shafi' | 'hanafi')}
+                onChange={(event) => {
+                  const next = event.target.value as 'shafi' | 'hanafi';
+                  setMadhab(next);
+                  persist({ madhab: next });
+                }}
                 className="h-10 rounded-md border border-border bg-background px-3 text-sm outline-none focus-visible:border-ring"
               >
                 <option value="shafi">{labels.shafi}</option>
