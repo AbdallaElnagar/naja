@@ -155,9 +155,13 @@ html[lang="en"] .i18n-ar { display: none; }
 
 /* ---- mushaf page: continuous flow, rosette ayah marks ---- */
 .mushaf-flow {
+  /* a mushaf page carries far more words per line than a single-verse view,
+     so it runs smaller than the reader default and still scales with the controls */
+  font-size: calc(var(--quran-font-size) * 0.76);
+  line-height: calc(var(--quran-line-height) * 0.85);
   text-align: justify;
   text-align-last: center;
-  word-spacing: 0.06em;
+  word-spacing: 0;
   text-wrap: pretty;
 }
 
@@ -181,15 +185,15 @@ html[lang="en"] .i18n-ar { display: none; }
 .ayah-mark {
   display: inline-grid;
   place-items: center;
-  min-width: 1.5em;
-  height: 1.5em;
-  margin: 0 0.22em;
+  min-width: 1.4em;
+  height: 1.4em;
+  margin: 0 0.14em;
   border: 1px solid color-mix(in oklab, var(--accent) 55%, transparent);
   border-radius: 999px;
   font-family: var(--font-sans), system-ui, sans-serif;
-  font-size: 0.42em;
+  font-size: 0.38em;
   line-height: 1;
-  vertical-align: 0.55em;
+  vertical-align: 0.3em;
   color: var(--accent-ink);
   direction: ltr;
   unicode-bidi: isolate;
@@ -198,8 +202,8 @@ html[lang="en"] .i18n-ar { display: none; }
 
 .mushaf-surah-band {
   display: block;
-  margin: 0.9em 0 0.7em;
-  padding: 0.35em 0;
+  margin: 0.5em 0 0.4em;
+  padding: 0.2em 0;
   border-block: 1px solid color-mix(in oklab, var(--accent) 35%, transparent);
   text-align: center;
 }
