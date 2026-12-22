@@ -47,8 +47,8 @@ const MESSAGES: Record<string, { ar: string; en: string }> = {
     en: 'This page is open inside another app (WhatsApp, Instagram...). Notifications do not work in those browsers — open it in Chrome from the ⋮ menu, then enable them there.',
   },
   unsupportedPush: {
-    ar: 'المتصفح ده مش بيدعم إشعارات الويب. لو إنت في وضع التصفح المتخفي اقفلها، أو افتح الموقع في كروم عادي.',
-    en: 'This browser does not support web push. Leave private mode, or open the site in normal Chrome.',
+    ar: 'المتصفح منع تسجيل الإشعارات. اتأكد من تلات حاجات: (1) إنك مش في وضع التصفح المتخفي، (2) إن إشعارات كروم نفسه مسموحة من إعدادات الموبايل ← التطبيقات ← كروم ← الإشعارات، (3) إن الصفحة مفتوحة في كروم مش جوّه تطبيق تاني. وبعدها جرّب تاني.',
+    en: 'The browser refused the push registration. Check three things: you are not in private mode, Chrome itself is allowed to post notifications in the phone settings, and the page is open in Chrome rather than inside another app. Then try again.',
   },
   subscribe: {
     ar: 'حصلت مشكلة وإحنا بنسجّل الجهاز. اضغط «شغّل الإشعارات» تاني — لو كرّرت نفس المشكلة افتح «تفاصيل» وابعتلي السطر اللي فيها.',
