@@ -1,0 +1,289 @@
+'use client';
+
+import * as React from 'react';
+import { Bell, BellOff, Loader2, Send, Smartphone } from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+type Prefs = {
+  enabled: boolean;
+  morning: boolean;
+  morning_time: string;
+  evening: boolean;
+  evening_time: string;
+  sleep: boolean;
+  sleep_time: string;
+  adhan: boolean;
+  adhan_lead_minutes: number;
+  quiet_hours: boolean;
+  timezone: string;
+};
+
+function urlBase64ToUint8Array(base64String: string) {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const raw = window.atob(base64);
+  const output = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i += 1) output[i] = raw.charCodeAt(i);
+  return output;
+}
+
+export function NotificationsClient({ signedIn, labels }: { signedIn: boolean; labels: Record<string, string> }) {
+  const [supported, setSupported] = React.useState(true);
+  const [permission, setPermission] = React.useState<NotificationPermission>('default');
+  const [prefs, setPrefs] = React.useState<Prefs | null>(null);
+  const [devices, setDevices] = React.useState(0);
+  const [busy, setBusy] = React.useState(false);
+  const [testState, setTestState] = React.useState<'idle' | 'sending' | 'done' | 'failed'>('idle');
+  const [testCount, setTestCount] = React.useState(0);
+  const [iosHint, setIosHint] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    const hasPush = typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window;
+    setSupported(hasPush);
+    if (typeof Notification !== 'undefined') setPermission(Notification.permission);
+
+    const ua = navigator.userAgent;
+    const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
+    setIosHint(isIos && !standalone);
+
+    if (!signedIn) return;
+    fetch('/api/notifications/prefs')
+      .then((res) => res.json())
+      .then((data: { prefs?: Prefs; devices?: number | null }) => {
+        if (data.prefs) setPrefs(data.prefs);
+      })
+      .catch(() => setError('load_failed'));
+
+    navigator.serviceWorker
+      ?.getRegistration('/sw.js')
+      .then((registration) => registration?.pushManager.getSubscription())
+      .then((sub) => {
+        if (sub) setDevices((value) => Math.max(value, 1));
+      })
+      .catch(() => {});
+  }, [signedIn]);
+
+  const save = async (patch: Partial<Prefs>) => {
+    setPrefs((current) => (current ? { ...current, ...patch } : current));
+    await fetch('/api/notifications/prefs', {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(patch),
+    }).catch(() => setError('save_failed'));
+  };
+
+  const enable = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const registration = (await navigator.serviceWorker.getRegistration('/sw.js')) ?? (await navigator.serviceWorker.register('/sw.js'));
+      await navigator.serviceWorker.ready;
+
+      const asked = await Notification.requestPermission();
+      setPermission(asked);
+      if (asked !== 'granted') {
+        setBusy(false);
+        return;
+      }
+
+      const keyResponse = await fetch('/api/push/public-key');
+      const { key } = (await keyResponse.json()) as { key?: string };
+      if (!key) throw new Error('no_key');
+
+      const existing = await registration.pushManager.getSubscription();
+      const subscription =
+        existing ??
+        (await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(key),
+        }));
+
+      const payload = subscription.toJSON() as { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
+      const response = await fetch('/api/push/subscribe', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ ...payload, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, label: navigator.platform }),
+      });
+      if (!response.ok) throw new Error('subscribe_failed');
+
+      setDevices((value) => value + 1);
+      await save({ enabled: true });
+    } catch {
+      setError('enable_failed');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const disable = async () => {
+    setBusy(true);
+    try {
+      const registration = await navigator.serviceWorker.getRegistration('/sw.js');
+      const subscription = await registration?.pushManager.getSubscription();
+      if (subscription) {
+        await fetch('/api/push/unsubscribe', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ endpoint: subscription.endpoint }),
+        });
+        await subscription.unsubscribe();
+      }
+      setDevices(0);
+      await save({ enabled: false });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const test = async () => {
+    setTestState('sending');
+    const response = await fetch('/api/push/test', { method: 'POST' }).catch(() => null);
+    if (!response?.ok) {
+      setTestState('failed');
+      return;
+    }
+    const data = (await response.json()) as { sent?: number };
+    setTestCount(data.sent ?? 0);
+    setTestState('done');
+  };
+
+  const on = prefs?.enabled && permission === 'granted' && devices > 0;
+
+  const row = (title: string, checked: boolean, onChange: (value: boolean) => void, extra?: React.ReactNode) => (
+    <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3">
+      <span className="text-sm">{title}</span>
+      <div className="flex items-center gap-3">
+        {extra}
+        <button
+          type="button"
+          role="switch"
+          aria-checked={checked}
+          aria-label={title}
+          onClick={() => onChange(!checked)}
+          className={cn('relative h-6 w-11 shrink-0 rounded-full transition-colors', checked ? 'bg-primary' : 'bg-muted')}
+        >
+          <span
+            className={cn(
+              'absolute top-0.5 size-5 rounded-full bg-background transition-all',
+              checked ? 'start-[1.375rem]' : 'start-0.5',
+            )}
+          />
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex flex-col gap-4">
+      {!supported ? (
+        <p className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
+          المتصفح ده مش بيدعم الإشعارات.
+        </p>
+      ) : null}
+
+      {iosHint ? (
+        <div className="rounded-2xl border border-accent/40 bg-accent/10 p-4">
+          <p className="flex items-center gap-2 text-sm font-semibold">
+            <Smartphone className="size-4" aria-hidden />
+            {labels.iosTitle}
+          </p>
+          <p className="mt-1 text-xs leading-6 text-muted-foreground">{labels.iosBody}</p>
+        </div>
+      ) : null}
+
+      <div className={cn('rounded-3xl border p-4', on ? 'border-primary/50 bg-primary/10' : 'border-border bg-card')}>
+        <div className="flex items-start gap-3">
+          <span className={cn('grid size-10 place-items-center rounded-full', on ? 'bg-primary/20 text-primary' : 'bg-muted text-muted-foreground')}>
+            {on ? <Bell className="size-5" aria-hidden /> : <BellOff className="size-5" aria-hidden />}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold">{on ? labels.on : labels.off}</p>
+            {permission === 'denied' ? (
+              <p className="mt-1 text-xs leading-6 text-muted-foreground">
+                {labels.denied} — {labels.deniedHelp}
+              </p>
+            ) : null}
+            {!signedIn ? <p className="mt-1 text-xs leading-6 text-muted-foreground">{labels.signIn}</p> : null}
+            {error ? <p className="mt-1 text-xs text-destructive">{error}</p> : null}
+          </div>
+        </div>
+
+        <div className="mt-3 flex flex-wrap gap-2">
+          {on ? (
+            <button type="button" onClick={disable} disabled={busy} className="h-10 rounded-xl border border-border px-4 text-sm">
+              {labels.disable}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={enable}
+              disabled={busy || !signedIn || !supported || permission === 'denied'}
+              className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+            >
+              {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Bell className="size-4" aria-hidden />}
+              {labels.enable}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={test}
+            disabled={!on || testState === 'sending'}
+            className="inline-flex h-10 items-center gap-2 rounded-xl border border-border px-4 text-sm disabled:opacity-50"
+          >
+            <Send className="size-4" aria-hidden />
+            {testState === 'sending' ? labels.testing : labels.test}
+          </button>
+        </div>
+        {testState === 'done' ? (
+          <p className="mt-2 text-xs text-accent-ink">
+            {labels.testResult} <span className="numerals-ltr tabular-nums">{testCount}</span> {labels.devicesUnit}
+          </p>
+        ) : null}
+        {testState === 'failed' ? <p className="mt-2 text-xs text-destructive">مفيش جهاز متسجل.</p> : null}
+      </div>
+
+      {prefs ? (
+        <div className="flex flex-col gap-2">
+          <p className="text-xs font-semibold text-muted-foreground">{labels.types}</p>
+          {row(labels.morning, prefs.morning, (value) => save({ morning: value }), (
+            <input
+              type="time"
+              value={prefs.morning_time}
+              onChange={(event) => save({ morning_time: event.target.value })}
+              className="h-8 rounded-lg border border-border bg-background px-2 text-xs numerals-ltr"
+              aria-label={labels.time}
+            />
+          ))}
+          {row(labels.evening, prefs.evening, (value) => save({ evening: value }), (
+            <input
+              type="time"
+              value={prefs.evening_time}
+              onChange={(event) => save({ evening_time: event.target.value })}
+              className="h-8 rounded-lg border border-border bg-background px-2 text-xs numerals-ltr"
+              aria-label={labels.time}
+            />
+          ))}
+          {row(labels.sleep, prefs.sleep, (value) => save({ sleep: value }), (
+            <input
+              type="time"
+              value={prefs.sleep_time}
+              onChange={(event) => save({ sleep_time: event.target.value })}
+              className="h-8 rounded-lg border border-border bg-background px-2 text-xs numerals-ltr"
+              aria-label={labels.time}
+            />
+          ))}
+          {row(labels.adhan, prefs.adhan, (value) => save({ adhan: value }))}
+          {prefs.adhan ? (
+            <p className="px-1 text-xs leading-6 text-muted-foreground">
+              {labels.needCity} · {labels.lead} <span className="numerals-ltr tabular-nums">{prefs.adhan_lead_minutes}</span>
+            </p>
+          ) : null}
+          {row(labels.quiet, prefs.quiet_hours, (value) => save({ quiet_hours: value }))}
+          <p className="px-1 text-xs leading-6 text-muted-foreground">{labels.note}</p>
+        </div>
+      ) : null}
+    </div>
+  );
+}

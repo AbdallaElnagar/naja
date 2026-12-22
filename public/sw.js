@@ -1,5 +1,5 @@
 /* NAJA service worker — offline first for the reader. */
-const VERSION = 'naja-v3';
+const VERSION = 'naja-v4';
 const SHELL_CACHE = `${VERSION}-shell`;
 const PAGE_CACHE = `${VERSION}-pages`;
 const ASSET_CACHE = `${VERSION}-assets`;
@@ -97,6 +97,42 @@ self.addEventListener('message', (event) => {
         client?.postMessage({ type: 'PRECACHE_PROGRESS', done, total: urls.length });
       }
       client?.postMessage({ type: 'PRECACHE_DONE', done, total: urls.length });
+    })(),
+  );
+});
+
+/* ---- Web Push: real notifications from the server ---- */
+self.addEventListener('push', (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { title: 'نَجا', body: event.data ? event.data.text() : '' };
+  }
+  const title = data.title || 'نَجا';
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: data.body || '',
+      tag: data.tag || 'naja',
+      icon: '/icons/icon-192.png',
+      badge: '/icons/icon-192.png',
+      dir: 'rtl',
+      lang: 'ar',
+      data: { url: data.url || '/' },
+    }),
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = (event.notification.data && event.notification.data.url) || '/';
+  event.waitUntil(
+    (async () => {
+      const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      for (const client of open) {
+        if (client.url.indexOf(target) !== -1 && 'focus' in client) return client.focus();
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(target);
     })(),
   );
 });
