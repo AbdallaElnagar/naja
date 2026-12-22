@@ -147,20 +147,28 @@ self.addEventListener('message', (event) => {
         '/quran/search',
       ];
       let done = 0;
-      for (const url of urls) {
-        try {
-          if (!(await cache.match(url))) {
-            const response = await fetch(url, { cache: 'no-store' });
-            if (response.ok) await cache.put(url, response);
+      let cursor = 0;
+      // Four at a time: the pages render on demand, so a sequential walk takes
+      // minutes on a phone.
+      const worker = async () => {
+        while (cursor < urls.length) {
+          const url = urls[cursor];
+          cursor += 1;
+          try {
+            if (!(await cache.match(url))) {
+              const response = await fetch(url, { cache: 'no-store' });
+              if (response.ok) await cache.put(url, response);
+            }
+          } catch {
+            /* a failed page is retried next time */
           }
-        } catch {
-          /* a failed page is retried next time */
+          done += 1;
+          if (done % 10 === 0 || done === urls.length) {
+            client?.postMessage({ type: 'PRECACHE_PROGRESS', done, total: urls.length });
+          }
         }
-        done += 1;
-        if (done % 10 === 0 || done === urls.length) {
-          client?.postMessage({ type: 'PRECACHE_PROGRESS', done, total: urls.length });
-        }
-      }
+      };
+      await Promise.all([worker(), worker(), worker(), worker()]);
       client?.postMessage({ type: 'PRECACHE_DONE', done, total: urls.length });
     })(),
   );
