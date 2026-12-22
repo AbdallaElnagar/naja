@@ -54,8 +54,9 @@ export default async function AzkarPage() {
           <h1 className="text-2xl font-semibold">{t['azkar.title']}</h1>
           <p className="text-sm text-muted-foreground">
             <span className="numerals-ltr">{formatNumber(azkar.counts.items, locale)}</span>{' '}
-            {ar ? `ذكرًا في ${azkar.counts.categories} أبواب` : `items in ${azkar.counts.categories} categories`},{' '}
-            {ar ? 'منقولة حرفيًا من' : 'reproduced verbatim from'} {azkar.source.name}.
+            {ar ? 'ذكرًا في' : 'items in'}{' '}
+            <span className="numerals-ltr">{formatNumber(azkar.counts.categories, locale)}</span>{' '}
+            {ar ? 'أبواب، منقولة حرفيًا من' : 'categories, reproduced verbatim from'} {azkar.source.name}.
           </p>
         </div>
 
