@@ -23,6 +23,7 @@ export default async function NotificationsPage() {
       </div>
       <NotificationsClient
         signedIn={Boolean(user)}
+        locale={locale}
         labels={{
           on: ar ? 'الإشعارات شغالة' : 'Notifications are on',
           off: ar ? 'الإشعارات مقفولة' : 'Notifications are off',

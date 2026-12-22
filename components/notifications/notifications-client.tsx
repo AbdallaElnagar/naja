@@ -18,6 +18,44 @@ type Prefs = {
   timezone: string;
 };
 
+/** The technical line, kept for the «تفاصيل» disclosure and the console only. */
+function describe(cause: unknown): string {
+  if (cause instanceof Error) return `${cause.name}: ${cause.message}`;
+  try {
+    return JSON.stringify(cause);
+  } catch {
+    return String(cause);
+  }
+}
+
+/** What the reader sees, per failure. Never a raw code. */
+const MESSAGES: Record<string, { ar: string; en: string }> = {
+  denied: {
+    ar: 'الإشعارات مرفوضة من إعدادات المتصفح. اضغط القفل اللي جنب عنوان الموقع ← «الإشعارات» ← «السماح»، وبعدها ارجع هنا واضغط «شغّل الإشعارات» تاني.',
+    en: 'Notifications are blocked in your browser. Tap the lock next to the address, allow notifications, then come back and try again.',
+  },
+  dismissed: {
+    ar: 'لازم تضغط «السماح» في نافذة المتصفح عشان الإشعارات تشتغل. جرّب تاني واضغط السماح.',
+    en: 'You need to tap Allow in the browser prompt. Try again and choose Allow.',
+  },
+  permission: {
+    ar: 'المتصفح رفض طلب الإذن. اتأكد إنك بتفتح الموقع من رابط https ومش في وضع التصفح المتخفي، وجرّب تاني.',
+    en: 'The browser refused the permission request. Make sure you are on https and not in private mode, then try again.',
+  },
+  subscribe: {
+    ar: 'حصلت مشكلة وإحنا بنسجّل الجهاز. اضغط «شغّل الإشعارات» تاني — لو كرّرت نفس المشكلة افتح «تفاصيل» وابعتلي السطر اللي فيها.',
+    en: 'Something failed while registering this device. Tap again; if it repeats, open Details and send the line inside.',
+  },
+  load: {
+    ar: 'مش قادر أقرأ إعداداتك دلوقتي. حدّث الصفحة وجرّب تاني.',
+    en: 'Your settings could not be loaded. Refresh and try again.',
+  },
+  save: {
+    ar: 'مش قادر أحفظ التغيير. جرّب تاني.',
+    en: 'The change could not be saved. Try again.',
+  },
+};
+
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -58,7 +96,7 @@ function TimeField({ value, onChange, label }: { value: string; onChange: (next:
   );
 }
 
-export function NotificationsClient({ signedIn, labels }: { signedIn: boolean; labels: Record<string, string> }) {
+export function NotificationsClient({ signedIn, locale, labels }: { signedIn: boolean; locale: 'ar' | 'en'; labels: Record<string, string> }) {
   const [supported, setSupported] = React.useState(true);
   const [permission, setPermission] = React.useState<NotificationPermission>('default');
   const [prefs, setPrefs] = React.useState<Prefs | null>(null);
@@ -67,7 +105,7 @@ export function NotificationsClient({ signedIn, labels }: { signedIn: boolean; l
   const [testState, setTestState] = React.useState<'idle' | 'sending' | 'done' | 'failed'>('idle');
   const [testCount, setTestCount] = React.useState(0);
   const [iosHint, setIosHint] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
+  const [error, setError] = React.useState<{ code: string; detail: string } | null>(null);
 
   React.useEffect(() => {
     const hasPush = typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window;
@@ -85,7 +123,7 @@ export function NotificationsClient({ signedIn, labels }: { signedIn: boolean; l
       .then((data: { prefs?: Prefs; devices?: number | null }) => {
         if (data.prefs) setPrefs(data.prefs);
       })
-      .catch(() => setError('load_failed'));
+      .catch((cause: unknown) => setError({ code: 'load', detail: describe(cause) }));
 
     navigator.serviceWorker
       ?.getRegistration('/sw.js')
@@ -102,34 +140,50 @@ export function NotificationsClient({ signedIn, labels }: { signedIn: boolean; l
       method: 'PUT',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(patch),
-    }).catch(() => setError('save_failed'));
+    }).catch((cause: unknown) => setError({ code: 'save', detail: describe(cause) }));
   };
 
   const enable = async () => {
     setBusy(true);
     setError(null);
+
+    // The permission prompt has to be the first thing after the tap: Chrome on
+    // Android drops the user activation once an await has run, and then answers
+    // "denied" without ever showing the dialog.
+    let asked: NotificationPermission = 'denied';
+    try {
+      if (typeof Notification === 'undefined') throw new Error('Notification API missing');
+      asked = await Notification.requestPermission();
+    } catch (cause) {
+      console.error('[naja] notification permission request failed:', cause);
+      setBusy(false);
+      setError({ code: 'permission', detail: describe(cause) });
+      return;
+    }
+    setPermission(asked);
+    if (asked !== 'granted') {
+      setBusy(false);
+      setError({ code: asked === 'denied' ? 'denied' : 'dismissed', detail: `permission=${asked}` });
+      return;
+    }
+
     try {
       const registration = (await navigator.serviceWorker.getRegistration('/sw.js')) ?? (await navigator.serviceWorker.register('/sw.js'));
       await navigator.serviceWorker.ready;
 
-      const asked = await Notification.requestPermission();
-      setPermission(asked);
-      if (asked !== 'granted') {
-        setBusy(false);
-        return;
-      }
-
       const keyResponse = await fetch('/api/push/public-key');
       const { key } = (await keyResponse.json()) as { key?: string };
-      if (!key) throw new Error('no_key');
+      if (!key) throw new Error(`no VAPID key (${keyResponse.status})`);
 
+      // A subscription made with an older VAPID key can never be reused and makes
+      // subscribe() throw InvalidStateError, so drop whatever is there first.
       const existing = await registration.pushManager.getSubscription();
-      const subscription =
-        existing ??
-        (await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(key),
-        }));
+      if (existing) await existing.unsubscribe().catch(() => undefined);
+
+      const subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(key),
+      });
 
       const payload = subscription.toJSON() as { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
       const response = await fetch('/api/push/subscribe', {
@@ -137,12 +191,15 @@ export function NotificationsClient({ signedIn, labels }: { signedIn: boolean; l
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ ...payload, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, label: navigator.platform }),
       });
-      if (!response.ok) throw new Error('subscribe_failed');
+      if (!response.ok) throw new Error(`subscribe route ${response.status}`);
 
-      setDevices((value) => value + 1);
+      const refreshed = await fetch('/api/notifications/prefs').then((res) => res.json()).catch(() => null);
+      if (refreshed?.devices != null) setDevices(Number(refreshed.devices) || 1);
+      else setDevices((value) => Math.max(value, 1));
       await save({ enabled: true });
-    } catch {
-      setError('enable_failed');
+    } catch (cause) {
+      console.error('[naja] push subscribe failed:', cause);
+      setError({ code: 'subscribe', detail: describe(cause) });
     } finally {
       setBusy(false);
     }
@@ -210,7 +267,9 @@ export function NotificationsClient({ signedIn, labels }: { signedIn: boolean; l
     <div className="flex flex-col gap-4">
       {!supported ? (
         <p className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
-          المتصفح ده مش بيدعم الإشعارات.
+          {locale === 'ar'
+            ? 'المتصفح ده مش بيدعم الإشعارات. جرّب كروم أو سفاري على الموبايل، أو حدّث المتصفح.'
+            : 'This browser does not support notifications. Try Chrome or Safari on a phone, or update the browser.'}
         </p>
       ) : null}
 
@@ -237,7 +296,15 @@ export function NotificationsClient({ signedIn, labels }: { signedIn: boolean; l
               </p>
             ) : null}
             {!signedIn ? <p className="mt-1 text-xs leading-6 text-muted-foreground">{labels.signIn}</p> : null}
-            {error ? <p className="mt-1 text-xs text-destructive">{error}</p> : null}
+            {error ? (
+              <div className="mt-1">
+                <p className="text-xs leading-6 text-destructive">{(MESSAGES[error.code] ?? MESSAGES.subscribe)[locale]}</p>
+                <details className="mt-1">
+                  <summary className="cursor-pointer text-[11px] text-muted-foreground">{locale === 'ar' ? 'تفاصيل' : 'Details'}</summary>
+                  <p className="mt-1 break-all text-[11px] text-muted-foreground">{error.detail}</p>
+                </details>
+              </div>
+            ) : null}
           </div>
         </div>
 
