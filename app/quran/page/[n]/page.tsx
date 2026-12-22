@@ -36,13 +36,14 @@ export default async function MushafPageRoute({ params }: { params: Promise<Para
     <article className="-mt-5 flex flex-col md:mt-0">
       <LastReadTracker surahId={first.surah_id} surahName={firstSurah?.name_ar ?? ''} page={page.page} />
 
-      <header className="sticky top-0 z-20 flex items-center justify-between gap-2 bg-background/90 px-3 py-2 text-[12px] backdrop-blur">
+      <header className="sticky top-0 z-20 flex items-center justify-between gap-1 bg-background/90 py-1.5 text-[12px] backdrop-blur">
         <a
-          href="/quran"
-          aria-label={ar ? 'فهرس السور' : 'Surah index'}
-          className="-me-1 grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground"
+          href={page.page > 1 ? `/quran/page/${page.page - 1}` : '/quran'}
+          aria-label={ar ? 'الصفحة السابقة' : 'Previous page'}
+          className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground"
         >
-          <ListTree className="size-5" aria-hidden />
+          <ChevronRight className="size-5 rtl:hidden" aria-hidden />
+          <ChevronLeft className="hidden size-5 rtl:block" aria-hidden />
         </a>
         <p className="min-w-0 truncate text-center leading-tight">
           <span className="font-quran text-[15px] font-semibold">{surahNames}</span>
@@ -53,14 +54,29 @@ export default async function MushafPageRoute({ params }: { params: Promise<Para
             {ar ? 'جزء' : 'Juz'} <span className="numerals-ltr">{formatNumber(page.juz, locale)}</span>
           </span>
         </p>
-        <a
-          href={page.page > 1 ? `/quran/page/${page.page - 1}` : '/quran'}
-          aria-label={ar ? 'الصفحة السابقة' : 'Previous page'}
-          className="-ms-1 grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground"
-        >
-          <ChevronRight className="size-5 rtl:hidden" aria-hidden />
-          <ChevronLeft className="hidden size-5 rtl:block" aria-hidden />
-        </a>
+        <div className="flex shrink-0 items-center">
+          <MushafTools
+            page={page.page}
+            totalPages={page.totalPages}
+            surahId={firstSurah?.id ?? first.surah_id}
+            labels={{
+              tools: ar ? 'أدوات القراءة' : 'Reading tools',
+              smaller: ar ? 'تصغير الخط' : 'Smaller text',
+              bigger: ar ? 'تكبير الخط' : 'Bigger text',
+              startOfSurah: ar ? 'ابدأ من أول السورة' : 'Start of the surah',
+              index: ar ? 'فهرس السور' : 'Surah index',
+              previous: ar ? 'الصفحة السابقة' : 'Previous page',
+              next: ar ? 'الصفحة التالية' : 'Next page',
+            }}
+          />
+          <a
+            href="/quran"
+            aria-label={ar ? 'فهرس السور' : 'Surah index'}
+            className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground"
+          >
+            <ListTree className="size-5" aria-hidden />
+          </a>
+        </div>
       </header>
 
       <MushafTaps
@@ -74,21 +90,6 @@ export default async function MushafPageRoute({ params }: { params: Promise<Para
           <MushafFlow ayahs={page.ayahs} surahs={page.surahs} locale={locale} />
         </section>
       </MushafTaps>
-
-      <MushafTools
-        page={page.page}
-        totalPages={page.totalPages}
-        surahId={firstSurah?.id ?? first.surah_id}
-        labels={{
-          tools: ar ? 'أدوات القراءة' : 'Reading tools',
-          smaller: ar ? 'تصغير الخط' : 'Smaller text',
-          bigger: ar ? 'تكبير الخط' : 'Bigger text',
-          startOfSurah: ar ? 'ابدأ من أول السورة' : 'Start of the surah',
-          index: ar ? 'فهرس السور' : 'Surah index',
-          previous: ar ? 'الصفحة السابقة' : 'Previous page',
-          next: ar ? 'الصفحة التالية' : 'Next page',
-        }}
-      />
     </article>
   );
 }

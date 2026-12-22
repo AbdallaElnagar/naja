@@ -47,9 +47,9 @@ export function MushafTools({
   }
 
   return (
-    <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+4.75rem)] end-2 z-30 md:bottom-8">
+    <div className="relative shrink-0">
       {open ? (
-        <div className="mb-2 w-60 rounded-2xl border border-border bg-card p-3 shadow-lg">
+        <div className="absolute end-0 top-full z-40 mt-2 w-60 rounded-2xl border border-border bg-card p-3 text-start shadow-lg">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] text-muted-foreground">{labels.tools}</span>
             <div className="flex items-center gap-1 rounded-full bg-muted p-1">
@@ -124,9 +124,9 @@ export function MushafTools({
         onClick={() => setOpen((current) => !current)}
         aria-expanded={open}
         aria-label={labels.tools}
-        className="grid size-9 place-items-center rounded-full border border-border/70 bg-card/70 text-muted-foreground/80 shadow-md backdrop-blur transition-opacity hover:opacity-100 md:size-11"
+        className="-me-1 grid size-9 place-items-center rounded-full text-muted-foreground"
       >
-        <Type className="size-4 md:size-5" aria-hidden />
+        <Type className="size-5" aria-hidden />
       </button>
     </div>
   );
