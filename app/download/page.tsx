@@ -20,7 +20,7 @@ const STEPS = [
 
 export default function DownloadPage() {
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-10">
+    <main className="mx-auto w-full max-w-2xl px-4 pb-32 pt-10">
       <h1 className="text-2xl font-bold">تطبيق نَجا للأندرويد</h1>
       <p className="mt-2 text-sm opacity-70">
         نفس الموقع، بس كتطبيق على الموبايل، ومعاه ويدجت الصلاة على الشاشة الرئيسية. التطبيق مجاني، بدون إعلانات، وبدون أي تتبّع.
