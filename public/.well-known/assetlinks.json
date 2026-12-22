@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.naja",
+      "sha256_cert_fingerprints": [
+        "BF:94:BB:F4:22:8C:89:98:98:C7:B8:16:75:94:88:96:DD:6C:48:2B:82:A2:E7:17:BB:C2:2D:C5:08:A4:C2:97"
+      ]
+    }
+  }
+]

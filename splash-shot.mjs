@@ -1,0 +1,11 @@
+import puppeteer from 'puppeteer-core';
+const BASE = 'https://naja-ten.vercel.app';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox'] });
+const page = await b.newPage();
+await page.setViewport({ width: 412, height: 915, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+await page.goto(`${BASE}/manifest.webmanifest`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+const manifest = await page.evaluate(() => document.body.innerText);
+console.log('manifest:', manifest.replace(/\s+/g, ' ').slice(0, 400));
+await page.goto(`${BASE}/icons/icon-maskable-512.png`, { waitUntil: 'load', timeout: 60000 });
+await page.screenshot({ path: '/downloads/naja-offline/06-icon-maskable.png' });
+await b.close();

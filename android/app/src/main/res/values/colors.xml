@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="naja_bg">#0C1A15</color>
+  <color name="naja_card">#12241D</color>
+  <color name="naja_ink">#F4FAF7</color>
+  <color name="naja_dim">#9FB8AE</color>
+  <color name="naja_mint">#86EFAC</color>
+</resources>

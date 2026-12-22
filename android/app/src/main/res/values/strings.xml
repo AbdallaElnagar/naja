@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">نَجا</string>
+  <string name="widget_name">مواقيت الصلاة</string>
+  <string name="widget_title">مواقيت الصلاة</string>
+  <string name="set_city">حدّد مدينتك من التطبيق</string>
+  <string name="next_prayer">الصلاة الجاية</string>
+  <string name="fajr">الفجر</string>
+  <string name="sunrise">الشروق</string>
+  <string name="dhuhr">الظهر</string>
+  <string name="asr">العصر</string>
+  <string name="maghrib">المغرب</string>
+  <string name="isha">العشاء</string>
+</resources>

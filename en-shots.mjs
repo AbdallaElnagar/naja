@@ -1,0 +1,21 @@
+import puppeteer from 'puppeteer-core';
+const OUT = '/downloads/naja-review';
+const BASE = 'https://naja-ten.vercel.app';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox'] });
+const page = await b.newPage();
+await page.setViewport({ width: 1280, height: 900, deviceScaleFactor: 1.5 });
+await page.goto(`${BASE}/prayer-times`, { waitUntil: 'networkidle0', timeout: 90000 });
+await page.evaluate(() => {
+  localStorage.setItem('naja-place', JSON.stringify({ lat: 30.0444, lon: 31.2357, label: 'موقفي الحالي', timezone: 'Africa/Cairo' }));
+  localStorage.setItem('naja-method', 'Egyptian');
+  document.cookie = 'naja-locale=en; path=/; max-age=31536000; samesite=lax';
+});
+await page.goto(`${BASE}/`, { waitUntil: 'networkidle0', timeout: 90000 });
+await new Promise((r) => setTimeout(r, 2500));
+await page.screenshot({ path: `${OUT}/after-home-en.png` });
+console.log('home en:', JSON.stringify(await page.evaluate(() => ({ dir: document.documentElement.dir, lang: document.documentElement.lang, text: document.body.innerText.replace(/\n+/g, ' | ').slice(0, 320) }))));
+await page.goto(`${BASE}/prayer-times`, { waitUntil: 'networkidle0', timeout: 90000 });
+await new Promise((r) => setTimeout(r, 2500));
+await page.screenshot({ path: `${OUT}/after-prayer-en.png` });
+console.log('prayer en:', JSON.stringify(await page.evaluate(() => ({ dir: document.documentElement.dir, text: document.querySelector('main')?.innerText.replace(/\n+/g, ' | ').slice(0, 240) }))));
+await b.close();

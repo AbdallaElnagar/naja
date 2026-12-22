@@ -1,0 +1,48 @@
+plugins { id 'com.android.application' }
+
+def ksPath = System.getenv('NAJA_KEYSTORE') ?: '../naja-release.jks'
+def ksPass = System.getenv('NAJA_KEYSTORE_PASSWORD') ?: ''
+def ksAlias = System.getenv('NAJA_KEY_ALIAS') ?: 'naja'
+
+android {
+  namespace 'app.naja'
+  compileSdk 34
+
+  defaultConfig {
+    applicationId 'app.naja'
+    minSdk 23
+    targetSdk 34
+    versionCode 1
+    versionName '1.0.0'
+    resValue 'string', 'app_name', 'نَجا'
+  }
+
+  signingConfigs {
+    release {
+      storeFile file(ksPath)
+      storePassword ksPass
+      setKeyAlias(ksAlias)
+      keyPassword ksPass
+    }
+  }
+
+  buildTypes {
+    release {
+      minifyEnabled false
+      signingConfig signingConfigs.release
+    }
+  }
+
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+    coreLibraryDesugaringEnabled true
+  }
+}
+
+dependencies {
+  implementation 'androidx.browser:browser:1.8.0'
+  implementation 'androidx.core:core:1.13.1'
+  implementation 'com.batoulapps.adhan:adhan:1.2.1'
+  coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'
+}

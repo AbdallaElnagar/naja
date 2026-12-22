@@ -1,0 +1,13 @@
+import puppeteer from 'puppeteer-core';
+const OUT = '/downloads/naja-review';
+const BASE = 'https://naja-ten.vercel.app';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox'] });
+const page = await b.newPage();
+await page.setViewport({ width: 1280, height: 900, deviceScaleFactor: 1.5 });
+await page.goto(`${BASE}/quran/108`, { waitUntil: 'networkidle0', timeout: 90000 });
+await page.evaluate(() => { document.cookie = 'naja-locale=ar; path=/; max-age=31536000; samesite=lax'; });
+await page.reload({ waitUntil: 'networkidle0' });
+await new Promise((r) => setTimeout(r, 1200));
+await page.screenshot({ path: `${OUT}/after-surah-short-ar.png` });
+console.log('header:', await page.evaluate(() => document.querySelector('header p')?.innerText));
+await b.close();
