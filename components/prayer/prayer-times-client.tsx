@@ -13,6 +13,9 @@ type Place = { lat: number; lon: number; label: string; timezone?: string };
 
 const DEFAULT_PLACE: Place = { lat: 30.0444, lon: 31.2357, label: 'القاهرة', timezone: 'Africa/Cairo' };
 
+/** Older builds saved a UI string as the place name; never print that in English. */
+const LEGACY_PLACE_LABELS = new Set(['موقفي الحالي', 'موقعي الحالي', 'My location', 'Current location']);
+
 const PRAYERS_AR = [
   { key: 'fajr', label: 'الفجر' },
   { key: 'sunrise', label: 'الشروق' },
@@ -264,7 +267,7 @@ export function PrayerTimesClient({
         ].join(':')
       : null;
 
-  const hijri = new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura-nu-latn', {
+  const hijri = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG-u-ca-islamic-umalqura-nu-latn' : 'en-GB-u-ca-islamic-umalqura-nu-latn', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
@@ -275,7 +278,7 @@ export function PrayerTimesClient({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/15 px-3 py-1.5 text-xs font-medium text-accent-ink">
           <MapPin className="size-3.5" aria-hidden />
-          {place.label}
+          {LEGACY_PLACE_LABELS.has(place.label) ? (locale === 'ar' ? 'موقعك الحالي' : 'Your location') : place.label}
         </span>
         <span className="rounded-full bg-card px-3 py-1.5 text-xs text-muted-foreground">{hijri}</span>
       </div>

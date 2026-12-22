@@ -162,7 +162,7 @@ export function PrayerHero({ locale }: { locale: 'ar' | 'en' }) {
                   : 'flex flex-col items-center gap-1 rounded-2xl px-1 py-1.5 text-muted-foreground'
               }
             >
-              <span className="text-[11px] font-medium">{row.label}</span>
+              <span className="text-[11px] font-medium">{locale === 'ar' ? row.label : (EN_NAMES[row.key] ?? row.label)}</span>
               <span className="numerals-ltr tabular-nums text-[11px]">{formatter.format(row.time)}</span>
             </div>
           );
