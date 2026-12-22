@@ -74,14 +74,19 @@ export function QuranAudio({
     return () => window.removeEventListener('naja:play-ayah', handler);
   }, [tracks]);
 
-  // Autoplay the track that became current, and keep it on screen.
+  // Playback is driven from state, not from the element's own events: changing
+  // the source for the next ayah fires pause, which would cancel the autoplay.
   React.useEffect(() => {
     const audio = audioRef.current;
-    if (!audio || !playing) return;
+    if (!audio) return;
+    if (!playing) {
+      audio.pause();
+      return;
+    }
     audio.play().catch(() => setPlaying(false));
     const node = document.getElementById(`ayah-${current?.ayah}`);
     node?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  }, [playing, index, current?.ayah]);
+  }, [playing, index, src, current?.ayah]);
 
   const toggle = () => {
     const audio = audioRef.current;
@@ -138,7 +143,7 @@ export function QuranAudio({
           </button>
         </div>
         <p className="mt-1 px-1 text-center text-[10px] text-muted-foreground">{labels.credit}</p>
-        <audio ref={audioRef} src={src} preload="none" onEnded={onEnded} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
+        <audio ref={audioRef} src={src} preload="none" onEnded={onEnded} />
       </div>
 
       {picking ? (
