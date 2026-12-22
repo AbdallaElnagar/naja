@@ -33,6 +33,20 @@ export function DailyHabits({ locale }: { locale: 'ar' | 'en' }) {
       /* ignore */
     }
     setReady(true);
+    const sync = () => {
+      try {
+        const raw = window.localStorage.getItem(PREFIX + todayKey());
+        setDone(raw ? (JSON.parse(raw) as string[]) : []);
+      } catch {
+        /* ignore */
+      }
+    };
+    window.addEventListener('focus', sync);
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      window.removeEventListener('focus', sync);
+      document.removeEventListener('visibilitychange', sync);
+    };
   }, []);
 
   const toggle = (key: string) => {
@@ -67,15 +81,9 @@ export function DailyHabits({ locale }: { locale: 'ar' | 'en' }) {
         {HABITS.map((habit) => {
           const isDone = done.includes(habit.key);
           const Icon = habit.icon;
-          return (
-            <button
-              key={habit.key}
-              type="button"
-              onClick={() => toggle(habit.key)}
-              aria-pressed={isDone}
-              disabled={!ready}
-              className="flex flex-col items-center gap-1.5 rounded-2xl px-1 py-2 transition-colors duration-150 hover:bg-muted/60"
-            >
+          const className = 'flex flex-col items-center gap-1.5 rounded-2xl px-1 py-2 transition-colors duration-150 hover:bg-muted/60';
+          const body = (
+            <>
               <span
                 className={cn(
                   'relative grid size-10 place-items-center rounded-full border transition-colors duration-150',
@@ -92,6 +100,25 @@ export function DailyHabits({ locale }: { locale: 'ar' | 'en' }) {
               <span className={cn('text-[11px] leading-tight', isDone ? 'text-foreground' : 'text-muted-foreground')}>
                 {locale === 'ar' ? habit.ar : habit.en}
               </span>
+            </>
+          );
+          if (habit.key === 'tasbih') {
+            return (
+              <a key={habit.key} href="/tasbih" className={className} aria-label={locale === 'ar' ? 'افتح المسبحة' : 'Open tasbih'}>
+                {body}
+              </a>
+            );
+          }
+          return (
+            <button
+              key={habit.key}
+              type="button"
+              onClick={() => toggle(habit.key)}
+              aria-pressed={isDone}
+              disabled={!ready}
+              className={className}
+            >
+              {body}
             </button>
           );
         })}

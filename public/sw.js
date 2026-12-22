@@ -1,10 +1,10 @@
 /* NAJA service worker — offline first for the reader. */
-const VERSION = 'naja-v1';
+const VERSION = 'naja-v2';
 const SHELL_CACHE = `${VERSION}-shell`;
 const PAGE_CACHE = `${VERSION}-pages`;
 const ASSET_CACHE = `${VERSION}-assets`;
 
-const SHELL = ['/', '/quran', '/azkar', '/offline', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
+const SHELL = ['/', '/quran', '/azkar', '/tasbih', '/offline', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
