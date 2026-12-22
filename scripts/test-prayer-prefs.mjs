@@ -92,8 +92,12 @@ await pageA.screenshot({ path: `${outDir}/01-prayer-prefs-edited.png`, fullPage:
 results.push({ step: 'after-edit', ...afterEdit });
 
 await new Promise((r) => setTimeout(r, 1500));
-const rows = await rest('prayer_preferences?select=asr_madhab,timezone,latitude,longitude,manual_city,use_device_location,prayer_calculation_methods(key)');
-results.push({ step: 'db-row', row: rows?.[0] ?? null });
+const profiles = await rest('profiles?select=id&order=created_at.desc&limit=1');
+const userId = profiles?.[0]?.id ?? null;
+const rows = await rest(
+  `prayer_preferences?select=asr_madhab,timezone,latitude,longitude,manual_city,use_device_location,prayer_calculation_methods(key)&user_id=eq.${userId}`,
+);
+results.push({ step: 'db-row', userId, row: rows?.[0] ?? null });
 
 // second device: sign in, the settings must already be there
 const pageB = await device();
