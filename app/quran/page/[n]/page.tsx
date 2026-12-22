@@ -14,7 +14,11 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<Params> }) {
   const { n } = await params;
-  return { title: `المصحف — صفحة ${Number(n)}` };
+  const pageNumber = Number(n);
+  // Reject an out-of-range page before anything streams, so the response is a real 404
+  // rather than a 200 that only contains the not-found page.
+  if (!Number.isInteger(pageNumber) || pageNumber < 1 || pageNumber > 604) notFound();
+  return { title: `المصحف — صفحة ${pageNumber}` };
 }
 
 export default async function MushafPageRoute({ params }: { params: Promise<Params> }) {
