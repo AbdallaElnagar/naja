@@ -4,6 +4,7 @@ import './globals.css';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { SiteNav } from '@/components/layout/site-nav';
 import { LocaleToggle } from '@/components/layout/locale-toggle';
+import { PwaProvider } from '@/components/pwa/pwa-provider';
 import { dict, direction, getLocale } from '@/lib/i18n';
 
 const plexArabic = localFont({
@@ -25,6 +26,10 @@ const amiriQuran = localFont({
 export const metadata: Metadata = {
   title: { default: 'نَجا', template: '%s | نَجا' },
   description: 'منصة إسلامية مجانية: القرآن الكريم والترجمات والأذكار ومواقيت الصلاة.',
+  manifest: '/manifest.webmanifest',
+  applicationName: 'نَجا',
+  themeColor: '#0f3d33',
+  appleWebApp: { capable: true, title: 'نَجا', statusBarStyle: 'default' },
 };
 
 const themeInit = `
@@ -87,6 +92,18 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <SiteNav items={items} locale={locale} />
           </div>
         </header>
+        <PwaProvider
+          labels={{
+            offline: locale === 'ar' ? 'أنت بدون إنترنت' : 'You are offline',
+            download: locale === 'ar' ? 'نزّل القرآن والأذكار للجهاز' : 'Download the Quran and azkar',
+            downloading: locale === 'ar' ? 'بينزّل للاستخدام بدون إنترنت' : 'Storing for offline use',
+            ready: locale === 'ar' ? 'القرآن والأذكار محفوظين على جهازك' : 'The Quran and azkar are stored on this device',
+            note:
+              locale === 'ar'
+                ? 'الصفحات اللي زرتها بتشتغل من الكاش.'
+                : 'Pages you already opened keep working from the cache.',
+          }}
+        />
         <main id="main" className="mx-auto w-full max-w-5xl px-4 py-8">
           {children}
         </main>
