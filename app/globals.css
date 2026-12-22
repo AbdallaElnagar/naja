@@ -154,6 +154,10 @@ html[lang="ar"] .i18n-en { display: none; }
 html[lang="en"] .i18n-ar { display: none; }
 
 /* ---- mushaf page: continuous flow, rosette ayah marks ---- */
+html {
+  scroll-padding-bottom: 7rem;
+}
+
 .mushaf-flow {
   /* a mushaf page carries far more words per line than a single-verse view,
      so it runs smaller than the reader default and still scales with the controls */

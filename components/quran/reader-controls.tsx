@@ -42,8 +42,11 @@ export function ReaderControls({ labels }: { labels: { group: string; increase: 
       >
         <Minus />
       </Button>
-      <span className="min-w-6 text-center text-xs text-muted-foreground numerals-ltr" aria-live="polite">
-        {scale}
+      <span
+        className="select-none px-1 text-[13px] font-semibold leading-none text-muted-foreground"
+        aria-hidden
+      >
+        Aa
       </span>
       <Button
         variant="ghost"

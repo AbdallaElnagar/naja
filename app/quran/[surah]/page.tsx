@@ -42,7 +42,7 @@ export default async function SurahPage({ params }: { params: Promise<Params> })
   const first = surah.ayahs[0];
 
   return (
-    <article className="flex flex-col gap-6">
+    <article className="flex flex-col gap-6 pb-[calc(env(safe-area-inset-bottom)+7rem)] md:pb-10">
       <LastReadTracker surahId={surah.id} surahName={surah.name_ar} page={first.page} />
 
       <nav className="flex items-center gap-2 text-sm text-muted-foreground">
