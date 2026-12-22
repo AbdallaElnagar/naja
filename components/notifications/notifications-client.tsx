@@ -252,6 +252,7 @@ export function NotificationsClient({ signedIn, labels }: { signedIn: boolean; l
               type="time"
               value={prefs.morning_time}
               onChange={(event) => save({ morning_time: event.target.value })}
+              lang="en-GB"
               className="h-8 rounded-lg border border-border bg-background px-2 text-xs numerals-ltr"
               aria-label={labels.time}
             />
@@ -261,6 +262,7 @@ export function NotificationsClient({ signedIn, labels }: { signedIn: boolean; l
               type="time"
               value={prefs.evening_time}
               onChange={(event) => save({ evening_time: event.target.value })}
+              lang="en-GB"
               className="h-8 rounded-lg border border-border bg-background px-2 text-xs numerals-ltr"
               aria-label={labels.time}
             />
@@ -270,6 +272,7 @@ export function NotificationsClient({ signedIn, labels }: { signedIn: boolean; l
               type="time"
               value={prefs.sleep_time}
               onChange={(event) => save({ sleep_time: event.target.value })}
+              lang="en-GB"
               className="h-8 rounded-lg border border-border bg-background px-2 text-xs numerals-ltr"
               aria-label={labels.time}
             />

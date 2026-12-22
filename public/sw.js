@@ -1,5 +1,5 @@
 /* NAJA service worker — offline first for the reader. */
-const VERSION = 'naja-v4';
+const VERSION = 'naja-v5';
 const SHELL_CACHE = `${VERSION}-shell`;
 const PAGE_CACHE = `${VERSION}-pages`;
 const ASSET_CACHE = `${VERSION}-assets`;
@@ -111,15 +111,20 @@ self.addEventListener('push', (event) => {
   }
   const title = data.title || 'نَجا';
   event.waitUntil(
-    self.registration.showNotification(title, {
-      body: data.body || '',
-      tag: data.tag || 'naja',
-      icon: '/icons/icon-192.png',
-      badge: '/icons/icon-192.png',
-      dir: 'rtl',
-      lang: 'ar',
-      data: { url: data.url || '/' },
-    }),
+    (async () => {
+      // Tell any open tab what arrived, so the app can refresh without a reload.
+      const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      for (const client of open) client.postMessage({ type: 'naja-push', payload: data });
+      await self.registration.showNotification(title, {
+        body: data.body || '',
+        tag: data.tag || 'naja',
+        icon: '/icons/icon-192.png',
+        badge: '/icons/icon-192.png',
+        dir: 'rtl',
+        lang: 'ar',
+        data: { url: data.url || '/' },
+      });
+    })(),
   );
 });
 
