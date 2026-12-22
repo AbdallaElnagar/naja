@@ -7,7 +7,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { PRAYER_METHODS, DEFAULT_METHOD_KEY } from '@/lib/prayer-methods.generated';
 
-type City = { id: number; name: string; country: string; lat: number; lon: number; timezone: string };
+type City = { id: number; name: string; name_ar?: string; country: string; lat: number; lon: number; timezone: string };
 type Place = { lat: number; lon: number; label: string; timezone?: string };
 
 const DEFAULT_PLACE: Place = { lat: 30.0444, lon: 31.2357, label: 'القاهرة', timezone: 'Africa/Cairo' };
@@ -270,11 +270,16 @@ export function PrayerTimesClient({
                     <button
                       type="button"
                       onClick={() =>
-                        choosePlace({ lat: city.lat, lon: city.lon, label: city.name, timezone: city.timezone })
+                        choosePlace({
+                          lat: city.lat,
+                          lon: city.lon,
+                          label: locale === 'ar' && city.name_ar ? city.name_ar : city.name,
+                          timezone: city.timezone,
+                        })
                       }
                       className="flex w-full items-center justify-between gap-2 px-3 py-2 text-start hover:bg-muted"
                     >
-                      <span>{city.name}</span>
+                      <span>{locale === 'ar' && city.name_ar ? city.name_ar : city.name}</span>
                       <span className="text-xs text-muted-foreground numerals-ltr">
                         {city.country} · {city.timezone}
                       </span>

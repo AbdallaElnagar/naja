@@ -130,8 +130,22 @@ for (const line of cityLines) {
     population,
   });
 }
+// Arabic names, when the GeoNames alternate-names extract is present
+// (scripts/extract-city-arabic-names.mjs). Coverage is partial and reported.
+let arabicNames = {};
+try {
+  arabicNames = JSON.parse(readFileSync(path.join(ROOT, 'data', 'geonames', 'alternateNames-ar.json'), 'utf8'));
+} catch {
+  arabicNames = {};
+}
+for (const city of cities) {
+  const arabic = arabicNames[String(city.id)];
+  if (arabic) city.name_ar = arabic;
+}
+
 cities.sort((a, b) => b.population - a.population);
 writeFileSync(path.join(OUT, 'cities.json'), JSON.stringify({ source: 'GeoNames cities15000 (CC BY 4.0)', min_population: MIN_POP, count: cities.length, cities }));
 console.log(`methods: ${rows.length}`);
-console.log(`cities: ${cities.length} (population >= ${MIN_POP})`);
+const withArabic = cities.filter((city) => city.name_ar).length;
+console.log(`cities: ${cities.length} (population >= ${MIN_POP}), with Arabic name: ${withArabic}`);
 console.log(rows.map((r) => `${r.key}: fajr ${r.fajrAngle} isha ${r.ishaAngle}${r.ishaInterval ? ` interval ${r.ishaInterval}` : ''}`).join('\n'));
