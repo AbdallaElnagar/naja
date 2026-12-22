@@ -103,7 +103,7 @@ export function TasbihClient({ presets, labels }: { presets: TasbihPreset[]; lab
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+      <div className="flex flex-wrap gap-2">
         {presets.map((item) => {
           const active = item.id === presetId;
           return (
@@ -113,7 +113,7 @@ export function TasbihClient({ presets, labels }: { presets: TasbihPreset[]; lab
               onClick={() => choose(item.id)}
               aria-pressed={active}
               className={cn(
-                'flex shrink-0 flex-col items-start gap-0.5 rounded-2xl border px-3 py-2 text-start transition-colors duration-150',
+                'flex flex-col items-start gap-0.5 rounded-2xl border px-3 py-2 text-start transition-colors duration-150',
                 active ? 'border-primary bg-primary/15 text-foreground' : 'border-border bg-card text-muted-foreground',
               )}
             >
@@ -129,7 +129,7 @@ export function TasbihClient({ presets, labels }: { presets: TasbihPreset[]; lab
         onClick={tap}
         aria-label={labels.tap}
         className={cn(
-          'relative flex min-h-[58vh] w-full flex-col items-center justify-center gap-2 rounded-3xl border border-border bg-card px-4 py-8 shadow-card transition-transform duration-100 active:scale-[0.99]',
+          'relative flex min-h-[44vh] w-full flex-col items-center justify-center gap-2 rounded-3xl border border-border bg-card px-4 py-8 shadow-card transition-transform duration-100 active:scale-[0.99]',
           flash && 'border-primary',
         )}
         style={{
