@@ -9,7 +9,7 @@ create extension if not exists pg_cron;
 create extension if not exists pg_net;
 
 insert into public.app_secrets (key, value)
-values ('cron_key', encode(gen_random_bytes(24), 'hex'))
+values ('cron_key', replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', ''))
 on conflict (key) do nothing;
 
 select cron.unschedule('naja-notifications')
