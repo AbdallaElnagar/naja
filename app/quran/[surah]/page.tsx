@@ -81,7 +81,7 @@ export default async function SurahPage({ params }: { params: Promise<Params> })
           signIn: ar ? 'سجّل دخولك عشان تحفظ' : 'Sign in to save',
         }}
       >
-        <section className="px-3 pb-2 pt-1 sm:px-4">
+        <section className="flex min-h-[calc(100dvh-15rem)] flex-col justify-center px-3 pb-2 pt-1 sm:px-4">
           <MushafFlow ayahs={surah.ayahs} surahs={[surah]} locale={locale} showSurahBand={false} basmala={basmala} />
         </section>
       </MushafTaps>

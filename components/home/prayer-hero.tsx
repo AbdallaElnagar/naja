@@ -8,6 +8,18 @@ type Row = { key: string; label: string; time: Date };
 
 const PRAYER_KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
 
+const EN_NAMES: Record<string, string> = {
+  fajr: 'Fajr',
+  sunrise: 'Sunrise',
+  dhuhr: 'Dhuhr',
+  asr: 'Asr',
+  maghrib: 'Maghrib',
+  isha: 'Isha',
+};
+
+/** Older builds saved a UI string as the place name; never print that in English. */
+const LEGACY_PLACE_LABELS = new Set(['موقفي الحالي', 'موقعي الحالي', 'My location', 'Current location']);
+
 function pad(value: number) {
   return value.toString().padStart(2, '0');
 }
@@ -96,7 +108,19 @@ export function PrayerHero({ locale }: { locale: 'ar' | 'en' }) {
   const current = now ? [...prayers].reverse().find((row) => row.time.getTime() <= now.getTime()) : undefined;
   const upcoming = now ? prayers.find((row) => row.time.getTime() > now.getTime()) : undefined;
   const target = upcoming?.time ?? tomorrowFajr;
-  const targetLabel = upcoming?.label ?? (locale === 'ar' ? 'الفجر' : 'Fajr');
+  // After Isha the next prayer is tomorrow's Fajr: say so instead of a bare name.
+  const targetLabel = upcoming
+    ? locale === 'ar'
+      ? upcoming.label
+      : (EN_NAMES[upcoming.key] ?? upcoming.label)
+    : locale === 'ar'
+      ? 'فجر بكرة'
+      : 'Fajr tomorrow';
+  const placeLabel = place && LEGACY_PLACE_LABELS.has(place.label)
+    ? locale === 'ar'
+      ? 'موقعك الحالي'
+      : 'Your location'
+    : place?.label ?? '';
 
   let countdown = '--:--:--';
   if (now && target) {
@@ -110,7 +134,7 @@ export function PrayerHero({ locale }: { locale: 'ar' | 'en' }) {
       <div className="flex items-center justify-between px-5 pt-4 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
           <MapPin className="size-3.5" />
-          {place.label}
+          {placeLabel}
         </span>
         <a href="/prayer-times" className="text-accent-ink underline decoration-accent/40 underline-offset-4">
           {locale === 'ar' ? 'المواقيت' : 'Times'}

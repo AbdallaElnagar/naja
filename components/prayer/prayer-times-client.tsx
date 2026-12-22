@@ -38,22 +38,20 @@ const PRAYERS_EN = [
  * time - unacceptable for a prayer schedule.
  */
 function formatTime(date: Date, timezone?: string) {
-  const parts = new Intl.DateTimeFormat('en-US', {
+  // 24-hour, Latin digits, no AM/PM suffix: the schedule reads the same in both
+  // languages and nothing can be mistaken for a different half of the day.
+  return new Intl.DateTimeFormat('en-GB', {
     hour: '2-digit',
     minute: '2-digit',
-    hour12: true,
+    hour12: false,
     timeZone: timezone,
-  }).formatToParts(date);
-  const hour = parts.find((p) => p.type === 'hour')?.value ?? '';
-  const minute = parts.find((p) => p.type === 'minute')?.value ?? '';
-  const period = parts.find((p) => p.type === 'dayPeriod')?.value === 'PM' ? 'م' : 'ص';
-  return { time: `${hour}:${minute}`, period };
+  }).format(date);
 }
 
 export type PrayerLabels = {
   useLocation: string; chooseCity: string; cityPlaceholder: string; method: string; madhab: string;
   shafi: string; hanafi: string; loading: string; note: string; next: string; localNote: string;
-  accountSaved: string; deviceSaved: string;
+  accountSaved: string; deviceSaved: string; tomorrow: string;
   night: string; midnight: string; lastThird: string; nightLength: string; nightRange: string; noCity: string;
 };
 
@@ -74,6 +72,7 @@ export function PrayerTimesClient({
   account: AccountPrayerPrefs | null;
 }) {
   const [place, setPlace] = React.useState<Place>(account?.place ?? DEFAULT_PLACE);
+  const [tomorrowFajr, setTomorrowFajr] = React.useState<Date | null>(null);
   const [method, setMethod] = React.useState(account?.method ?? DEFAULT_METHOD_KEY);
   const [madhab, setMadhab] = React.useState<'shafi' | 'hanafi'>(account?.madhab ?? 'shafi');
   const [times, setTimes] = React.useState<Record<string, Date> | null>(null);
@@ -137,6 +136,15 @@ export function PrayerTimesClient({
       });
       const map: Record<string, Date> = {};
       for (const item of result.list) map[item.key] = item.time;
+      const nextDay = computePrayerTimes({
+        latitude: place.lat,
+        longitude: place.lon,
+        method,
+        madhab,
+        date: new Date(Date.now() + 24 * 3600 * 1000),
+      });
+      const nextFajr = nextDay.list.find((item) => item.key === 'fajr');
+      setTomorrowFajr(nextFajr ? nextFajr.time : null);
       setTimes(map);
       setNow(new Date());
       setError(null);
@@ -236,10 +244,15 @@ export function PrayerTimesClient({
     const order = PRAYERS.filter((p) => p.key !== 'sunrise');
     for (const prayer of order) {
       const time = times[prayer.key];
-      if (time && time.getTime() > now.getTime()) return { ...prayer, time };
+      if (time && time.getTime() > now.getTime()) return { ...prayer, time, tomorrow: false };
+    }
+    // After Isha the next prayer is tomorrow's Fajr: name it and count to it.
+    if (tomorrowFajr) {
+      const fajr = PRAYERS.find((p) => p.key === 'fajr') ?? PRAYERS[0];
+      return { ...fajr, time: tomorrowFajr, tomorrow: true };
     }
     return null;
-  }, [times, now]);
+  }, [times, now, tomorrowFajr]);
 
   const remaining = nextPrayer && now ? Math.max(0, nextPrayer.time.getTime() - now.getTime()) : 0;
   const countdown =
@@ -270,7 +283,9 @@ export function PrayerTimesClient({
       <Card>
         <CardContent className="flex flex-col items-center gap-1 px-3 pb-4 pt-6">
           <span className="text-xs text-muted-foreground">{labels.next}</span>
-          <span className="text-2xl font-semibold text-accent-ink">{nextPrayer?.label ?? '—'}</span>
+          <span className="text-2xl font-semibold text-accent-ink">
+            {nextPrayer ? `${nextPrayer.label}${nextPrayer.tomorrow ? ` · ${labels.tomorrow}` : ''}` : '—'}
+          </span>
           <span className="numerals-ltr text-[44px] font-bold leading-tight tabular-nums tracking-tight sm:text-5xl">
             {countdown ?? '--:--:--'}
           </span>
@@ -289,9 +304,8 @@ export function PrayerTimesClient({
                   >
                     <span className="truncate text-[10px] leading-none sm:text-[11px]">{prayer.label}</span>
                     <span className={cn('numerals-ltr text-[11px] tabular-nums sm:text-xs', isNext ? 'font-semibold' : '')}>
-                      {time ? formatTime(time, place.timezone).time : '—'}
+                      {time ? formatTime(time, place.timezone) : '—'}
                     </span>
-                    <span className="text-[9px] leading-none opacity-70">{time ? formatTime(time, place.timezone).period : ''}</span>
                   </div>
                 </li>
               );
@@ -309,13 +323,13 @@ export function PrayerTimesClient({
               <div className="flex flex-col gap-0.5 rounded-xl bg-muted/60 p-3">
                 <span className="text-[11px] text-muted-foreground">{labels.midnight}</span>
                 <span className="numerals-ltr text-lg font-semibold tabular-nums">
-                  {formatTime(night.middle, place.timezone).time} {formatTime(night.middle, place.timezone).period}
+                  {formatTime(night.middle, place.timezone)}
                 </span>
               </div>
               <div className="flex flex-col gap-0.5 rounded-xl bg-accent/12 p-3">
                 <span className="text-[11px] text-accent-ink">{labels.lastThird}</span>
                 <span className="numerals-ltr text-lg font-semibold tabular-nums text-accent-ink">
-                  {formatTime(night.lastThird, place.timezone).time} {formatTime(night.lastThird, place.timezone).period}
+                  {formatTime(night.lastThird, place.timezone)}
                 </span>
               </div>
             </div>
@@ -326,8 +340,7 @@ export function PrayerTimesClient({
               </span>{' '}
               · {labels.nightRange}{' '}
               <span className="numerals-ltr">
-                {formatTime(night.start, place.timezone).time} {formatTime(night.start, place.timezone).period} —{' '}
-                {formatTime(night.end, place.timezone).time} {formatTime(night.end, place.timezone).period}
+                {formatTime(night.start, place.timezone)} — {formatTime(night.end, place.timezone)}
               </span>
             </p>
           </CardContent>

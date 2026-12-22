@@ -73,7 +73,7 @@ export default async function HomePage() {
               {ar ? 'آية اليوم' : 'Verse of the day'}
             </span>
             <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
-              {ar ? `سورة ${verse.surah.name_ar}` : verse.surah.name_ar}
+              {ar ? `سورة ${verse.surah.name_ar}` : (verse.surah.name_en ?? verse.surah.name_ar)}
             </span>
           </div>
           <p className="quran-text mt-3 !text-[22px] !leading-[40px]">{verse.ayah.text_uthmani}</p>

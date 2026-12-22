@@ -51,6 +51,7 @@ export default async function PrayerTimesPage() {
           hanafi: ar ? 'الحنفي' : 'Hanafi',
           loading: t['prayer.loading'],
           next: t['prayer.next'],
+          tomorrow: ar ? 'بكرة' : 'tomorrow',
           localNote: ar ? 'محسوبة محليًا على جهازك · لا اتصال بأي خدمة خارجية' : 'Computed locally on your device · no external service',
           note: ar
             ? 'المواقيت محسوبة فلكيًا. التوقيت المحلي قد يختلف بدقائق عن إعلان مسجدك، والتحقق دائمًا من الجهة المحلية.'
