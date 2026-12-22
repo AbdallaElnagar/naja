@@ -38,12 +38,11 @@ export default async function MushafPageRoute({ params }: { params: Promise<Para
 
       <header className="sticky top-0 z-20 flex items-center justify-between gap-2 bg-background/90 px-3 py-2 text-[12px] backdrop-blur">
         <a
-          href={page.page > 1 ? `/quran/page/${page.page - 1}` : '/quran'}
-          aria-label={ar ? 'الصفحة السابقة' : 'Previous page'}
-          className="-ms-1 grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground"
+          href="/quran"
+          aria-label={ar ? 'فهرس السور' : 'Surah index'}
+          className="-me-1 grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground"
         >
-          <ChevronRight className="size-5 rtl:hidden" aria-hidden />
-          <ChevronLeft className="hidden size-5 rtl:block" aria-hidden />
+          <ListTree className="size-5" aria-hidden />
         </a>
         <p className="min-w-0 truncate text-center leading-tight">
           <span className="font-quran text-[15px] font-semibold">{surahNames}</span>
@@ -55,11 +54,12 @@ export default async function MushafPageRoute({ params }: { params: Promise<Para
           </span>
         </p>
         <a
-          href="/quran"
-          aria-label={ar ? 'فهرس السور' : 'Surah index'}
-          className="-me-1 grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground"
+          href={page.page > 1 ? `/quran/page/${page.page - 1}` : '/quran'}
+          aria-label={ar ? 'الصفحة السابقة' : 'Previous page'}
+          className="-ms-1 grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground"
         >
-          <ListTree className="size-5" aria-hidden />
+          <ChevronRight className="size-5 rtl:hidden" aria-hidden />
+          <ChevronLeft className="hidden size-5 rtl:block" aria-hidden />
         </a>
       </header>
 
