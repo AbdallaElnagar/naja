@@ -95,7 +95,9 @@ export function dueFor(user: UserRow, now: Date): Due[] {
       longitude: Number(user.prayer.longitude),
       method: user.prayer.method ?? 'Egyptian',
       madhab: user.prayer.madhab ?? 'shafi',
-      date: now,
+      // adhan-js reads the calendar day from the Date's UTC parts, so hand it noon
+      // UTC of the user's own local day: near midnight the server's date differs.
+      date: new Date(`${local.day}T12:00:00Z`),
     });
     for (const key of PRAYER_KEYS) {
       const entry = times.list.find((item) => item.key === key);
