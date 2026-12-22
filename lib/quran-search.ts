@@ -46,13 +46,16 @@ async function buildIndex(): Promise<IndexRow[]> {
       for (const row of batch) {
         const surah = Array.isArray(row.surahs) ? row.surahs[0] : row.surahs;
         const text = stripBasmala(row.surah_id, row.ayah_number, row.text_uthmani);
+        const simple = row.text_uthmani_simple
+          ? stripBasmala(row.surah_id, row.ayah_number, row.text_uthmani_simple)
+          : null;
         rows.push({
           ayahId: row.id,
           surahId: row.surah_id,
           surahName: surah?.name_ar ?? '',
           ayahNumber: row.ayah_number,
           textUthmani: text,
-          normalized: normalizeArabic(row.text_uthmani_simple ?? text),
+          normalized: normalizeArabic(simple ?? text),
         });
       }
       if (batch.length < pageSize) break;
