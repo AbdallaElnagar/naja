@@ -4,6 +4,7 @@ import { basmalaText, getSurah, listSurahs } from '@/lib/quran';
 import { LastReadTracker } from '@/components/quran/last-read-tracker';
 import { MushafFlow } from '@/components/quran/mushaf-flow';
 import { MushafTaps } from '@/components/quran/mushaf-taps';
+import { FontScale } from '@/components/quran/font-scale';
 import { formatNumber, getLocale } from '@/lib/i18n';
 
 type Params = { surah: string };
@@ -60,18 +61,27 @@ export default async function SurahPage({ params }: { params: Promise<Params> })
           <span className="text-muted-foreground">
             {' • '}
             <span className="numerals-ltr">{formatNumber(surah.ayah_count, locale)}</span>{' '}
-            {ar ? 'آية' : 'ayat'}
+            {ar ? (surah.ayah_count === 1 ? 'آية' : 'آيات') : 'ayat'}
             {' • '}
             {ar ? 'جزء' : 'Juz'} <span className="numerals-ltr">{formatNumber(first.juz, locale)}</span>
           </span>
         </p>
-        <a
-          href="/quran"
-          aria-label={ar ? 'فهرس السور' : 'Surah index'}
-          className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground"
-        >
-          <ListTree className="size-5" aria-hidden />
-        </a>
+        <div className="flex shrink-0 items-center gap-1">
+          <FontScale
+            labels={{
+              smaller: ar ? 'تصغير الخط' : 'Smaller text',
+              bigger: ar ? 'تكبير الخط' : 'Bigger text',
+              text: 'Aa',
+            }}
+          />
+          <a
+            href="/quran"
+            aria-label={ar ? 'فهرس السور' : 'Surah index'}
+            className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground"
+          >
+            <ListTree className="size-5" aria-hidden />
+          </a>
+        </div>
       </header>
 
       <MushafTaps

@@ -3,15 +3,7 @@
 import * as React from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, ListTree, Minus, Plus, Type, X } from 'lucide-react';
-
-const SCALE: Record<number, { size: string; lineHeight: string }> = {
-  1: { size: '24px', lineHeight: '40px' },
-  2: { size: '28px', lineHeight: '46px' },
-  3: { size: '32px', lineHeight: '54px' },
-  4: { size: '38px', lineHeight: '64px' },
-  5: { size: '44px', lineHeight: '74px' },
-  6: { size: '52px', lineHeight: '88px' },
-};
+import { QURAN_SCALE as SCALE, applyQuranScale, storedQuranScale } from '@/lib/quran-scale';
 
 /**
  * Reading tools never sit over the mushaf: the header button opens a bottom
@@ -44,19 +36,14 @@ export function MushafTools({
   React.useEffect(() => setMounted(true), []);
 
   React.useEffect(() => {
-    const stored = Number(window.localStorage.getItem('naja-quran-scale') ?? '3');
-    if (stored >= 1 && stored <= 6) {
-      setScale(stored);
-      document.documentElement.style.setProperty('--quran-font-size', SCALE[stored].size);
-      document.documentElement.style.setProperty('--quran-line-height', SCALE[stored].lineHeight);
-    }
+    const stored = storedQuranScale();
+    setScale(stored);
+    applyQuranScale(stored);
   }, []);
 
   function apply(next: number) {
     setScale(next);
-    document.documentElement.style.setProperty('--quran-font-size', SCALE[next].size);
-    document.documentElement.style.setProperty('--quran-line-height', SCALE[next].lineHeight);
-    window.localStorage.setItem('naja-quran-scale', String(next));
+    applyQuranScale(next);
   }
 
   return (
