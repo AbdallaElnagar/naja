@@ -1,70 +1,100 @@
+import type { Metadata } from 'next';
 import { ExternalLink } from 'lucide-react';
 import { getAzkar } from '@/lib/azkar';
 import { dict, formatNumber, getLocale } from '@/lib/i18n';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { AzkarList } from '@/components/azkar/azkar-list';
+import { AzkarStoreProvider } from '@/components/azkar/azkar-store';
+import {
+  AzkarFeatureCards,
+  AzkarSavedNote,
+  AzkarStats,
+  AzkarTiles,
+  type CategoryCard,
+} from '@/components/azkar/azkar-overview';
 
 export const metadata = { title: 'الأذكار' };
+
+/** The two categories that carry the daily wird, then the rest grouped. */
+const FEATURED = ['hadeethenc-301', 'hadeethenc-465'];
+const DAILY = ['hadeethenc-303', 'hadeethenc-305', 'hadeethenc-306'];
+const VARIED = ['hadeethenc-302', 'hadeethenc-307', 'hadeethenc-308'];
 
 export default async function AzkarPage() {
   const locale = await getLocale();
   const t = dict(locale);
   const azkar = await getAzkar();
+  const ar = locale === 'ar';
+
+  const cards: CategoryCard[] = azkar.categories.map((category) => ({
+    slug: category.slug,
+    title: category.title,
+    ids: category.items.map((item) => item.id),
+  }));
+  const bySlug = (slug: string) => cards.find((card) => card.slug === slug);
+  const featured = FEATURED.map(bySlug).filter(Boolean) as CategoryCard[];
+  const daily = DAILY.map(bySlug).filter(Boolean) as CategoryCard[];
+  const varied = VARIED.map(bySlug).filter(Boolean) as CategoryCard[];
+  const grouped = new Set([...featured, ...daily, ...varied].map((card) => card.slug));
+  const rest = cards.filter((card) => !grouped.has(card.slug));
+
+  const labels = {
+    totalDone: ar ? 'ذكر اليوم' : 'Done today',
+    categoriesDone: ar ? 'قسم مكتمل' : 'categories complete',
+    percent: ar ? 'الإنجاز' : 'completed',
+    complete: ar ? 'مكتمل' : 'Complete',
+    dhikrCount: ar ? 'ذكر' : 'items',
+    open: ar ? 'افتح' : 'Open',
+    accountSaved: ar ? 'محفوظ في حسابك' : 'Saved to your account',
+    deviceSaved: ar ? 'محفوظ على جهازك' : 'Saved on this device',
+  };
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{t['azkar.title']}</h1>
-        <p className="text-sm text-muted-foreground">
-          {locale === 'ar' ? (
-            <>
-              <span className="numerals-ltr">{formatNumber(azkar.counts.items, locale)}</span> ذكرًا في{' '}
-              <span className="numerals-ltr">{formatNumber(azkar.counts.categories, locale)}</span> أبواب، منقولة حرفيًا من{' '}
-              {azkar.source.name} مع درجة الحديث ومرجعه في كل ذكر.
-            </>
-          ) : (
-            <>
-              <span className="numerals-ltr">{formatNumber(azkar.counts.items, locale)}</span> azkar in{' '}
-              <span className="numerals-ltr">{formatNumber(azkar.counts.categories, locale)}</span> categories, reproduced
-              verbatim from {azkar.source.name} with each item&apos;s grade and reference.
-            </>
-          )}
-        </p>
+    <AzkarStoreProvider>
+      <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl font-semibold">{t['azkar.title']}</h1>
+          <p className="text-sm text-muted-foreground">
+            <span className="numerals-ltr">{formatNumber(azkar.counts.items, locale)}</span>{' '}
+            {ar ? `ذكرًا في ${azkar.counts.categories} أبواب` : `items in ${azkar.counts.categories} categories`},{' '}
+            {ar ? 'منقولة حرفيًا من' : 'reproduced verbatim from'} {azkar.source.name}.
+          </p>
+        </div>
+
+        <AzkarStats categories={cards} labels={labels} />
+
+        <section className="flex flex-col gap-2">
+          <h2 className="text-sm font-medium text-muted-foreground">{ar ? 'الأذكار الأساسية' : 'Main categories'}</h2>
+          <AzkarFeatureCards categories={featured} labels={labels} />
+        </section>
+
+        {daily.length > 0 ? (
+          <section className="flex flex-col gap-2">
+            <h2 className="text-sm font-medium text-muted-foreground">{ar ? 'أذكار يومية' : 'Daily azkar'}</h2>
+            <AzkarTiles categories={daily} labels={labels} />
+          </section>
+        ) : null}
+
+        {(varied.length > 0 || rest.length > 0) && (
+          <section className="flex flex-col gap-2">
+            <h2 className="text-sm font-medium text-muted-foreground">{ar ? 'أذكار متنوعة' : 'Other azkar'}</h2>
+            <AzkarTiles categories={[...varied, ...rest]} labels={labels} />
+          </section>
+        )}
+
+        <AzkarSavedNote labels={labels} />
+
+        <footer className="rounded-2xl bg-card p-4 text-xs leading-6 text-muted-foreground" dir="auto">
+          {azkar.source.attribution_text}
+          <a
+            href={azkar.source.url}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="ms-2 inline-flex items-center gap-1 text-accent-ink underline decoration-accent/50 underline-offset-4"
+          >
+            {t['azkar.source']}
+            <ExternalLink className="size-3" aria-hidden />
+          </a>
+        </footer>
       </div>
-
-      <AzkarList
-        categories={azkar.categories.map((category) => ({
-          id: category.id,
-          title: category.title,
-          items: category.items.map((item) => ({
-            id: item.id,
-            text_ar: item.text_ar,
-            reference: item.reference,
-            grade: item.grade,
-            attribution: item.attribution,
-            source_url: item.source_url,
-            repeat_count: item.repeat_count,
-          })),
-        }))}
-        labels={{
-          wird: locale === 'ar' ? 'ورد اليوم' : "Today's wird",
-          progressTemplate: locale === 'ar' ? '{done} من {total}' : '{done} of {total}',
-          done: locale === 'ar' ? 'تم' : 'Done',
-          next: locale === 'ar' ? 'الذكر التالي' : 'Next',
-          prev: locale === 'ar' ? 'الذكر السابق' : 'Previous',
-          complete: locale === 'ar' ? 'خلّصت الورد' : 'Wird complete',
-          tap: locale === 'ar' ? 'اضغط للعدّ' : 'Tap to count',
-          accountSaved: locale === 'ar' ? 'محفوظ في حسابك' : 'Saved to your account',
-          deviceSaved: locale === 'ar' ? 'محفوظ على جهازك' : 'Saved on this device',
-          source: t['azkar.source'],
-          reset: locale === 'ar' ? 'ابدأ الورد من جديد' : 'Start the wird over',
-        }}
-      />
-
-      <footer className="rounded-lg bg-muted/60 p-4 text-xs leading-6 text-muted-foreground" dir="auto">
-        {azkar.source.attribution_text}
-      </footer>
-    </div>
+    </AzkarStoreProvider>
   );
 }

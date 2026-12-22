@@ -19,7 +19,7 @@ export type AzkarItem = {
   source_url: string;
 };
 
-export type AzkarCategory = { id: string; title: string; items: AzkarItem[] };
+export type AzkarCategory = { id: string; slug: string; title: string; items: AzkarItem[] };
 
 export type AzkarSnapshot = {
   generated_at: string;
@@ -45,7 +45,13 @@ function snapshot(): AzkarSnapshot {
 }
 
 export async function getAzkar(): Promise<AzkarSnapshot> {
-  if (dataSource() !== 'postgres') return snapshot();
+  if (dataSource() !== 'postgres') {
+    const local = snapshot();
+    return {
+      ...local,
+      categories: local.categories.map((category) => ({ ...category, slug: category.slug ?? category.id })),
+    };
+  }
 
   const client = serviceClient();
   const [categoriesResult, itemsResult] = await Promise.all([
@@ -73,6 +79,7 @@ export async function getAzkar(): Promise<AzkarSnapshot> {
 
   const categories: AzkarCategory[] = (categoriesResult.data ?? []).map((category) => ({
     id: String(category.id),
+    slug: String(category.slug ?? category.id),
     title: category.name_ar,
     items: (itemsResult.data ?? [])
       .filter((item) => item.category_id === category.id)
