@@ -198,25 +198,17 @@ html {
 
 .ayah-mark {
   /* U+06DD from Amiri Quran draws the mushaf rosette and encloses the digits,
-     so there is no CSS circle here on purpose. The digits sit in their own span
-     a little smaller than the rosette, with breathing room on both sides, so the
-     number stays readable at the smallest reading size. */
-  display: inline-flex;
-  align-items: center;
-  gap: 0.02em;
+     so there is no CSS circle here on purpose. The mark and its number stay in
+     one text run (splitting them draws the number outside the rosette); the
+     space around the mark comes from its own padding, which also keeps the last
+     word of the ayah off the rosette. */
   font-family: inherit;
-  font-size: 1.06em;
+  font-size: 1.04em;
   line-height: 1;
   white-space: nowrap;
-  margin-inline: 0.1em;
-  padding-inline: 0.02em;
+  margin: 0;
+  padding-inline: 0.14em;
   color: inherit;
-}
-
-.ayah-mark__n {
-  font-size: 0.74em;
-  padding-inline: 0.08em;
-  letter-spacing: 0.01em;
 }
 
 .mushaf-basmala {

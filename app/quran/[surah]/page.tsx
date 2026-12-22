@@ -49,14 +49,14 @@ export default async function SurahPage({ params }: { params: Promise<Params> })
       <header className="sticky top-0 z-20 flex items-center justify-between gap-1 bg-background/90 py-1.5 text-[12px] backdrop-blur">
         <a
           href={prev ? `/quran/${prev.id}` : '/quran'}
-          aria-label={prev ? prev.name_ar : ar ? 'فهرس السور' : 'Surah index'}
+          aria-label={prev ? (ar ? prev.name_ar : prev.name_en) : ar ? 'فهرس السور' : 'Surah index'}
           className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground"
         >
           <ChevronRight className="size-5 rtl:hidden" aria-hidden />
           <ChevronLeft className="hidden size-5 rtl:block" aria-hidden />
         </a>
         <p className="min-w-0 truncate text-center leading-tight">
-          <span className="font-quran text-[15px] font-semibold">{surah.name_ar}</span>
+          <span className="font-quran text-[15px] font-semibold">{ar ? surah.name_ar : surah.name_en}</span>
           <span className="text-muted-foreground">
             {' • '}
             <span className="numerals-ltr">{formatNumber(surah.ayah_count, locale)}</span>{' '}
@@ -91,14 +91,14 @@ export default async function SurahPage({ params }: { params: Promise<Params> })
           <a href={`/quran/${prev.id}`} className="inline-flex items-center gap-1 rounded-xl px-2 py-1">
             <ChevronRight className="size-4 rtl:hidden" aria-hidden />
             <ChevronLeft className="hidden size-4 rtl:block" aria-hidden />
-            {prev.name_ar}
+            {ar ? prev.name_ar : prev.name_en}
           </a>
         ) : (
           <span />
         )}
         {next ? (
           <a href={`/quran/${next.id}`} className="inline-flex items-center gap-1 rounded-xl px-2 py-1">
-            {next.name_ar}
+            {ar ? next.name_ar : next.name_en}
             <ChevronLeft className="size-4 rtl:hidden" aria-hidden />
             <ChevronRight className="hidden size-4 rtl:block" aria-hidden />
           </a>

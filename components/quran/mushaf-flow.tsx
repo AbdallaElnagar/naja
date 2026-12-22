@@ -53,9 +53,12 @@ export function MushafFlow({
               className="mushaf-ayah scroll-mt-24"
             >
               {ayah.text_uthmani}
+              {/* U+06DD encloses the digits that follow it, so the mark and its
+                  number must stay in one text run - splitting them draws the
+                  number outside the rosette. */}
               <span className="ayah-mark" aria-label={formatNumber(ayah.ayah_number, locale)}>
-                <span aria-hidden>{'\u06DD'}</span>
-                <span className="ayah-mark__n">{ayahNumber.format(ayah.ayah_number)}</span>
+                {'\u06DD'}
+                {ayahNumber.format(ayah.ayah_number)}
               </span>
             </span>
             {ayah.sajda ? <span className="mushaf-sajda">{ar ? '۩ سجدة' : '۩ sajda'}</span> : null}{' '}
