@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { ArrowLeft, BookOpen, ListTree } from 'lucide-react';
 
-type LastRead = { surahId: number; surahName: string; ayahNumber: number };
+type LastRead = { surahId: number; surahName: string; ayahNumber: number; page?: number | null };
 const LAST_READ_KEY = 'naja-last-read';
 
 /** Continue-reading card: the position comes from the account, else the device. */
@@ -21,7 +21,7 @@ export function TilawaCard({ surahAyahCounts, locale }: { surahAyahCounts: Recor
         if (!raw) return null;
         const parsed = JSON.parse(raw) as Partial<LastRead>;
         if (!parsed?.surahId || !parsed?.ayahNumber || !parsed?.surahName) return null;
-        return { surahId: parsed.surahId, surahName: parsed.surahName, ayahNumber: parsed.ayahNumber };
+        return { surahId: parsed.surahId, surahName: parsed.surahName, ayahNumber: parsed.ayahNumber, page: parsed.page };
       } catch {
         return null;
       }
@@ -75,8 +75,15 @@ export function TilawaCard({ surahAyahCounts, locale }: { surahAyahCounts: Recor
 
       <div className="mt-1 flex items-baseline justify-between">
         <h2 className="font-quran text-xl font-semibold">سورة {last.surahName}</h2>
-        <span className="numerals-ltr tabular-nums text-xs text-muted-foreground">
-          {ar ? `آية ${last.ayahNumber} من ${total}` : `Ayah ${last.ayahNumber} of ${total}`}
+        <span className="flex items-center gap-2">
+          {last.page ? (
+            <span className="numerals-ltr rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
+              {ar ? `صفحة ${last.page}` : `page ${last.page}`}
+            </span>
+          ) : null}
+          <span className="numerals-ltr tabular-nums text-xs text-muted-foreground">
+            {ar ? `آية ${last.ayahNumber} من ${total}` : `Ayah ${last.ayahNumber} of ${total}`}
+          </span>
         </span>
       </div>
 
@@ -90,7 +97,7 @@ export function TilawaCard({ surahAyahCounts, locale }: { surahAyahCounts: Recor
           {ar ? 'فهرس السور' : 'Surah index'}
         </a>
         <a
-          href={`/quran/${last.surahId}#ayah-${last.ayahNumber}`}
+          href={last.page ? `/quran/page/${last.page}#ayah-${last.ayahNumber}` : `/quran/${last.surahId}#ayah-${last.ayahNumber}`}
           className="inline-flex h-9 items-center gap-1.5 rounded-2xl bg-primary px-4 text-xs font-medium text-primary-foreground"
         >
           {ar ? 'أكمل' : 'Resume'}

@@ -152,3 +152,66 @@ export async function ayahAt(index: number): Promise<FlatAyah | null> {
 export function snapshotDigest(): string {
   return createHash('sha256').update(JSON.stringify(snapshot().surahs)).digest('hex');
 }
+
+export type QuranPage = {
+  page: number;
+  juz: number;
+  ayahs: Ayah[];
+  surahs: Surah[];
+  totalPages: number;
+};
+
+/** Ayat of one mushaf page (1..604), with the surahs that appear on it. */
+export async function getPage(page: number): Promise<QuranPage | null> {
+  if (!Number.isInteger(page) || page < 1 || page > 604) return null;
+
+  if (dataSource() === 'postgres') {
+    const client = serviceClient();
+    const { data: ayahs, error } = await client
+      .from('ayahs')
+      .select('id,surah_id,ayah_number,text_uthmani,juz,hizb,rub,page,sajda')
+      .eq('page', page)
+      .order('id');
+    if (error) throw new Error(`page ${page}: ${error.message}`);
+    if (!ayahs || ayahs.length === 0) return null;
+    const ids = [...new Set((ayahs as Ayah[]).map((a) => a.surah_id))];
+    const { data: surahs, error: surahError } = await client
+      .from('surahs')
+      .select('id,name_ar,name_en,name_transliteration,ayah_count,revelation_place,revelation_order')
+      .in('id', ids)
+      .order('id');
+    if (surahError) throw new Error(`page surahs ${page}: ${surahError.message}`);
+    return {
+      page,
+      juz: (ayahs as Ayah[])[0].juz,
+      ayahs: ayahs as Ayah[],
+      surahs: (surahs ?? []) as Surah[],
+      totalPages: 604,
+    };
+  }
+
+  const all = snapshot();
+  const ayahs = all.surahs.flatMap((surah) => surah.ayahs).filter((ayah) => ayah.page === page);
+  if (ayahs.length === 0) return null;
+  const ids = [...new Set(ayahs.map((a) => a.surah_id))];
+  return {
+    page,
+    juz: ayahs[0].juz,
+    ayahs,
+    surahs: all.surahs.filter((surah) => ids.includes(surah.id)).map(({ ayahs: _a, ...surah }) => surah),
+    totalPages: 604,
+  };
+}
+
+/** The page an ayah sits on, used to keep the reader on the same page. */
+export async function pageOfAyah(ayahId: number): Promise<number | null> {
+  if (dataSource() === 'postgres') {
+    const { data } = await serviceClient().from('ayahs').select('page').eq('id', ayahId).maybeSingle();
+    return data ? Number((data as { page: number }).page) : null;
+  }
+  for (const surah of snapshot().surahs) {
+    const found = surah.ayahs.find((ayah) => ayah.id === ayahId);
+    if (found) return found.page;
+  }
+  return null;
+}

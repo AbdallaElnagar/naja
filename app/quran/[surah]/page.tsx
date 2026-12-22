@@ -4,10 +4,10 @@ import { getSource, getSurah, listSurahs } from '@/lib/quran';
 import { Badge } from '@/components/ui/badge';
 import { ReaderControls } from '@/components/quran/reader-controls';
 import { LastReadTracker } from '@/components/quran/last-read-tracker';
-import { BookmarksProvider } from '@/components/quran/bookmarks-provider';
-import { BookmarkButton } from '@/components/quran/bookmark-button';
+import { MushafFlow } from '@/components/quran/mushaf-flow';
+import { MushafTaps } from '@/components/quran/mushaf-taps';
 import { AttributionNote } from '@/components/shared/attribution-note';
-import { dict, formatNumber, getLocale } from '@/lib/i18n';
+import { dict, getLocale } from '@/lib/i18n';
 
 type Params = { surah: string };
 
@@ -26,8 +26,6 @@ export async function generateMetadata({ params }: { params: Promise<Params> }) 
   return { title: `سورة ${found.name_ar}` };
 }
 
-const ayahNumber = new Intl.NumberFormat('en-US');
-
 export default async function SurahPage({ params }: { params: Promise<Params> }) {
   const { surah: raw } = await params;
   const locale = await getLocale();
@@ -45,7 +43,7 @@ export default async function SurahPage({ params }: { params: Promise<Params> })
 
   return (
     <article className="flex flex-col gap-6">
-      <LastReadTracker surahId={surah.id} surahName={surah.name_ar} />
+      <LastReadTracker surahId={surah.id} surahName={surah.name_ar} page={first.page} />
 
       <nav className="flex items-center gap-2 text-sm text-muted-foreground">
         <a href="/quran" className="hover:text-foreground">
@@ -89,35 +87,37 @@ export default async function SurahPage({ params }: { params: Promise<Params> })
         </div>
       </header>
 
-      <BookmarksProvider>
-      <section aria-label={`${t['quran.surahOf']} ${surah.name_ar}`} className="rounded-xl bg-card px-6 py-8 shadow-soft sm:px-8">
-        <div className="flex flex-col gap-6">
-          {surah.ayahs.map((ayah) => (
-            <p
-              key={ayah.id}
-              id={`ayah-${ayah.ayah_number}`}
-              data-ayah={ayah.ayah_number}
-              data-ayah-id={ayah.id}
-              className="quran-text scroll-mt-24"
-            >
-              {ayah.text_uthmani}{' '}
-              <span
-                className="mx-1 inline-grid size-7 translate-y-1 place-items-center rounded-full border border-accent/60 align-middle text-[11px] leading-none text-accent-ink"
-                aria-label={`${formatNumber(ayah.ayah_number, locale)}`}
-              >
-                {ayahNumber.format(ayah.ayah_number)}
-              </span>
-              <BookmarkButton ayahId={ayah.id} label={t['quran.bookmark']} signInLabel={t['quran.bookmarkSignIn']} />
-              {ayah.sajda ? (
-                <Badge variant="accent" className="mx-1 translate-y-1 align-middle text-[11px]">
-                  {t['quran.sajda']}
-                </Badge>
-              ) : null}
-            </p>
-          ))}
-        </div>
-      </section>
-      </BookmarksProvider>
+      <MushafTaps
+        labels={{
+          saved: locale === 'ar' ? 'تم حفظ الآية' : 'Ayah saved',
+          removed: locale === 'ar' ? 'تم شيل الحفظ' : 'Bookmark removed',
+          signIn: locale === 'ar' ? 'سجّل دخولك عشان تحفظ' : 'Sign in to save',
+        }}
+      >
+        <section
+          aria-label={`${t['quran.surahOf']} ${surah.name_ar}`}
+          className="rounded-3xl border border-border bg-card px-4 py-7 shadow-card sm:px-6"
+        >
+          <MushafFlow ayahs={surah.ayahs} surahs={[surah]} locale={locale} showSurahBand={false} />
+        </section>
+      </MushafTaps>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+        <a
+          href={`/quran/page/${first.page}`}
+          className="inline-flex items-center gap-1 rounded-xl border border-border bg-card px-3 py-2 text-accent-ink"
+        >
+          {locale === 'ar' ? 'افتحها في المصحف' : 'Open in mushaf'}
+          <span className="numerals-ltr">
+            {locale === 'ar' ? `صفحة ${first.page}` : `page ${first.page}`}
+          </span>
+        </a>
+        <span>
+          {t['quran.juz']} <span className="numerals-ltr">{first.juz}</span>
+          {' • '}
+          {t['quran.page']} <span className="numerals-ltr">{first.page}</span>
+        </span>
+      </div>
 
       <nav className="flex items-center justify-between gap-3">
         {prev ? (

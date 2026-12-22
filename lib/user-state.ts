@@ -8,7 +8,7 @@ import { createAuthClient } from './supabase-auth';
  * bookmarks_own — `auth.uid() = user_id`). No service key is involved, and no
  * query here widens beyond the signed-in user.
  */
-export type LastRead = { surahId: number; surahName: string; ayahNumber: number; ayahId: number; updatedAt: string };
+export type LastRead = { surahId: number; surahName: string; ayahNumber: number; ayahId: number; page?: number | null; updatedAt: string };
 
 export type Bookmark = {
   entityType: 'ayah' | 'hadith' | 'dua' | 'azkar_item' | 'article';
@@ -27,12 +27,13 @@ export async function getLastRead(): Promise<LastRead | null> {
   const supabase = await createAuthClient();
   const { data, error } = await supabase
     .from('reading_progress')
-    .select('last_ayah_id, last_surah_id, updated_at, ayahs!reading_progress_last_ayah_id_fkey(ayah_number), surahs!reading_progress_last_surah_id_fkey(name_ar)')
+    .select('last_ayah_id, last_surah_id, last_page, updated_at, ayahs!reading_progress_last_ayah_id_fkey(ayah_number), surahs!reading_progress_last_surah_id_fkey(name_ar)')
     .maybeSingle();
   if (error || !data) return null;
   const row = data as unknown as {
     last_ayah_id: number | null;
     last_surah_id: number | null;
+    last_page: number | null;
     updated_at: string;
     ayahs: { ayah_number: number } | null;
     surahs: { name_ar: string } | null;
@@ -43,11 +44,12 @@ export async function getLastRead(): Promise<LastRead | null> {
     surahName: row.surahs.name_ar,
     ayahNumber: row.ayahs.ayah_number,
     ayahId: row.last_ayah_id,
+    page: row.last_page,
     updatedAt: row.updated_at,
   };
 }
 
-export async function setLastRead(input: { surahId: number; ayahId: number }): Promise<boolean> {
+export async function setLastRead(input: { surahId: number; ayahId: number; page?: number | null }): Promise<boolean> {
   const supabase = await createAuthClient();
   const { data: userData } = await supabase.auth.getUser();
   const userId = userData.user?.id;
@@ -55,7 +57,13 @@ export async function setLastRead(input: { surahId: number; ayahId: number }): P
   const { error } = await supabase
     .from('reading_progress')
     .upsert(
-      { user_id: userId, last_surah_id: input.surahId, last_ayah_id: input.ayahId, updated_at: new Date().toISOString() },
+      {
+        user_id: userId,
+        last_surah_id: input.surahId,
+        last_ayah_id: input.ayahId,
+        last_page: input.page ?? null,
+        updated_at: new Date().toISOString(),
+      },
       { onConflict: 'user_id' },
     );
   return !error;

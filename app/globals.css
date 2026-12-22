@@ -152,3 +152,66 @@
    carry both languages and let the document language pick one. */
 html[lang="ar"] .i18n-en { display: none; }
 html[lang="en"] .i18n-ar { display: none; }
+
+/* ---- mushaf page: continuous flow, rosette ayah marks ---- */
+.mushaf-flow {
+  text-align: justify;
+  text-align-last: center;
+  word-spacing: 0.06em;
+  text-wrap: pretty;
+}
+
+.mushaf-ayah {
+  border-radius: 6px;
+  transition: background-color 160ms ease;
+}
+
+.mushaf-ayah:target,
+.mushaf-ayah.is-flash {
+  background-color: color-mix(in oklab, var(--accent) 18%, transparent);
+}
+
+.mushaf-ayah.is-saved {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--accent) 70%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.ayah-mark {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5em;
+  height: 1.5em;
+  margin: 0 0.22em;
+  border: 1px solid color-mix(in oklab, var(--accent) 55%, transparent);
+  border-radius: 999px;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.42em;
+  line-height: 1;
+  vertical-align: 0.55em;
+  color: var(--accent-ink);
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+
+.mushaf-surah-band {
+  display: block;
+  margin: 0.9em 0 0.7em;
+  padding: 0.35em 0;
+  border-block: 1px solid color-mix(in oklab, var(--accent) 35%, transparent);
+  text-align: center;
+}
+
+.mushaf-surah-band__name {
+  font-family: var(--font-quran), serif;
+  font-size: 0.72em;
+  letter-spacing: 0.01em;
+}
+
+.mushaf-sajda {
+  font-size: 0.5em;
+  color: var(--accent-ink);
+  white-space: nowrap;
+}

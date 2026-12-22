@@ -4,7 +4,7 @@ import * as React from 'react';
 
 export const LAST_READ_KEY = 'naja-last-read';
 
-export type LastRead = { surahId: number; surahName: string; ayahNumber: number; updatedAt: string };
+export type LastRead = { surahId: number; surahName: string; ayahNumber: number; page?: number; updatedAt: string };
 
 /**
  * Records the first verse in view.
@@ -13,7 +13,7 @@ export type LastRead = { surahId: number; surahName: string; ayahNumber: number;
  * Signed in: the same value is also written to `public.reading_progress`, so the
  * position follows the reader to another device.
  */
-export function LastReadTracker({ surahId, surahName }: { surahId: number; surahName: string }) {
+export function LastReadTracker({ surahId, surahName, page }: { surahId: number; surahName: string; page?: number }) {
   React.useEffect(() => {
     const verses = Array.from(document.querySelectorAll<HTMLElement>('[data-ayah]'));
     if (verses.length === 0) return;
@@ -26,7 +26,7 @@ export function LastReadTracker({ surahId, surahName }: { surahId: number; surah
     function save() {
       const ayahNumber = Number(current.dataset.ayah);
       if (!Number.isFinite(ayahNumber)) return;
-      const value: LastRead = { surahId, surahName, ayahNumber, updatedAt: new Date().toISOString() };
+      const value: LastRead = { surahId, surahName, ayahNumber, page, updatedAt: new Date().toISOString() };
       try {
         window.localStorage.setItem(LAST_READ_KEY, JSON.stringify(value));
       } catch {
@@ -39,7 +39,7 @@ export function LastReadTracker({ surahId, surahName }: { surahId: number; surah
       fetch('/api/me/last-read', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ surahId, ayahId }),
+        body: JSON.stringify({ surahId, ayahId, page }),
         keepalive: true,
       }).catch(() => {
         lastSentAyahId = null;
@@ -79,7 +79,7 @@ export function LastReadTracker({ surahId, surahName }: { surahId: number; surah
       window.removeEventListener('pagehide', save);
       save();
     };
-  }, [surahId, surahName]);
+  }, [surahId, surahName, page]);
 
   return null;
 }
