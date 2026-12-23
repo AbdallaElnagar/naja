@@ -1,6 +1,7 @@
 import { ArrowLeft, Bookmark, BookOpen, CircleDot, Clock, Compass, HandHeart, Search, ShieldCheck, Sparkles, User } from 'lucide-react';
 import { PrayerHero } from '@/components/home/prayer-hero';
 import { HomeDate } from '@/components/home/home-date';
+import { OccasionsBanner } from '@/components/home/occasions-banner';
 import { DailyHabits } from '@/components/home/daily-habits';
 import { TilawaCard } from '@/components/home/tilawa-card';
 import { ayahAt, getSource, listSurahs } from '@/lib/quran';
@@ -62,6 +63,8 @@ export default async function HomePage() {
       </header>
 
       <HomeDate locale={locale} />
+
+      <OccasionsBanner locale={locale} />
 
       <PrayerHero locale={locale} />
 
