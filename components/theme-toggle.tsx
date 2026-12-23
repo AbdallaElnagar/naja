@@ -9,9 +9,14 @@ export function ThemeToggle({ label }: { label?: string }) {
 
   React.useEffect(() => {
     const stored = window.localStorage.getItem('naja-theme');
+    // Same rule as the init script in the layout: light when chosen, otherwise dark,
+    // and 'auto' follows the system.
     const isDark =
-      stored === 'dark' ||
-      (stored === null && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      stored === 'light'
+        ? false
+        : stored === 'auto'
+          ? window.matchMedia('(prefers-color-scheme: dark)').matches
+          : true;
     setTheme(isDark ? 'dark' : 'light');
   }, []);
 

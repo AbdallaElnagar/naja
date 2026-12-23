@@ -139,7 +139,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             reload: locale === 'ar' ? 'إعادة تحميل' : 'Reload',
           }}
         />
-        <main id="main" className="mx-auto w-full max-w-5xl px-4 pb-28 pt-5 md:pb-10 md:pt-8">
+        <main id="main" className="mx-auto w-full max-w-5xl overflow-x-clip px-4 pb-28 pt-5 md:pb-10 md:pt-8">
           {children}
         </main>
         <footer className="mx-auto flex w-full max-w-5xl items-center justify-center gap-2 px-4 pb-24 pt-4 text-xs text-muted-foreground md:pb-10">
