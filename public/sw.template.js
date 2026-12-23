@@ -165,9 +165,15 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       const library = await libraryCache();
+      // Next.js answers carry a Vary header, so a stored copy only matches when
+      // Vary is ignored: the request that stored it is not the one asking now.
       const stored = await caches.open(library);
-      const hit = await stored.match(request);
-      return staleWhileRevalidate(request, hit ? library : PAGE_CACHE, '/offline', hit);
+      const libraryHit = await stored.match(request, { ignoreVary: true });
+      if (libraryHit) return staleWhileRevalidate(request, library, '/offline', libraryHit);
+      const shell = await caches.open(SHELL_CACHE);
+      const shellHit = await shell.match(request, { ignoreVary: true });
+      if (shellHit) return staleWhileRevalidate(request, SHELL_CACHE, '/offline', shellHit);
+      return staleWhileRevalidate(request, PAGE_CACHE, '/offline');
     })());
     return;
   }
@@ -208,7 +214,7 @@ self.addEventListener('message', (event) => {
           const url = urls[cursor];
           cursor += 1;
           try {
-            if (!(await cache.match(url))) {
+            if (!(await cache.match(url, { ignoreVary: true }))) {
               const response = await fetch(url, { cache: 'no-store' });
               if (response.ok) await cache.put(url, response);
             }

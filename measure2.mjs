@@ -1,0 +1,21 @@
+import puppeteer from 'puppeteer-core';
+const browser = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', userDataDir: '/tmp/naja-profile', args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+const page = await browser.newPage();
+await page.setViewport({ width: 360, height: 800, deviceScaleFactor: 1, isMobile: true });
+const seen = [];
+page.on('response', async (r) => {
+  const url = r.url();
+  if (!url.startsWith('https://naja-ten.vercel.app')) return;
+  const len = Number(r.headers()['content-length'] || 0);
+  seen.push({ url: url.replace('https://naja-ten.vercel.app', ''), len });
+});
+await page.goto('https://naja-ten.vercel.app/', { waitUntil: 'networkidle2', timeout: 90000 });
+await page.evaluate(() => navigator.serviceWorker.ready);
+await new Promise((r) => setTimeout(r, 6000));
+await page.evaluate(() => { navigator.serviceWorker.controller?.postMessage({ type: 'PRECACHE_ALL' }); });
+await new Promise((r) => setTimeout(r, 8000));
+const state = await page.evaluate(async () => ({ caches: await caches.keys() }));
+const sw = await page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); const res = await fetch('/sw.js', { cache: 'no-store' }); const t = await res.text(); return t.match(/naja-shell-[a-z0-9]+/)?.[0] ?? null; });
+const total = seen.reduce((a, b) => a + b.len, 0);
+console.log(JSON.stringify({ sw, ...state, totalBytes: total, requests: seen.length, pages: seen.filter((s) => s.url.startsWith('/quran/')).length, sample: seen.slice(0, 12) }, null, 1));
+await browser.close();
