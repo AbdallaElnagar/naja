@@ -171,6 +171,17 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Signed-in areas redirect to the sign-in page; a service worker cannot hand a
+  // followed redirect back to the browser, so these go straight to the network.
+  if (
+    url.pathname === '/bookmarks' || url.pathname.startsWith('/bookmarks/') ||
+    url.pathname === '/account' || url.pathname.startsWith('/account/') ||
+    url.pathname === '/admin' || url.pathname.startsWith('/admin/') ||
+    url.pathname.startsWith('/auth/')
+  ) {
+    return;
+  }
+
   // Personal data is never stored: it belongs to a signed-in account.
   if (url.pathname.startsWith('/api/me/') || url.pathname.startsWith('/api/push/') || url.pathname.startsWith('/api/notifications/')) return;
 

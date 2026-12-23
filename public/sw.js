@@ -5,7 +5,7 @@
  * the app starts once and reports progress for. Downloaded recitations live in
  * their own cache and survive version changes.
  */
-const BUILD = 'mxzwosx9';
+const BUILD = 'mxzwrmja';
 const VERSION = `naja-${BUILD}`;
 // Small, changes with every deploy: the 16 shell documents.
 const SHELL_CACHE = `naja-shell-${BUILD}`;
@@ -168,6 +168,17 @@ self.addEventListener('fetch', (event) => {
 
   if (url.pathname.startsWith('/_next/static') || url.pathname.startsWith('/icons/') || url.pathname.endsWith('.ttf') || url.pathname === '/manifest.webmanifest') {
     event.respondWith(cacheFirst(request, ASSET_CACHE));
+    return;
+  }
+
+  // Signed-in areas redirect to the sign-in page; a service worker cannot hand a
+  // followed redirect back to the browser, so these go straight to the network.
+  if (
+    url.pathname === '/bookmarks' || url.pathname.startsWith('/bookmarks/') ||
+    url.pathname === '/account' || url.pathname.startsWith('/account/') ||
+    url.pathname === '/admin' || url.pathname.startsWith('/admin/') ||
+    url.pathname.startsWith('/auth/')
+  ) {
     return;
   }
 
