@@ -25,3 +25,4 @@ data/geonames/
 .gradle/
 build/
 app/build/
+public/sw.js

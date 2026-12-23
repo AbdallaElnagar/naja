@@ -16,8 +16,16 @@ const quran = JSON.parse(readFileSync(path.join(root, 'data/generated/quran.snap
 
 const KEEP_GRADES = new Set(['authentic', 'hasan']);
 
+const norm = (text) =>
+  (text || '')
+    .replace(/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/g, '')
+    .replace(/[^\w\u0600-\u06FF ]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
 const hadiths = [];
 const azkarItems = [];
+const seen = new Set();
 for (const category of azkar.categories) {
   for (const item of category.items) {
     const entry = {
@@ -30,6 +38,9 @@ for (const category of azkar.categories) {
       source_url: item.source_url ?? azkar.source.url,
       category: category.title,
     };
+    const key = `${norm(entry.text)}|${item.repeat_count ?? 1}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
     azkarItems.push(entry);
     if (KEEP_GRADES.has(entry.grade_enum) && entry.reference) hadiths.push(entry);
   }

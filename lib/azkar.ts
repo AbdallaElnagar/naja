@@ -37,6 +37,31 @@ export type AzkarSnapshot = {
 };
 
 const SNAPSHOT_PATH = path.join(process.cwd(), 'data', 'generated', 'azkar.snapshot.json');
+
+/**
+ * One dhikr appears once. The publisher's list can carry the same wording twice
+ * (same text, same repeat count); that is a duplicate, not a second dhikr.
+ * A repeat with a different count is kept: the count is the dhikr's own rule.
+ */
+function textKey(text: string): string {
+  return text
+    .replace(/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/g, '')
+    .replace(/[^\w\u0600-\u06FF ]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function dedupe<T extends { text_ar: string; repeat_count?: number }>(items: T[]): T[] {
+  const seen = new Set<string>();
+  const out: T[] = [];
+  for (const item of items) {
+    const key = `${textKey(item.text_ar)}|${item.repeat_count ?? 1}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(item);
+  }
+  return out;
+}
 let cached: AzkarSnapshot | null = null;
 
 function snapshot(): AzkarSnapshot {
@@ -49,7 +74,11 @@ export async function getAzkar(): Promise<AzkarSnapshot> {
     const local = snapshot();
     return {
       ...local,
-      categories: local.categories.map((category) => ({ ...category, slug: category.slug ?? category.id })),
+      categories: local.categories.map((category) => ({
+        ...category,
+        slug: category.slug ?? category.id,
+        items: dedupe(category.items),
+      })),
     };
   }
 
@@ -81,7 +110,8 @@ export async function getAzkar(): Promise<AzkarSnapshot> {
     id: String(category.id),
     slug: String(category.slug ?? category.id),
     title: category.name_ar,
-    items: (itemsResult.data ?? [])
+    items: dedupe(
+      (itemsResult.data ?? [])
       .filter((item) => item.category_id === category.id)
       .map((item) => {
         const grade = grades.get(item.hadith_id);
@@ -97,6 +127,7 @@ export async function getAzkar(): Promise<AzkarSnapshot> {
           source_url: (item.hadiths as { external_url?: string } | null)?.external_url ?? '',
         };
       }),
+    ),
   }));
 
   const { data: sourceRow } = await client

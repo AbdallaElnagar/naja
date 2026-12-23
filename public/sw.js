@@ -5,7 +5,7 @@
  * the app starts once and reports progress for. Downloaded recitations live in
  * their own cache and survive version changes.
  */
-const VERSION = 'naja-v7';
+const VERSION = 'naja-mxzvzrne';
 const SHELL_CACHE = `${VERSION}-shell`;
 const PAGE_CACHE = `${VERSION}-pages`;
 const ASSET_CACHE = `${VERSION}-assets`;
@@ -72,6 +72,30 @@ async function cacheFirst(request, cacheName) {
   return response;
 }
 
+/**
+ * Serve the stored page at once, then refresh it in the background so the next
+ * visit already carries the newest deploy. Falls back to the network when the
+ * page was never stored, and to /offline when both are missing.
+ */
+async function staleWhileRevalidate(request, cacheName, fallbackUrl) {
+  const cache = await caches.open(cacheName);
+  const hit = await cache.match(request);
+  const network = fetch(request)
+    .then((response) => {
+      if (response.ok) cache.put(request, response.clone());
+      return response;
+    })
+    .catch(() => null);
+  if (hit) return hit;
+  const fresh = await network;
+  if (fresh) return fresh;
+  if (fallbackUrl) {
+    const fallback = (await cache.match(fallbackUrl)) || (await caches.match(fallbackUrl));
+    if (fallback) return fallback;
+  }
+  throw new Error('offline and not cached');
+}
+
 /** Fresh when the network answers within three seconds, cached when it does not. */
 async function networkFirst(request, cacheName, fallbackUrl) {
   const cache = await caches.open(cacheName);
@@ -116,7 +140,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/api/me/') || url.pathname.startsWith('/api/push/') || url.pathname.startsWith('/api/notifications/')) return;
 
   if (request.mode === 'navigate') {
-    event.respondWith(networkFirst(request, PAGE_CACHE, '/offline'));
+    event.respondWith(staleWhileRevalidate(request, PAGE_CACHE, '/offline'));
     return;
   }
 
