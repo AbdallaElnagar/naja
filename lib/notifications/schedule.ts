@@ -17,8 +17,12 @@ export type Prefs = {
 export type Due = { kind: string; dedupe: string; title: string; body: string; url: string };
 
 const PRAYER_KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
-/** How late a notification may still go out; the cron runs every minute. */
-const WINDOW_MS = 120_000;
+/**
+ * How late a notification may still go out. The scheduler wakes every five
+ * minutes, so the window has to cover that or a prayer would be skipped; a
+ * one-minute schedule would let this shrink to 60s.
+ */
+const WINDOW_MS = 5 * 60_000;
 const PRAYER_NAMES: Record<string, string> = {
   fajr: 'الفجر',
   dhuhr: 'الظهر',
