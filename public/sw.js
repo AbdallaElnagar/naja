@@ -5,7 +5,7 @@
  * the app starts once and reports progress for. Downloaded recitations live in
  * their own cache and survive version changes.
  */
-const VERSION = 'naja-v6';
+const VERSION = 'naja-v7';
 const SHELL_CACHE = `${VERSION}-shell`;
 const PAGE_CACHE = `${VERSION}-pages`;
 const ASSET_CACHE = `${VERSION}-assets`;
@@ -23,6 +23,7 @@ const SHELL = [
   '/account',
   '/notifications',
   '/offline',
+  '/download',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
   '/icons/icon-512.png',

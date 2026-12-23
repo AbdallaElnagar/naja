@@ -186,6 +186,10 @@ export default async function HomePage() {
         <a href="/licenses" className="underline underline-offset-4">
           {ar ? 'المصادر والترخيص' : 'Sources and licence'}
         </a>
+        {' · '}
+        <a href="/download" className="underline underline-offset-4">
+          {ar ? 'تطبيق الأندرويد' : 'Android app'}
+        </a>
       </p>
     </div>
   );
