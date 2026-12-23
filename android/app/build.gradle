@@ -1,49 +1,67 @@
-plugins { id 'com.android.application' }
-
-def ksPath = System.getenv('NAJA_KEYSTORE') ?: '../naja-release.jks'
-def ksPass = System.getenv('NAJA_KEYSTORE_PASSWORD') ?: ''
-def ksAlias = System.getenv('NAJA_KEY_ALIAS') ?: 'naja'
+apply plugin: 'com.android.application'
 
 android {
-  namespace 'app.naja'
-  compileSdk 34
-
-  defaultConfig {
-    applicationId 'app.naja'
-    minSdk 23
-    targetSdk 34
-    versionCode 3
-    versionName '1.2.0'
-    resValue 'string', 'app_name', 'نَجا'
-  }
-
-  signingConfigs {
-    release {
-      storeFile file(ksPath)
-      storePassword ksPass
-      setKeyAlias(ksAlias)
-      keyPassword ksPass
+    signingConfigs {
+        release {
+            def ks = System.getenv('NAJA_KEYSTORE') ?: '../naja-release.jks'
+            def pass = System.getenv('NAJA_KEYSTORE_PASSWORD') ?: ''
+            storeFile file(ks)
+            storePassword pass
+            setKeyAlias('naja')
+            keyPassword pass
+        }
     }
-  }
 
-  buildTypes {
-    release {
-      minifyEnabled false
-      signingConfig signingConfigs.release
+    namespace "app.naja"
+    compileSdk rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "app.naja"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 6
+        versionName "2.0.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
     }
-  }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
 
-  compileOptions {
-    sourceCompatibility JavaVersion.VERSION_17
-    targetCompatibility JavaVersion.VERSION_17
-    coreLibraryDesugaringEnabled true
-  }
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
 }
 
 dependencies {
-  implementation 'androidx.browser:browser:1.8.0'
-  implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
-  implementation 'androidx.core:core:1.13.1'
-  implementation 'com.batoulapps.adhan:adhan:1.2.1'
-  coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'
+    implementation 'com.batoulapps.adhan:adhan:1.2.1'
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
 }
