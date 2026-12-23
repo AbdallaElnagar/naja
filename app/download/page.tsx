@@ -100,7 +100,7 @@ export default async function DownloadPage() {
           <dt className="opacity-70">{ar ? 'الإصدار' : 'Version'}</dt>
           <dd className="numerals-ltr font-mono">{build.version}</dd>
           <dt className="opacity-70">{ar ? 'تاريخ الإصدار' : 'Released'}</dt>
-          <dd className="numerals-ltr">{released}</dd>
+          <dd>{released}</dd>
           <dt className="opacity-70">{ar ? 'الحجم' : 'Size'}</dt>
           <dd className="numerals-ltr">{megabytes} {ar ? 'ميجابايت' : 'MB'}</dd>
           <dt className="opacity-70">{ar ? 'أقل إصدار أندرويد' : 'Minimum Android'}</dt>
