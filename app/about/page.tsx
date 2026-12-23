@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { Github, Linkedin } from 'lucide-react';
 import { getLocale } from '@/lib/i18n';
 
 export const metadata: Metadata = { title: 'عن التطبيق' };
@@ -13,13 +14,11 @@ function version(): string {
   }
 }
 
-/** Nothing is invented here: the developer fields stay placeholders until the owner fills them. */
+/** Exactly what the owner supplied, nothing added. */
 const DEVELOPER = {
-  name: '— (يُملأ لاحقًا)',
-  bio: '— (يُملأ لاحقًا)',
-  github: '— (يُملأ لاحقًا)',
-  linkedin: '— (يُملأ لاحقًا)',
-  email: '— (يُملأ لاحقًا)',
+  name: 'Abdalla Elnagar',
+  github: 'https://github.com/AbdallaElnagar',
+  linkedin: 'https://www.linkedin.com/in/abdalla-elnager-bb867022a',
 };
 
 export default async function AboutPage() {
@@ -71,33 +70,32 @@ export default async function AboutPage() {
 
       <section id="developer" className="rounded-2xl border border-border/70 bg-card/60 p-4 text-sm">
         <h2 className="font-semibold">{ar ? 'التعريف بالمطور' : 'About the developer'}</h2>
-        <p className="mt-1 text-xs text-muted-foreground">
-          {ar
-            ? 'البيانات دي فاضية عن قصد — بتتكتب بمعرفة صاحب المشروع فقط.'
-            : 'These fields are intentionally empty — the project owner fills them.'}
-        </p>
-        <dl className="mt-3 grid gap-2 text-xs text-muted-foreground">
-          <div className="flex items-center justify-between gap-3">
-            <dt>{ar ? 'الاسم' : 'Name'}</dt>
-            <dd>{DEVELOPER.name}</dd>
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium">{DEVELOPER.name}</p>
+            <p className="text-xs text-muted-foreground">{ar ? 'مطوّر التطبيق' : 'Developer of NAJA'}</p>
           </div>
-          <div className="flex flex-col gap-1">
-            <dt>{ar ? 'نبذة' : 'Bio'}</dt>
-            <dd>{DEVELOPER.bio}</dd>
+          <div className="flex shrink-0 items-center gap-1">
+            <a
+              href={DEVELOPER.github}
+              target="_blank"
+              rel="noreferrer noopener"
+              aria-label="GitHub"
+              className="grid size-9 place-items-center rounded-xl border border-border text-muted-foreground"
+            >
+              <Github className="size-4" />
+            </a>
+            <a
+              href={DEVELOPER.linkedin}
+              target="_blank"
+              rel="noreferrer noopener"
+              aria-label="LinkedIn"
+              className="grid size-9 place-items-center rounded-xl border border-border text-muted-foreground"
+            >
+              <Linkedin className="size-4" />
+            </a>
           </div>
-          <div className="flex items-center justify-between gap-3">
-            <dt>GitHub</dt>
-            <dd className="break-all">{DEVELOPER.github}</dd>
-          </div>
-          <div className="flex items-center justify-between gap-3">
-            <dt>LinkedIn</dt>
-            <dd className="break-all">{DEVELOPER.linkedin}</dd>
-          </div>
-          <div className="flex items-center justify-between gap-3">
-            <dt>{ar ? 'البريد' : 'Email'}</dt>
-            <dd className="break-all">{DEVELOPER.email}</dd>
-          </div>
-        </dl>
+        </div>
       </section>
     </div>
   );
