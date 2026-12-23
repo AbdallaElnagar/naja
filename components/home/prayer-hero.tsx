@@ -146,7 +146,7 @@ export function PrayerHero({ locale }: { locale: 'ar' | 'en' }) {
           <MoonStar className="size-3.5 text-accent-ink" />
           {locale === 'ar' ? 'الصلاة القادمة' : 'Next prayer'}
         </span>
-        <h2 className="font-quran text-3xl font-semibold text-primary">{targetLabel}</h2>
+        <h2 className="font-quran text-3xl font-semibold leading-[1.4] text-primary">{targetLabel}</h2>
         <p className="numerals-ltr tabular-nums text-4xl font-semibold tracking-tight">{countdown}</p>
       </div>
 
