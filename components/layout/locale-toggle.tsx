@@ -19,7 +19,7 @@ export function LocaleToggle({ locale, label }: { locale: Locale; label: string 
   }
 
   return (
-    <Button variant="ghost" size="sm" onClick={toggle} disabled={pending} aria-label={label}>
+    <Button variant="ghost" size="sm" className="min-w-11" onClick={toggle} disabled={pending} aria-label={label}>
       <Languages />
       <span className="hidden sm:inline">{label}</span>
     </Button>

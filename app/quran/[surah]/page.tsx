@@ -46,6 +46,7 @@ export default async function SurahPage({ params }: { params: Promise<Params> })
 
   return (
     <article className="-mt-5 flex flex-col pb-32 md:mt-0 md:pb-24">
+      <h1 className="sr-only">{ar ? `سورة ${surah.name_ar}` : surah.name_en}</h1>
       <LastReadTracker surahId={surah.id} surahName={surah.name_ar} page={first.page} />
 
       <header className="sticky top-0 z-20 flex items-center justify-between gap-1 bg-background/90 py-1.5 text-[12px] backdrop-blur">
