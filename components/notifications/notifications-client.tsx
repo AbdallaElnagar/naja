@@ -365,7 +365,7 @@ export function NotificationsClient({ signedIn, locale, labels }: { signedIn: bo
 
       {prefs ? (
         <div className="flex flex-col gap-2">
-          <p className="text-xs font-semibold text-muted-foreground">{labels.types}</p>
+          <p className="px-1 text-xs font-semibold text-muted-foreground">{labels.daily}</p>
           {row(labels.morning, prefs.morning, (value) => save({ morning: value }), (
             <TimeField
               value={prefs.morning_time}
@@ -387,13 +387,53 @@ export function NotificationsClient({ signedIn, locale, labels }: { signedIn: bo
               label={labels.time}
             />
           ))}
+
+          <p className="mt-2 px-1 text-xs font-semibold text-muted-foreground">{labels.adhanSection}</p>
           {row(labels.adhan, prefs.adhan, (value) => save({ adhan: value }))}
           {prefs.adhan ? (
-            <p className="px-1 text-xs leading-6 text-muted-foreground">
-              {labels.needCity} · {labels.lead} <span className="numerals-ltr tabular-nums">{prefs.adhan_lead_minutes}</span>
-            </p>
+            <>
+              <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3">
+                <span className="min-w-0">
+                  <span className="block text-sm">{labels.lead}</span>
+                  <span className="block text-xs text-muted-foreground">{labels.leadHint}</span>
+                </span>
+                <div className="flex shrink-0 items-center gap-1">
+                  <button
+                    type="button"
+                    aria-label={labels.less}
+                    onClick={() => save({ adhan_lead_minutes: Math.max(0, prefs.adhan_lead_minutes - 5) })}
+                    className="grid size-8 place-items-center rounded-lg border border-border text-sm"
+                  >
+                    −
+                  </button>
+                  <span className="numerals-ltr w-14 text-center text-sm tabular-nums">
+                    {prefs.adhan_lead_minutes} {labels.minutes}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={labels.more}
+                    onClick={() => save({ adhan_lead_minutes: Math.min(60, prefs.adhan_lead_minutes + 5) })}
+                    className="grid size-8 place-items-center rounded-lg border border-border text-sm"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+              <p className="px-1 text-xs leading-6 text-muted-foreground">{labels.needCity}</p>
+            </>
           ) : null}
           {row(labels.quiet, prefs.quiet_hours, (value) => save({ quiet_hours: value }))}
+
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 opacity-60">
+            <span className="min-w-0">
+              <span className="block text-sm">{labels.vibration}</span>
+              <span className="block text-xs text-muted-foreground">{labels.vibrationHint}</span>
+            </span>
+            <span className="shrink-0 rounded-full border border-border px-2.5 py-0.5 text-[11px] text-muted-foreground">
+              {labels.withApp}
+            </span>
+          </div>
+
           <p className="px-1 text-xs leading-6 text-muted-foreground">{labels.note}</p>
         </div>
       ) : null}
