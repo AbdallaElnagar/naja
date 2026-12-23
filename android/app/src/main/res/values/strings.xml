@@ -5,6 +5,7 @@
   <string name="widget_title">مواقيت الصلاة</string>
   <string name="set_city">حدّد مدينتك من التطبيق</string>
   <string name="next_prayer">الصلاة الجاية</string>
+  <string name="next_label">الصلاة الجاية · %1$s</string>
   <string name="fajr">الفجر</string>
   <string name="sunrise">الشروق</string>
   <string name="dhuhr">الظهر</string>

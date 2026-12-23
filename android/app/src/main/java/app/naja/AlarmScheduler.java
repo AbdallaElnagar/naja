@@ -9,6 +9,7 @@ import android.os.Build;
 /** Wakes the widget exactly at the next prayer so the highlight moves on time. */
 public final class AlarmScheduler {
   private static final int REQUEST = 41;
+  private static final int TICK = 42;
 
   private AlarmScheduler() {}
 
@@ -29,5 +30,21 @@ public final class AlarmScheduler {
     } else {
       manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending);
     }
+  }
+
+  /**
+   * Redraws the countdown once a minute. RTC (not RTC_WAKEUP) so it never wakes a
+   * sleeping phone: the countdown is only worth updating while someone is looking.
+   */
+  public static void scheduleTick(Context context) {
+    AlarmManager manager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+    if (manager == null) return;
+
+    Intent intent = new Intent(context, PrayerAlarmReceiver.class).setAction(PrayerWidgetProvider.ACTION_TICK);
+    PendingIntent pending = PendingIntent.getBroadcast(
+        context, TICK, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+    long nextMinute = (System.currentTimeMillis() / 60000L) * 60000L + 60000L;
+    manager.setRepeating(AlarmManager.RTC, nextMinute, 60000L, pending);
   }
 }

@@ -8,6 +8,10 @@ import android.content.Intent;
 public class PrayerAlarmReceiver extends BroadcastReceiver {
   @Override
   public void onReceive(Context context, Intent intent) {
+    if (PrayerWidgetProvider.ACTION_TICK.equals(intent.getAction())) {
+      PrayerWidgetProvider.redrawAll(context);
+      return;
+    }
     PrayerWidgetProvider.refreshAll(context);
   }
 }
