@@ -55,7 +55,7 @@ function Switch({ on, onChange, label }: { on: boolean; onChange: (next: boolean
       className={`relative h-7 w-12 shrink-0 rounded-full border transition-colors ${on ? 'border-primary bg-primary' : 'border-border bg-muted'}`}
     >
       <span
-        className={`absolute top-0.5 size-6 rounded-full bg-white shadow transition-all ${on ? 'start-0.5' : 'start-5'}`}
+        className={`absolute left-0.5 top-0.5 size-6 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-[20px]' : 'translate-x-0'}`}
         aria-hidden
       />
     </button>
