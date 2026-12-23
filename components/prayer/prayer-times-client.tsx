@@ -55,7 +55,7 @@ export type PrayerLabels = {
   useLocation: string; chooseCity: string; cityPlaceholder: string; method: string; madhab: string;
   shafi: string; hanafi: string; loading: string; next: string;
   accountSaved: string; deviceSaved: string; tomorrow: string;
-  night: string; midnight: string; lastThird: string; nightLength: string; nightRange: string; noCity: string;
+  night: string; midnight: string; lastThird: string; nightLength: string; noCity: string;
 };
 
 /** Settings read from the signed-in account; null for a signed-out visitor. */
@@ -339,10 +339,6 @@ export function PrayerTimesClient({
               {labels.nightLength}:{' '}
               <span className="numerals-ltr tabular-nums">
                 {night.hours}:{String(night.minutes).padStart(2, '0')}
-              </span>{' '}
-              · {labels.nightRange}{' '}
-              <span className="numerals-ltr">
-                {formatTime(night.start, place.timezone)} — {formatTime(night.end, place.timezone)}
               </span>
             </p>
           </CardContent>

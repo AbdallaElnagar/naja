@@ -52,7 +52,6 @@ export default async function PrayerTimesPage() {
           midnight: ar ? 'منتصف الليل' : 'Midnight',
           lastThird: ar ? 'الثلث الأخير' : 'Last third',
           nightLength: ar ? 'طول الليل' : 'Night length',
-          nightRange: ar ? 'من المغرب إلى الفجر' : 'Maghrib to Fajr',
           noCity: ar ? 'مفيش نتائج. جرّب اسم تاني.' : 'No matches. Try another name.',
         }}
       />

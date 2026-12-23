@@ -9,14 +9,7 @@ export default async function QiblaPage() {
   const ar = locale === 'ar';
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{t['qibla.title']}</h1>
-        <p className="text-sm text-muted-foreground">
-          {ar
-            ? 'الاتجاه من إحداثياتك إلى الكعبة، مع بوصلة لو الجهاز بيدعمها.'
-            : 'The bearing from your coordinates to the Kaaba, with a compass when the device supports one.'}
-        </p>
-      </div>
+      <h1 className="text-2xl font-semibold">{t['qibla.title']}</h1>
       <QiblaClient
         labels={{
           useLocation: ar ? 'استخدم موقعي' : 'Use my location',

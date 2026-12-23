@@ -78,12 +78,7 @@ export default async function SettingsPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{ar ? 'الإعدادات' : 'Settings'}</h1>
-        <p className="text-sm text-muted-foreground">
-          {ar ? 'المظهر، حجم النص، الإشعارات، وبياناتك على الجهاز.' : 'Appearance, text size, notifications and your data.'}
-        </p>
-      </div>
+      <h1 className="text-2xl font-semibold">{ar ? 'الإعدادات' : 'Settings'}</h1>
       <PrayerAlerts locale={locale} />
 
       <SettingsClient
