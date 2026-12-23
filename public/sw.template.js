@@ -29,7 +29,10 @@ async function libraryCache() {
     const data = await response.json();
     LIBRARY_CACHE = `naja-library-${String(data.hash).slice(0, 12)}`;
   } catch {
-    LIBRARY_CACHE = 'naja-library-unknown';
+    // Offline, or the version file did not load: reuse whatever library this
+    // device already stored instead of falling back to an empty name.
+    const existing = (await caches.keys()).find((name) => name.startsWith('naja-library-'));
+    LIBRARY_CACHE = existing ?? 'naja-library-unknown';
   }
   return LIBRARY_CACHE;
 }

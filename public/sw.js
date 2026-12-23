@@ -5,7 +5,7 @@
  * the app starts once and reports progress for. Downloaded recitations live in
  * their own cache and survive version changes.
  */
-const BUILD = 'mxzwb9fp';
+const BUILD = 'mxzwe85d';
 const VERSION = `naja-${BUILD}`;
 // Small, changes with every deploy: the 16 shell documents.
 const SHELL_CACHE = `naja-shell-${BUILD}`;
@@ -29,7 +29,10 @@ async function libraryCache() {
     const data = await response.json();
     LIBRARY_CACHE = `naja-library-${String(data.hash).slice(0, 12)}`;
   } catch {
-    LIBRARY_CACHE = 'naja-library-unknown';
+    // Offline, or the version file did not load: reuse whatever library this
+    // device already stored instead of falling back to an empty name.
+    const existing = (await caches.keys()).find((name) => name.startsWith('naja-library-'));
+    LIBRARY_CACHE = existing ?? 'naja-library-unknown';
   }
   return LIBRARY_CACHE;
 }
