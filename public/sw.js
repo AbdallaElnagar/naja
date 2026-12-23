@@ -5,7 +5,7 @@
  * the app starts once and reports progress for. Downloaded recitations live in
  * their own cache and survive version changes.
  */
-const BUILD = 'mxzwrmja';
+const BUILD = 'my0c8zub';
 const VERSION = `naja-${BUILD}`;
 // Small, changes with every deploy: the 16 shell documents.
 const SHELL_CACHE = `naja-shell-${BUILD}`;
@@ -49,7 +49,6 @@ const SHELL = [
   '/account',
   '/notifications',
   '/offline',
-  '/download',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
@@ -170,6 +169,11 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(cacheFirst(request, ASSET_CACHE));
     return;
   }
+
+  // The download page shows the version and size of the file on the server, and
+  // the file itself is a new build every time. A stored copy is a wrong answer,
+  // so both are fetched live and never cached.
+  if (url.pathname === '/download' || url.pathname.startsWith('/download/')) return;
 
   // Signed-in areas redirect to the sign-in page; a service worker cannot hand a
   // followed redirect back to the browser, so these go straight to the network.

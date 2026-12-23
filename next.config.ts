@@ -10,6 +10,12 @@ const nextConfig: NextConfig = {
         source: '/download/:file*.apk',
         headers: [{ key: 'Content-Disposition', value: 'attachment' }],
       },
+      {
+        // This page prints the version and size of the file on the server. A
+        // cached copy is a wrong answer the moment a new build lands.
+        source: '/download',
+        headers: [{ key: 'Cache-Control', value: 'no-store, must-revalidate' }],
+      },
     ];
   },
 };
