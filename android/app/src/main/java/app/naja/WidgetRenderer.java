@@ -60,7 +60,7 @@ public final class WidgetRenderer {
     views.setChronometer(R.id.countdown, SystemClock.elapsedRealtime() + remaining, "%s", true);
     views.setChronometerCountDown(R.id.countdown, true);
 
-    Intent open = new Intent(context, MainActivity.class);
+    Intent open = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://naja-ten.vercel.app/"));
     PendingIntent pending = PendingIntent.getActivity(
         context, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     views.setOnClickPendingIntent(R.id.widget_title, pending);

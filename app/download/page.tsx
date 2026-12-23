@@ -5,11 +5,11 @@ export const metadata: Metadata = {
   description: 'نزّل تطبيق نَجا للأندرويد: ويدجت الصلاة على الشاشة الرئيسية، ويعمل بدون إنترنت.',
 };
 
-const APK = '/download/naja-1.0.0.apk';
-const VERSION = '1.0.0';
+const APK = '/download/naja-1.1.0.apk';
+const VERSION = '1.1.0';
 const SIZE_MB = '1.8';
-const RELEASED = '22 ديسمبر 2026';
-const SHA256 = 'a6602bdd1f152f0b28b55ce600863e6100021d575c4ea65b7ebdef741b9bc11a';
+const RELEASED = '23 ديسمبر 2026';
+const SHA256 = '82b5ecff045ca688485ef3575dc33f79d6fa185b4f4f06fb574795096322be8f';
 
 const STEPS = [
   'اضغط زر التنزيل من الموبايل نفسه، وافتح الملف بعد ما ينزل.',
