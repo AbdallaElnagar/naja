@@ -104,6 +104,50 @@ export default async function LicensesPage() {
 
       <Card>
         <CardContent className="flex flex-col gap-2 pt-6 text-sm">
+          <h2 className="text-base font-semibold">نغمات التذكير</h2>
+          <p className="text-muted-foreground" dir="auto">
+            نغمات قصيرة (نقرة واحدة، بدون موسيقى) للتذكيرات: أذكار الصباح والمساء، الورد اليومي، وقبل
+            النوم، وتذكير عام. كلها CC0 1.0 (ملك عام) من Wikimedia Commons، والنسبة مذكورة هنا للأمانة.
+          </p>
+          <dl className="mt-2 grid gap-2 text-muted-foreground sm:grid-cols-2">
+            <div>
+              <dt className="text-foreground">أذكار — جرس</dt>
+              <dd>
+                <a className="text-accent-ink underline underline-offset-4" href="https://commons.wikimedia.org/wiki/File:Gong_or_bell_vibrant_(short).ogg" target="_blank" rel="noreferrer noopener">
+                  Gong or bell vibrant (short) — PDSounds
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-foreground">الورد — جونج</dt>
+              <dd>
+                <a className="text-accent-ink underline underline-offset-4" href="https://commons.wikimedia.org/wiki/File:Gong55.ogg" target="_blank" rel="noreferrer noopener">
+                  Gong55 — stephan
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-foreground">قبل النوم — ناقوس هوائي</dt>
+              <dd>
+                <a className="text-accent-ink underline underline-offset-4" href="https://commons.wikimedia.org/wiki/File:Windglockenspiel.Koshi.ogg" target="_blank" rel="noreferrer noopener">
+                  Windglockenspiel Koshi — Membeth
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-foreground">تذكير عام — دياپازون</dt>
+              <dd>
+                <a className="text-accent-ink underline underline-offset-4" href="https://commons.wikimedia.org/wiki/File:Tuning-fork-440Hz.ogg" target="_blank" rel="noreferrer noopener">
+                  Tuning fork 440 Hz — jmuehlhans
+                </a>
+              </dd>
+            </div>
+          </dl>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="flex flex-col gap-2 pt-6 text-sm">
           <h2 className="text-base font-semibold">تسجيل الأذان</h2>
           <p className="text-muted-foreground" dir="auto">
             التسجيل: Adam-synagda — Wikimedia Commons — CC0 1.0 (ملك عام). الترخيص لا يشترط نسبة،

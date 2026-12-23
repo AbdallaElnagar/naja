@@ -1,0 +1,35 @@
+'use client';
+
+import * as React from 'react';
+import { DEFAULT_SETTINGS, isNativeApp, permissionGranted, scheduleAll, type NativeSettings } from '@/lib/native-notifications';
+
+const KEY = 'naja-native-reminders';
+
+/**
+ * Keeps the week topped up. The phone holds what was scheduled, but a week of
+ * prayers runs out, and a reinstall or a cleared queue would leave nothing
+ * behind. Opening the app quietly re-schedules whatever is switched on — no
+ * prompt, no screen, nothing for the user to do.
+ */
+export function ReminderKeeper() {
+  React.useEffect(() => {
+    if (!isNativeApp()) return;
+    void (async () => {
+      try {
+        if (!(await permissionGranted())) return;
+        let settings = DEFAULT_SETTINGS;
+        try {
+          const raw = window.localStorage.getItem(KEY);
+          if (raw) settings = { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<NativeSettings>) };
+        } catch {
+          /* defaults are fine */
+        }
+        await scheduleAll(settings);
+      } catch {
+        /* the notifications screen still lets the user retry by hand */
+      }
+    })();
+  }, []);
+
+  return null;
+}

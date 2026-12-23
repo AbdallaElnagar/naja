@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { getLocale } from '@/lib/i18n';
 import { SettingsClient } from '@/components/settings/settings-client';
-import { PrayerAlerts } from '@/components/native/prayer-alerts';
 import { APP_VERSION } from '@/lib/version';
 
 export const metadata: Metadata = { title: 'الإعدادات' };
@@ -79,7 +78,6 @@ export default async function SettingsPage() {
   return (
     <div className="flex flex-col gap-5">
       <h1 className="text-2xl font-semibold">{ar ? 'الإعدادات' : 'Settings'}</h1>
-      <PrayerAlerts locale={locale} />
 
       <SettingsClient
         labels={labels}

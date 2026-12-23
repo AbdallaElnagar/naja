@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { NotificationsClient } from '@/components/notifications/notifications-client';
+import { NotificationsSwitch } from '@/components/notifications/notifications-switch';
 import { getCurrentUser } from '@/lib/supabase-auth';
 import { getLocale } from '@/lib/i18n';
 
@@ -13,10 +13,7 @@ export default async function NotificationsPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{ar ? 'الإشعارات' : 'Notifications'}</h1>
-      </div>
-      <NotificationsClient
+      <NotificationsSwitch
         signedIn={Boolean(user)}
         locale={locale}
         labels={{
