@@ -49,9 +49,6 @@ export default async function HomePage() {
       <header className="flex items-start justify-between gap-3 pt-1">
         <div className="flex flex-col gap-1.5">
           <h1 className="font-quran text-2xl font-semibold leading-[1.6]">{ar ? 'يومك مع نَجا' : 'Your day with Naja'}</h1>
-          <p className="text-xs text-muted-foreground">
-            {ar ? 'وردك، مواقيتك، وأذكارك في مكان واحد' : 'Your reading, prayer times and azkar in one place'}
-          </p>
         </div>
         <a
           href="/quran/search"

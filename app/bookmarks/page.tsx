@@ -27,7 +27,6 @@ export default async function BookmarksPage() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 py-4">
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold">{t['bookmarks.title']}</h1>
-        <p className="text-sm text-muted-foreground">{t['bookmarks.subtitle']}</p>
       </div>
 
       <Badge variant="muted" className="self-start">

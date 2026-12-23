@@ -1,28 +1,27 @@
 'use client';
 
 import * as React from 'react';
-import { CloudOff, Download, Loader2, RefreshCw } from 'lucide-react';
-
-type Status = { online: boolean; progress: number | null; total: number; ready: boolean };
+import { CloudOff, RefreshCw } from 'lucide-react';
 
 const READY_KEY = 'naja-offline-ready:v2';
 
 /**
- * Registers the service worker, keeps the whole library on the device, reports
- * when the connection drops, and offers the reload when a new version is ready.
- * Everything here is local: no account, no tracking.
+ * Registers the service worker and keeps the whole library on the device by
+ * itself: no button, no bar, no progress. The precache starts quietly on the
+ * first visit and is retried whenever the connection comes back, so the reader
+ * keeps working offline without the user doing anything.
  */
 export function PwaProvider({
   labels,
 }: {
-  labels: { offline: string; download: string; downloading: string; ready: string; note: string; update: string; reload: string };
+  labels: { offline: string; update: string; reload: string };
 }) {
-  const [status, setStatus] = React.useState<Status>({ online: true, progress: null, total: 0, ready: false });
+  const [online, setOnline] = React.useState(true);
   const [waiting, setWaiting] = React.useState<ServiceWorker | null>(null);
   const started = React.useRef(false);
 
   React.useEffect(() => {
-    const update = () => setStatus((previous) => ({ ...previous, online: navigator.onLine }));
+    const update = () => setOnline(navigator.onLine);
     update();
     window.addEventListener('online', update);
     window.addEventListener('offline', update);
@@ -35,65 +34,73 @@ export function PwaProvider({
   React.useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
 
+    const storeReady = () => {
+      try {
+        window.localStorage.setItem(READY_KEY, '1');
+      } catch {
+        /* ignore */
+      }
+    };
+    const isReady = () => {
+      try {
+        return window.localStorage.getItem(READY_KEY) === '1';
+      } catch {
+        return false;
+      }
+    };
     const onMessage = (event: MessageEvent) => {
-      const data = event.data as { type?: string; done?: number; total?: number };
-      if (data?.type === 'PRECACHE_PROGRESS') {
-        setStatus((previous) => ({ ...previous, progress: data.done ?? 0, total: data.total ?? 0 }));
-      }
-      if (data?.type === 'PRECACHE_DONE') {
-        setStatus((previous) => ({ ...previous, progress: null, ready: true }));
-        try {
-          window.localStorage.setItem(READY_KEY, '1');
-        } catch {
-          /* ignore */
-        }
-      }
+      const data = event.data as { type?: string };
+      if (data?.type === 'PRECACHE_DONE') storeReady();
     };
     navigator.serviceWorker.addEventListener('message', onMessage);
 
+    const precache = async (registration: ServiceWorkerRegistration) => {
+      if (started.current || isReady()) return;
+      started.current = true;
+      const worker = registration.active ?? registration.waiting ?? registration.installing;
+      worker?.postMessage({ type: 'PRECACHE_ALL' });
+    };
+
+    let registration: ServiceWorkerRegistration | null = null;
+
     navigator.serviceWorker
       .register('/sw.js', { scope: '/' })
-      .then((registration) => {
-        if (registration.waiting) setWaiting(registration.waiting);
-        registration.addEventListener('updatefound', () => {
-          const installing = registration.installing;
+      .then((registered) => {
+        registration = registered;
+        if (registered.waiting) setWaiting(registered.waiting);
+        registered.addEventListener('updatefound', () => {
+          const installing = registered.installing;
           installing?.addEventListener('statechange', () => {
-            if (installing.state === 'installed' && navigator.serviceWorker.controller) setWaiting(registration.waiting);
+            if (installing.state === 'installed' && navigator.serviceWorker.controller) setWaiting(registered.waiting);
           });
         });
         return navigator.serviceWorker.ready;
       })
-      .then(async () => {
-        let ready = false;
-        try {
-          ready = window.localStorage.getItem(READY_KEY) === '1';
-        } catch {
-          /* ignore */
+      .then(async (ready) => {
+        if (!isReady() && typeof caches !== 'undefined') {
+          const stored = await caches.match('/__offline-ready').catch(() => undefined);
+          if (stored) storeReady();
         }
-        if (!ready && typeof caches !== 'undefined') {
-          ready = Boolean(await caches.match('/__offline-ready').catch(() => undefined));
-          if (ready) {
-            try {
-              window.localStorage.setItem(READY_KEY, '1');
-            } catch {
-              /* ignore */
-            }
-          }
-        }
-        setStatus((previous) => ({ ...previous, ready }));
-        // Store the whole library once, quietly, on the first visit.
-        if (!ready && navigator.onLine && !started.current) {
-          started.current = true;
-          window.setTimeout(() => {
-            navigator.serviceWorker.controller?.postMessage({ type: 'PRECACHE_ALL' });
-          }, 1500);
-        }
+        // The first visit may reach here before the worker controls the page;
+        // registration.active is enough to receive the message either way.
+        window.setTimeout(() => {
+          if (navigator.onLine && ready.active) void precache(ready);
+        }, 1500);
       })
       .catch(() => {
         /* offline support is optional; the site keeps working */
       });
 
-    return () => navigator.serviceWorker.removeEventListener('message', onMessage);
+    const onOnline = () => {
+      started.current = false;
+      if (registration?.active) void precache(registration);
+    };
+    window.addEventListener('online', onOnline);
+
+    return () => {
+      navigator.serviceWorker.removeEventListener('message', onMessage);
+      window.removeEventListener('online', onOnline);
+    };
   }, []);
 
   React.useEffect(() => {
@@ -103,23 +110,11 @@ export function PwaProvider({
     return () => navigator.serviceWorker.removeEventListener('controllerchange', reload);
   }, [waiting]);
 
-  const download = () => {
-    const sw = navigator.serviceWorker?.controller;
-    if (!sw) return;
-    setStatus((previous) => ({ ...previous, progress: 0 }));
-    sw.postMessage({ type: 'PRECACHE_ALL' });
-  };
-
   const applyUpdate = () => {
     waiting?.postMessage({ type: 'SKIP_WAITING' });
   };
 
-  const busy = status.progress !== null;
-  const showOffline = !status.online;
-  const showProgress = status.online && busy;
-  const showReady = status.online && !busy && status.ready && !waiting;
-
-  if (!showOffline && !showProgress && !showReady && !waiting) return null;
+  if (online && !waiting) return null;
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4">
@@ -133,31 +128,10 @@ export function PwaProvider({
         </div>
       ) : null}
 
-      {showOffline || showProgress || showReady ? (
-        <div className="mb-2 flex flex-wrap items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-xs text-muted-foreground" role="status">
-          {showOffline ? (
-            <>
-              <CloudOff className="size-3.5 text-accent-ink" aria-hidden />
-              <span className="font-medium text-foreground">{labels.offline}</span>
-              <span>{labels.note}</span>
-            </>
-          ) : showProgress ? (
-            <>
-              <Loader2 className="size-3.5 animate-spin" aria-hidden />
-              <span>{labels.downloading}</span>
-              <span className="numerals-ltr tabular-nums">
-                {status.progress}/{status.total}
-              </span>
-            </>
-          ) : (
-            <>
-              <Download className="size-3.5" aria-hidden />
-              <span>{labels.ready}</span>
-              <button type="button" onClick={download} className="ms-auto underline underline-offset-4 hover:text-foreground">
-                {labels.download}
-              </button>
-            </>
-          )}
+      {!online ? (
+        <div className="mb-2 flex flex-wrap items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-xs" role="status">
+          <CloudOff className="size-3.5 text-accent-ink" aria-hidden />
+          <span className="font-medium text-foreground">{labels.offline}</span>
         </div>
       ) : null}
     </div>

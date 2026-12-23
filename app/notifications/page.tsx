@@ -15,11 +15,6 @@ export default async function NotificationsPage() {
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold">{ar ? 'الإشعارات' : 'Notifications'}</h1>
-        <p className="text-sm text-muted-foreground">
-          {ar
-            ? 'تنبيهات حقيقية على جهازك: أذكار الصباح والمساء، وقبل النوم، ووقت كل صلاة.'
-            : 'Real notifications on your device: morning and evening adhkar, bedtime, and every prayer.'}
-        </p>
       </div>
       <NotificationsClient
         signedIn={Boolean(user)}

@@ -12,8 +12,10 @@
  */
 import { computePrayerTimes } from '@/lib/prayer';
 
-export const ADHAN_CHANNEL = 'adhan';
-export const SILENT_CHANNEL = 'silent';
+// Android freezes a channel's sound the first time it is created, so the ids
+// carry a version: a later build that changes the sound gets a fresh channel.
+export const ADHAN_CHANNEL = 'adhan-2';
+export const SILENT_CHANNEL = 'silent-2';
 
 export type NativePrayerSettings = {
   sound: boolean;
@@ -72,7 +74,7 @@ export async function ensureChannels(settings: NativePrayerSettings): Promise<vo
     description: 'تنبيه الصلاة بصوت الأذان',
     importance: 5,
     visibility: 1,
-    sound: settings.sound ? 'adhan' : undefined,
+    sound: 'adhan',
     vibration: true,
   });
   await LocalNotifications.createChannel({
@@ -82,6 +84,13 @@ export async function ensureChannels(settings: NativePrayerSettings): Promise<vo
     visibility: 1,
     vibration: true,
   });
+}
+
+/** True when the user already allowed notifications: no prompt, just scheduling. */
+export async function permissionGranted(): Promise<boolean> {
+  const LocalNotifications = await notifications();
+  const status = await LocalNotifications.checkPermissions();
+  return status.display === 'granted';
 }
 
 export async function ensurePermission(): Promise<boolean> {
@@ -123,7 +132,7 @@ export async function scheduleWeek(settings: NativePrayerSettings): Promise<numb
           body: 'استعد، حي على الصلاة.',
           channelId,
           schedule: { at: new Date(at - settings.leadMinutes * 60_000), allowWhileIdle: true },
-          smallIcon: 'ic_stat_icon_config_sample',
+          smallIcon: 'ic_stat_naja',
         });
       }
       if (at > now) {
@@ -133,7 +142,7 @@ export async function scheduleWeek(settings: NativePrayerSettings): Promise<numb
           body: 'حي على الصلاة.. تقبل الله طاعتكم.',
           channelId,
           schedule: { at: new Date(at), allowWhileIdle: true },
-          smallIcon: 'ic_stat_icon_config_sample',
+          smallIcon: 'ic_stat_naja',
         });
       }
     }

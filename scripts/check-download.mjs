@@ -56,5 +56,10 @@ if (released < '2025-01-01') {
   console.error(`release date ${released} is before 2025 — that is not a real release date`);
   process.exit(1);
 }
+const minSdk = Number.parseInt(generated.match(/APP_MIN_SDK = (\d+)/)?.[1] ?? '0', 10);
+if (!Number.isInteger(minSdk) || minSdk < 21 || minSdk > 40) {
+  console.error(`APP_MIN_SDK ${minSdk} is not a plausible Android API level — check android/variables.gradle`);
+  process.exit(1);
+}
 
-console.log(`download ok: ${file} — ${(bytes.length / 1048576).toFixed(1)} MB — ${sha.slice(0, 12)}… — ${released}`);
+console.log(`download ok: ${file} — ${(bytes.length / 1048576).toFixed(1)} MB — ${sha.slice(0, 12)}… — ${released} — API ${minSdk}+`);

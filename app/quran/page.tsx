@@ -17,7 +17,7 @@ export default async function QuranIndexPage() {
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold">{t['quran.title']}</h1>
         <p className="text-sm text-muted-foreground">
-          <span className="numerals-ltr">{formatNumber(surahs.length, locale)}</span> {t['quran.subtitle']}
+          <span className="numerals-ltr">{formatNumber(surahs.length, locale)}</span> {locale === 'ar' ? 'سورة' : 'surahs'}
         </p>
       </div>
       <ContinueReading labels={{ continue: locale === 'ar' ? 'أكمل من حيث وقفت' : 'Continue where you stopped', start: locale === 'ar' ? 'ابدأ من الفاتحة' : 'Start from Al-Fatiha' }} />

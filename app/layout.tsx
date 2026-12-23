@@ -128,13 +128,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <PwaProvider
           labels={{
             offline: locale === 'ar' ? 'أنت بدون إنترنت' : 'You are offline',
-            download: locale === 'ar' ? 'نزّل القرآن والأذكار للجهاز' : 'Download the Quran and azkar',
-            downloading: locale === 'ar' ? 'بينزّل للاستخدام بدون إنترنت' : 'Storing for offline use',
-            ready: locale === 'ar' ? 'القرآن والأذكار محفوظين على جهازك' : 'The Quran and azkar are stored on this device',
-            note:
-              locale === 'ar'
-                ? 'كل حاجة محفوظة على جهازك — التنقّل والنص شغالين.'
-                : 'Everything is stored on your device — navigation and text keep working.',
             update: locale === 'ar' ? 'فيه تحديث جديد جاهز' : 'A new version is ready',
             reload: locale === 'ar' ? 'إعادة تحميل' : 'Reload',
           }}

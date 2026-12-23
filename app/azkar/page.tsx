@@ -56,11 +56,7 @@ export default async function AzkarPage() {
             <span className="numerals-ltr">{formatNumber(azkar.counts.items, locale)}</span>{' '}
             {ar ? 'ذكرًا في' : 'items in'}{' '}
             <span className="numerals-ltr">{formatNumber(azkar.counts.categories, locale)}</span>{' '}
-            {ar ? 'بابًا، والنصوص والتخريج من المصادر المذكورة في' : 'categories, texts and references from the sources listed in'}{' '}
-            <a href="/licenses" className="text-accent-ink underline underline-offset-4">
-              {ar ? 'صفحة التراخيص' : 'the licences page'}
-            </a>
-            .
+            {ar ? 'بابًا' : 'categories'}
           </p>
         </div>
 

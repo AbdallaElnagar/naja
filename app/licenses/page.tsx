@@ -12,9 +12,6 @@ export default async function LicensesPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold">{t['sources.title']}</h1>
-        <p className="text-sm text-muted-foreground">
-          {t['sources.subtitle']}
-        </p>
       </div>
       <Card>
         <CardContent className="flex flex-col gap-2 pt-6 text-sm">
@@ -98,6 +95,44 @@ export default async function LicensesPage() {
                   rel="noreferrer noopener"
                 >
                   hadeethenc.com
+                </a>
+              </dd>
+            </div>
+          </dl>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="flex flex-col gap-2 pt-6 text-sm">
+          <h2 className="text-base font-semibold">تسجيل الأذان</h2>
+          <p className="text-muted-foreground" dir="auto">
+            التسجيل: Adam-synagda — Wikimedia Commons — CC0 1.0 (ملك عام). الترخيص لا يشترط نسبة،
+            والنسبة مذكورة هنا للأمانة.
+          </p>
+          <dl className="mt-2 grid gap-2 text-muted-foreground sm:grid-cols-2">
+            <div>
+              <dt className="text-foreground">المصدر</dt>
+              <dd>
+                <a
+                  className="text-accent-ink underline underline-offset-4"
+                  href="https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  Wikimedia Commons
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-foreground">الترخيص</dt>
+              <dd>
+                <a
+                  className="text-accent-ink underline underline-offset-4"
+                  href="https://creativecommons.org/publicdomain/zero/1.0/"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  CC0 1.0
                 </a>
               </dd>
             </div>

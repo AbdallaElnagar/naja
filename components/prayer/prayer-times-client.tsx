@@ -53,7 +53,7 @@ function formatTime(date: Date, timezone?: string) {
 
 export type PrayerLabels = {
   useLocation: string; chooseCity: string; cityPlaceholder: string; method: string; madhab: string;
-  shafi: string; hanafi: string; loading: string; note: string; next: string; localNote: string;
+  shafi: string; hanafi: string; loading: string; next: string;
   accountSaved: string; deviceSaved: string; tomorrow: string;
   night: string; midnight: string; lastThird: string; nightLength: string; nightRange: string; noCity: string;
 };
@@ -314,7 +314,6 @@ export function PrayerTimesClient({
               );
             })}
           </ul>
-          <p className="mt-2 text-[11px] text-muted-foreground">{labels.localNote}</p>
         </CardContent>
       </Card>
 
@@ -451,7 +450,6 @@ export function PrayerTimesClient({
         </CardContent>
       </Card>
 
-      <p className="text-xs text-muted-foreground">{labels.note}</p>
     </div>
   );
 }

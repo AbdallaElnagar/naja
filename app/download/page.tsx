@@ -3,9 +3,29 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { getLocale } from '@/lib/i18n';
-import { APP_RELEASED } from '@/lib/release-date.generated';
+import { APP_MIN_SDK, APP_RELEASED } from '@/lib/release-date.generated';
 
 export const metadata: Metadata = { title: 'تطبيق الأندرويد' };
+
+/** Android version names by API level. The level itself comes from the build config. */
+const ANDROID_NAMES: Record<number, string> = {
+  21: '5.0',
+  22: '5.1',
+  23: '6.0',
+  24: '7.0',
+  25: '7.1',
+  26: '8.0',
+  27: '8.1',
+  28: '9',
+  29: '10',
+  30: '11',
+  31: '12',
+  32: '12L',
+  33: '13',
+  34: '14',
+  35: '15',
+  36: '16',
+};
 export const dynamic = 'force-dynamic';
 
 type Build = { file: string; version: string; bytes: number; sha256: string; released: string };
@@ -89,11 +109,6 @@ export default async function DownloadPage() {
   return (
     <main className="mx-auto w-full max-w-2xl px-4 pb-32 pt-10">
       <h1 className="text-2xl font-bold">{ar ? 'تطبيق نَجا للأندرويد' : 'NAJA for Android'}</h1>
-      <p className="mt-2 text-sm opacity-70">
-        {ar
-          ? 'نفس الموقع، بس كتطبيق على الموبايل، ومعاه ويدجت الصلاة على الشاشة الرئيسية.'
-          : 'The same site as a phone app, with the prayer widget on the home screen.'}
-      </p>
 
       <div className="mt-6 rounded-2xl border border-emerald-900/10 bg-white/60 p-5 dark:border-white/10 dark:bg-white/5">
         <dl className="grid grid-cols-2 gap-3 text-sm">
@@ -104,7 +119,9 @@ export default async function DownloadPage() {
           <dt className="opacity-70">{ar ? 'الحجم' : 'Size'}</dt>
           <dd className="numerals-ltr">{megabytes} {ar ? 'ميجابايت' : 'MB'}</dd>
           <dt className="opacity-70">{ar ? 'أقل إصدار أندرويد' : 'Minimum Android'}</dt>
-          <dd className="numerals-ltr">6.0 (API 23)</dd>
+          <dd className="numerals-ltr">
+            {ANDROID_NAMES[APP_MIN_SDK] ?? ''} (API {APP_MIN_SDK})
+          </dd>
         </dl>
         <a
           href={`/download/${build.file}`}
@@ -123,12 +140,6 @@ export default async function DownloadPage() {
         ))}
       </ol>
 
-      <h2 className="mt-8 text-lg font-bold">{ar ? 'التحديثات' : 'Updates'}</h2>
-      <p className="mt-2 text-sm opacity-80">
-        {ar
-          ? 'التحديث بيتثبّت فوق النسخة القديمة من غير ما تمسح التطبيق أو الويدجت.'
-          : 'An update installs over the old version without removing the app or its widget.'}
-      </p>
     </main>
   );
 }

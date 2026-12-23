@@ -24,7 +24,6 @@ export default async function QuranSearchPage({ searchParams }: { searchParams: 
           {t['quran.backToIndex']}
         </a>
         <h1 className="text-2xl font-semibold">{t['search.title']}</h1>
-        <p className="text-sm text-muted-foreground">{t['search.subtitle']}</p>
       </div>
 
       <form action="/quran/search" method="get" className="flex flex-wrap items-end gap-2" role="search">
@@ -97,7 +96,6 @@ export default async function QuranSearchPage({ searchParams }: { searchParams: 
         </ul>
       )}
 
-      <p className="text-xs text-muted-foreground">{t['search.note']}</p>
     </div>
   );
 }

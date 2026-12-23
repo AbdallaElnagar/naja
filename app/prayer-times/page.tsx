@@ -31,16 +31,7 @@ export default async function PrayerTimesPage() {
     : null;
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{t['prayer.title']}</h1>
-        <p className="text-sm text-muted-foreground">
-          {ar
-            ? 'حساب محلي على جهازك بطريقة الحساب اللي تختارها — من غير أي API خارجي.'
-            : 'Computed locally on your device with the method you choose — no external API.'}
-        </p>
-      </div>
-      <AdhanPlayer locale={locale} />
-
+      <h1 className="text-2xl font-semibold">{t['prayer.title']}</h1>
       <PrayerTimesClient
         locale={locale}
         account={account}
@@ -55,10 +46,6 @@ export default async function PrayerTimesPage() {
           loading: t['prayer.loading'],
           next: t['prayer.next'],
           tomorrow: ar ? 'بكرة' : 'tomorrow',
-          localNote: ar ? 'محسوبة محليًا على جهازك · لا اتصال بأي خدمة خارجية' : 'Computed locally on your device · no external service',
-          note: ar
-            ? 'المواقيت محسوبة فلكيًا. التوقيت المحلي قد يختلف بدقائق عن إعلان مسجدك، والتحقق دائمًا من الجهة المحلية.'
-            : 'Times are astronomically calculated. Your local mosque may differ by a few minutes; always check locally.',
           accountSaved: ar ? 'محفوظ في حسابك' : 'Saved to your account',
           deviceSaved: ar ? 'محفوظ على جهازك' : 'Saved on this device',
           night: ar ? 'الليل وقيامه' : 'The night',
@@ -69,6 +56,7 @@ export default async function PrayerTimesPage() {
           noCity: ar ? 'مفيش نتائج. جرّب اسم تاني.' : 'No matches. Try another name.',
         }}
       />
+      <AdhanPlayer locale={locale} />
     </div>
   );
 }

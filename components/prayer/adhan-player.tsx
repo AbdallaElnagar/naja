@@ -45,12 +45,7 @@ export function AdhanPlayer({ locale }: { locale: 'ar' | 'en' }) {
   return (
     <section className="rounded-2xl border border-border/70 bg-card/60 p-4">
       <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="text-sm font-semibold">{ar ? 'الأذان' : 'The adhan'}</h2>
-          <p className="text-xs text-muted-foreground">
-            {ar ? 'تسجيل كامل — بيتحمّل بس لما تضغط.' : 'A full recording — downloaded only when you press.'}
-          </p>
-        </div>
+        <h2 className="min-w-0 text-sm font-semibold">{ar ? 'الأذان' : 'The adhan'}</h2>
         <button
           type="button"
           onClick={toggle}
@@ -73,12 +68,6 @@ export function AdhanPlayer({ locale }: { locale: 'ar' | 'en' }) {
           {ar ? 'مش قادر أشغّل الملف. اتأكد من الاتصال وجرّب تاني.' : 'The file would not play. Check the connection and try again.'}
         </p>
       ) : null}
-
-      <p className="mt-3 text-[11px] leading-5 text-muted-foreground">
-        {ar
-          ? 'التسجيل: Adam-synagda — Wikimedia Commons — CC0 1.0 (ملك عام).'
-          : 'Recording: Adam-synagda — Wikimedia Commons — CC0 1.0 (public domain).'}
-      </p>
     </section>
   );
 }

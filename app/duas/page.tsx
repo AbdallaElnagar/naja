@@ -17,11 +17,7 @@ export default async function DuasPage() {
           <span className="numerals-ltr">{formatNumber(duas.counts.items, locale)}</span>{' '}
           {ar ? 'دعاءً في' : 'duas in'}{' '}
           <span className="numerals-ltr">{formatNumber(duas.counts.categories, locale)}</span>{' '}
-          {ar ? 'بابًا، والنص والتخريج منقولان من' : 'chapters, texts and references from'}{' '}
-          <a href="/licenses" className="text-accent-ink underline underline-offset-4">
-            {ar ? 'صفحة المصادر' : 'the sources page'}
-          </a>
-          .
+          {ar ? 'بابًا' : 'chapters'}
         </p>
       </div>
 
