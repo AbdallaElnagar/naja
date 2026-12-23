@@ -1,4 +1,5 @@
 import { PrayerTimesClient, type AccountPrayerPrefs } from '@/components/prayer/prayer-times-client';
+import { AdhanPlayer } from '@/components/prayer/adhan-player';
 import { dict, getLocale } from '@/lib/i18n';
 import { getPrayerPreferences } from '@/lib/prayer-prefs';
 import { DEFAULT_METHOD_KEY } from '@/lib/prayer-methods.generated';
@@ -38,6 +39,8 @@ export default async function PrayerTimesPage() {
             : 'Computed locally on your device with the method you choose — no external API.'}
         </p>
       </div>
+      <AdhanPlayer locale={locale} />
+
       <PrayerTimesClient
         locale={locale}
         account={account}
