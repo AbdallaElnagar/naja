@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getLocale } from '@/lib/i18n';
 import { SettingsClient } from '@/components/settings/settings-client';
+import { PrayerAlerts } from '@/components/native/prayer-alerts';
 import { APP_VERSION } from '@/lib/version';
 
 export const metadata: Metadata = { title: 'الإعدادات' };
@@ -83,6 +84,8 @@ export default async function SettingsPage() {
           {ar ? 'المظهر، حجم النص، الإشعارات، وبياناتك على الجهاز.' : 'Appearance, text size, notifications and your data.'}
         </p>
       </div>
+      <PrayerAlerts locale={locale} />
+
       <SettingsClient
         labels={labels}
         version={APP_VERSION}
