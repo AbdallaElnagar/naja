@@ -1,19 +1,9 @@
 import type { Metadata } from 'next';
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import { getLocale } from '@/lib/i18n';
 import { SettingsClient } from '@/components/settings/settings-client';
+import { APP_VERSION } from '@/lib/version';
 
 export const metadata: Metadata = { title: 'الإعدادات' };
-
-function appVersion(): string {
-  try {
-    const raw = readFileSync(path.join(process.cwd(), 'package.json'), 'utf8');
-    return (JSON.parse(raw) as { version?: string }).version ?? '';
-  } catch {
-    return '';
-  }
-}
 
 export default async function SettingsPage() {
   const locale = await getLocale();
@@ -23,6 +13,7 @@ export default async function SettingsPage() {
     ? {
         appearance: 'المظهر والتخصيص',
         theme: 'المظهر',
+        auto: 'تلقائي',
         light: 'فاتح',
         dark: 'داكن',
         textSize: 'حجم النص',
@@ -39,6 +30,7 @@ export default async function SettingsPage() {
         rate: 'تقييم التطبيق',
         rateHint: 'مفيش متجر بعد — التطبيق بيتنزّل من صفحة التنزيل',
         soon: 'قريبًا',
+        contact: 'تواصل معنا',
         developer: 'التعريف بالمطور',
         developerHint: 'مطوّر نَجا',
         open: 'افتح',
@@ -49,11 +41,11 @@ export default async function SettingsPage() {
         clearAllHint: 'يمسح كل حاجة محفوظة على الجهاز فقط',
         clearConfirm: 'متأكد؟ اضغط تاني',
         clearConfirmHint: 'هيت مسح المحفوظات المحلية والكاش. الحساب على السيرفر مايتأثرش.',
-        footer: 'مشروع مجاني غير ربحي — بلا إعلانات ولا تتبّع',
       }
     : {
         appearance: 'Appearance',
         theme: 'Theme',
+        auto: 'Auto',
         light: 'Light',
         dark: 'Dark',
         textSize: 'Text size',
@@ -70,6 +62,7 @@ export default async function SettingsPage() {
         rate: 'Rate the app',
         rateHint: 'No store listing yet — the app downloads from the download page',
         soon: 'Soon',
+        contact: 'Contact us',
         developer: 'About the developer',
         developerHint: 'The NAJA developer',
         open: 'Open',
@@ -80,7 +73,6 @@ export default async function SettingsPage() {
         clearAllHint: 'Clears everything stored on this device',
         clearConfirm: 'Sure? Tap again',
         clearConfirmHint: 'Local storage and caches are cleared. Your server account stays.',
-        footer: 'A free, non-profit project — no ads, no tracking',
       };
 
   return (
@@ -93,7 +85,7 @@ export default async function SettingsPage() {
       </div>
       <SettingsClient
         labels={labels}
-        version={appVersion()}
+        version={APP_VERSION}
         notificationSummary={
           ar ? 'أذكار الصباح والمساء، قبل النوم، وكل صلاة' : 'Morning and evening adhkar, bedtime, and every prayer'
         }

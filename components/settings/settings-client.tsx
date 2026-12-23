@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import {
-  Bell, Check, ChevronLeft, Info, Lock, Palette, Share2, ShieldCheck, Smartphone, Star, Trash2, Type, User,
+  Bell, Check, ChevronLeft, Info, Lock, Mail, Palette, Share2, Smartphone, Star, Trash2, Type, User,
 } from 'lucide-react';
 
 type Labels = Record<string, string>;
@@ -70,22 +70,24 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export function SettingsClient({ labels, version, notificationSummary }: { labels: Labels; version: string; notificationSummary: string }) {
-  const [theme, setTheme] = React.useState<'light' | 'dark'>('dark');
+  const [theme, setTheme] = React.useState<'light' | 'dark' | 'auto'>('dark');
   const [scale, setScale] = React.useState(100);
   const [confirming, setConfirming] = React.useState(0);
   const [cleared, setCleared] = React.useState(false);
   const [shared, setShared] = React.useState(false);
 
   React.useEffect(() => {
-    setTheme(read('naja-theme') === 'light' ? 'light' : 'dark');
+    const storedTheme = read('naja-theme');
+    setTheme(storedTheme === 'light' || storedTheme === 'auto' ? storedTheme : 'dark');
     const stored = Number(read('naja-text-scale'));
     setScale(TEXT_STEPS.includes(stored) ? stored : 100);
   }, []);
 
-  const applyTheme = (next: 'light' | 'dark') => {
+  const applyTheme = (next: 'light' | 'dark' | 'auto') => {
     setTheme(next);
     write('naja-theme', next);
-    document.documentElement.classList.toggle('dark', next === 'dark');
+    const dark = next === 'auto' ? window.matchMedia('(prefers-color-scheme: dark)').matches : next === 'dark';
+    document.documentElement.classList.toggle('dark', dark);
   };
 
   const applyScale = (next: number) => {
@@ -138,14 +140,14 @@ export function SettingsClient({ labels, version, notificationSummary }: { label
       <Section title={labels.appearance}>
         <Row icon={<Palette className="size-4" />} title={labels.theme} hint={theme === 'dark' ? labels.dark : labels.light}>
           <div className="flex overflow-hidden rounded-xl border border-border">
-            {(['light', 'dark'] as const).map((option) => (
+            {(['auto', 'light', 'dark'] as const).map((option) => (
               <button
                 key={option}
                 type="button"
                 onClick={() => applyTheme(option)}
-                className={`px-3 py-1.5 text-xs ${theme === option ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'}`}
+                className={`px-2.5 py-1.5 text-xs ${theme === option ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'}`}
               >
-                {option === 'dark' ? labels.dark : labels.light}
+                {option === 'auto' ? labels.auto : option === 'dark' ? labels.dark : labels.light}
               </button>
             ))}
           </div>
@@ -216,6 +218,17 @@ export function SettingsClient({ labels, version, notificationSummary }: { label
           <span className="text-xs text-muted-foreground">{labels.soon}</span>
         </Row>
 
+        <a href="mailto:abdalla.elnagar.dev@gmail.com" className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start">
+          <span className="flex min-w-0 items-center gap-3">
+            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-muted/60 text-accent-ink"><Mail className="size-4" /></span>
+            <span className="min-w-0">
+              <span className="block text-sm font-medium">{labels.contact}</span>
+              <span className="block truncate text-xs text-muted-foreground">abdalla.elnagar.dev@gmail.com</span>
+            </span>
+          </span>
+          <ChevronLeft className="size-4 shrink-0 text-muted-foreground" />
+        </a>
+
         <Row icon={<User className="size-4" />} title={labels.developer} hint={labels.developerHint}>
           <a href="/about#developer" className="text-xs text-accent-ink underline underline-offset-4">{labels.open}</a>
         </Row>
@@ -236,12 +249,11 @@ export function SettingsClient({ labels, version, notificationSummary }: { label
         </Row>
       </Section>
 
-      <footer className="flex flex-col items-center gap-2 pb-2 text-center text-xs text-muted-foreground">
-        <p className="flex items-center gap-1.5">
-          <ShieldCheck className="size-3.5 text-accent-ink" />
-          {labels.footer}
-        </p>
-        <p className="numerals-ltr">© 2026 NAJA</p>
+      <footer className="flex items-center justify-center gap-2 pb-2 text-center text-xs text-muted-foreground">
+        <span>نَجا</span>
+        <span aria-hidden>·</span>
+        <span className="numerals-ltr">© 2026</span>
+        <span aria-hidden>·</span>
         <span className="numerals-ltr rounded-full border border-border px-2.5 py-0.5">{version}</span>
       </footer>
     </div>

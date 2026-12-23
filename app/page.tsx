@@ -182,14 +182,11 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      <p className="px-1 pt-1 text-center text-[11px] leading-5 text-muted-foreground">
-        {ar ? 'المحتوى منقول حرفيًا من ' : 'Content reproduced verbatim from '}
-        {source.name}
-        {' · '}
+      <p className="flex items-center justify-center gap-2 px-1 pt-1 text-center text-[11px] leading-5 text-muted-foreground">
         <a href="/licenses" className="underline underline-offset-4">
-          {ar ? 'المصادر والترخيص' : 'Sources and licence'}
+          {ar ? 'المصادر والتراخيص' : 'Sources and licences'}
         </a>
-        {' · '}
+        <span aria-hidden>·</span>
         <a href="/download" className="underline underline-offset-4">
           {ar ? 'تطبيق الأندرويد' : 'Android app'}
         </a>

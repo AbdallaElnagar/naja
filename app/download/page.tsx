@@ -23,7 +23,7 @@ export default function DownloadPage() {
     <main className="mx-auto w-full max-w-2xl px-4 pb-32 pt-10">
       <h1 className="text-2xl font-bold">تطبيق نَجا للأندرويد</h1>
       <p className="mt-2 text-sm opacity-70">
-        نفس الموقع، بس كتطبيق على الموبايل، ومعاه ويدجت الصلاة على الشاشة الرئيسية. التطبيق مجاني، بدون إعلانات، وبدون أي تتبّع.
+        نفس الموقع، بس كتطبيق على الموبايل، ومعاه ويدجت الصلاة على الشاشة الرئيسية.
       </p>
 
       <div className="mt-6 rounded-2xl border border-emerald-900/10 bg-white/60 p-5 dark:border-white/10 dark:bg-white/5">

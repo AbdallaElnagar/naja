@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
 import { Settings } from 'lucide-react';
+import { APP_VERSION } from '@/lib/version';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { SiteNav } from '@/components/layout/site-nav';
 import { BottomTabs } from '@/components/layout/bottom-tabs';
@@ -63,7 +64,7 @@ try {
 const themeInit = `
 try {
   var stored = localStorage.getItem('naja-theme');
-  var dark = stored === 'light' ? false : true;
+  var dark = stored === 'light' ? false : stored === 'auto' ? window.matchMedia('(prefers-color-scheme: dark)').matches : true;
   if (dark) document.documentElement.classList.add('dark');
 } catch (e) {}
 `;
@@ -141,8 +142,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <main id="main" className="mx-auto w-full max-w-5xl px-4 pb-28 pt-5 md:pb-10 md:pt-8">
           {children}
         </main>
-        <footer className="mx-auto w-full max-w-5xl px-4 pb-24 pt-4 text-xs text-muted-foreground md:pb-10">
-          <p>نَجا — {t['brand.tagline']}</p>
+        <footer className="mx-auto flex w-full max-w-5xl items-center justify-center gap-2 px-4 pb-24 pt-4 text-xs text-muted-foreground md:pb-10">
+          <span>نَجا</span>
+          <span aria-hidden>·</span>
+          <span className="numerals-ltr">© 2026</span>
+          <span aria-hidden>·</span>
+          <span className="numerals-ltr">{APP_VERSION}</span>
         </footer>
         <BottomTabs locale={locale} />
       </body>
