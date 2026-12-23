@@ -17,6 +17,8 @@ export type Prefs = {
 export type Due = { kind: string; dedupe: string; title: string; body: string; url: string };
 
 const PRAYER_KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
+/** How late a notification may still go out; the cron runs every minute. */
+const WINDOW_MS = 120_000;
 const PRAYER_NAMES: Record<string, string> = {
   fajr: 'الفجر',
   dhuhr: 'الظهر',
@@ -102,17 +104,35 @@ export function dueFor(user: UserRow, now: Date): Due[] {
     for (const key of PRAYER_KEYS) {
       const entry = times.list.find((item) => item.key === key);
       if (!entry) continue;
-      const at = new Date(entry.time.getTime() - (prefs.adhan_lead_minutes || 0) * 60_000);
-      const delta = now.getTime() - at.getTime();
-      if (delta < 0 || delta >= 5 * 60_000) continue;
-      if (prefs.quiet_hours && inQuietWindow(local.minutes)) continue;
-      out.push({
-        kind: 'adhan',
-        dedupe: `adhan:${key}:${local.day}`,
-        title: `صلاة ${PRAYER_NAMES[key]}`,
-        body: `حان وقت صلاة ${PRAYER_NAMES[key]} في ${prefs.timezone === 'Africa/Cairo' ? 'القاهرة' : 'مكانك'}.`,
-        url: '/prayer-times',
-      });
+      const name = PRAYER_NAMES[key];
+      const lead = prefs.adhan_lead_minutes || 0;
+
+      // One reminder before the time (when the user asked for one) and one at the
+      // time itself. Two separate dedupe keys: each fires once a day.
+      if (lead > 0) {
+        const at = new Date(entry.time.getTime() - lead * 60_000);
+        const delta = now.getTime() - at.getTime();
+        if (delta >= 0 && delta < WINDOW_MS && !(prefs.quiet_hours && inQuietWindow(local.minutes))) {
+          out.push({
+            kind: 'adhan-soon',
+            dedupe: `adhan-soon:${key}:${local.day}`,
+            title: `باقي ${lead} دقيقة على صلاة ${name}`,
+            body: 'استعد، حي على الصلاة.',
+            url: '/prayer-times',
+          });
+        }
+      }
+
+      const delta = now.getTime() - entry.time.getTime();
+      if (delta >= 0 && delta < WINDOW_MS && !(prefs.quiet_hours && inQuietWindow(local.minutes))) {
+        out.push({
+          kind: 'adhan',
+          dedupe: `adhan:${key}:${local.day}`,
+          title: `حان الآن موعد صلاة ${name}`,
+          body: 'حي على الصلاة.. تقبل الله طاعتكم.',
+          url: '/prayer-times',
+        });
+      }
     }
   }
 
