@@ -145,7 +145,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <footer className="mx-auto flex w-full max-w-5xl items-center justify-center gap-2 px-4 pb-24 pt-4 text-xs text-muted-foreground md:pb-10">
           <span>نَجا</span>
           <span aria-hidden>·</span>
-          <span className="numerals-ltr">© 2026</span>
+          <span className="numerals-ltr">© {new Date().getFullYear()}</span>
           <span aria-hidden>·</span>
           <span className="numerals-ltr">{APP_VERSION}</span>
         </footer>

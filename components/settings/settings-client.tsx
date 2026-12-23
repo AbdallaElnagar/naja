@@ -252,7 +252,7 @@ export function SettingsClient({ labels, version, notificationSummary }: { label
       <footer className="flex items-center justify-center gap-2 pb-2 text-center text-xs text-muted-foreground">
         <span>نَجا</span>
         <span aria-hidden>·</span>
-        <span className="numerals-ltr">© 2026</span>
+        <span className="numerals-ltr">© {new Date().getFullYear()}</span>
         <span aria-hidden>·</span>
         <span className="numerals-ltr rounded-full border border-border px-2.5 py-0.5">{version}</span>
       </footer>

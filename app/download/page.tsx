@@ -1,62 +1,125 @@
 import type { Metadata } from 'next';
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import path from 'node:path';
+import { getLocale } from '@/lib/i18n';
 
-export const metadata: Metadata = {
-  title: 'تطبيق الأندرويد',
-  description: 'نزّل تطبيق نَجا للأندرويد: ويدجت الصلاة على الشاشة الرئيسية، ويعمل بدون إنترنت.',
-};
+export const metadata: Metadata = { title: 'تطبيق الأندرويد' };
+export const dynamic = 'force-dynamic';
 
-const APK = '/download/naja-2.0.1.apk';
-const VERSION = '2.0.1';
-const SIZE_MB = '1.8';
-const RELEASED = '23 ديسمبر 2026';
-const SHA256 = 'ab5bf426bd34fb73d34ab9a4f21f89f04e2ead712f2d0047da4ef79e83d171c3';
+type Build = { file: string; version: string; bytes: number; sha256: string; released: Date };
 
-const STEPS = [
-  'اضغط زر التنزيل من الموبايل نفسه، وافتح الملف بعد ما ينزل.',
-  'لو ظهرت رسالة «التثبيت من مصادر غير معروفة»، اضغط «الإعدادات» واسمح للمتصفح بالتثبيت، وبعدها ارجع واضغط «تثبيت».',
-  'افتح التطبيق مرة واحدة، وبعدها من الشاشة الرئيسية: اضغط مطوّل في مكان فاضي ← «الويدجت» ← اختار «نَجا».',
-  'الويدجت بيوريك الصلاة الجاية والعدّاد، وبيتحدّث لوحده مع تغيير الوقت أو إعادة تشغيل الموبايل.',
-];
+/**
+ * Everything shown here is read from the file itself: the version from its name,
+ * the size and the hash from its bytes, the date from its timestamp. A number
+ * typed by hand goes stale the moment a new build lands.
+ */
+function latestBuild(): Build | null {
+  const dir = path.join(process.cwd(), 'public', 'download');
+  let files: string[] = [];
+  try {
+    files = readdirSync(dir).filter((name) => name.endsWith('.apk'));
+  } catch {
+    return null;
+  }
+  if (!files.length) return null;
 
-export default function DownloadPage() {
+  const builds = files.map((file) => {
+    const full = path.join(dir, file);
+    const bytes = readFileSync(full);
+    return {
+      file,
+      version: file.replace(/^naja-/, '').replace(/\.apk$/, ''),
+      bytes: statSync(full).size,
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+      released: statSync(full).mtime,
+    };
+  });
+
+  builds.sort((a, b) => b.released.getTime() - a.released.getTime());
+  return builds[0];
+}
+
+export default async function DownloadPage() {
+  const locale = await getLocale();
+  const ar = locale === 'ar';
+  const build = latestBuild();
+
+  if (!build) {
+    return (
+      <main className="mx-auto w-full max-w-2xl px-4 pb-32 pt-10">
+        <h1 className="text-2xl font-bold">{ar ? 'تطبيق نَجا للأندرويد' : 'NAJA for Android'}</h1>
+        <p className="mt-3 text-sm text-muted-foreground">
+          {ar ? 'مفيش نسخة متاحة دلوقتي.' : 'No build is available right now.'}
+        </p>
+      </main>
+    );
+  }
+
+  const megabytes = (build.bytes / (1024 * 1024)).toFixed(1);
+  const released = new Intl.DateTimeFormat(ar ? 'ar-EG-u-nu-latn' : 'en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'Africa/Cairo',
+  }).format(build.released);
+
+  const steps = ar
+    ? [
+        'اضغط زر التنزيل من الموبايل نفسه، وافتح الملف بعد ما ينزل.',
+        'لو ظهرت رسالة «التثبيت من مصادر غير معروفة»، اضغط «الإعدادات» واسمح للمتصفح بالتثبيت، وبعدها ارجع واضغط «تثبيت».',
+        'افتح التطبيق مرة واحدة، وبعدها من الشاشة الرئيسية: اضغط مطوّل في مكان فاضي ← «الويدجت» ← اختار «نَجا».',
+        'الويدجت بيوريك الصلاة الجاية والعدّاد، وبيتحدّث لوحده مع تغيير الوقت أو إعادة تشغيل الموبايل.',
+      ]
+    : [
+        'Tap download on the phone itself, then open the file once it lands.',
+        'If Android asks about unknown sources, allow the browser to install, then come back and tap Install.',
+        'Open the app once, then long-press the home screen, choose Widgets, and pick NAJA.',
+        'The widget shows the next prayer and a live countdown, and updates itself on time changes and reboots.',
+      ];
+
   return (
     <main className="mx-auto w-full max-w-2xl px-4 pb-32 pt-10">
-      <h1 className="text-2xl font-bold">تطبيق نَجا للأندرويد</h1>
+      <h1 className="text-2xl font-bold">{ar ? 'تطبيق نَجا للأندرويد' : 'NAJA for Android'}</h1>
       <p className="mt-2 text-sm opacity-70">
-        نفس الموقع، بس كتطبيق على الموبايل، ومعاه ويدجت الصلاة على الشاشة الرئيسية.
+        {ar
+          ? 'نفس الموقع، بس كتطبيق على الموبايل، ومعاه ويدجت الصلاة على الشاشة الرئيسية.'
+          : 'The same site as a phone app, with the prayer widget on the home screen.'}
       </p>
 
       <div className="mt-6 rounded-2xl border border-emerald-900/10 bg-white/60 p-5 dark:border-white/10 dark:bg-white/5">
         <dl className="grid grid-cols-2 gap-3 text-sm">
-          <dt className="opacity-70">الإصدار</dt>
-          <dd className="font-mono">{VERSION}</dd>
-          <dt className="opacity-70">تاريخ الإصدار</dt>
-          <dd>{RELEASED}</dd>
-          <dt className="opacity-70">الحجم</dt>
-          <dd>{SIZE_MB} ميجابايت</dd>
-          <dt className="opacity-70">أقل إصدار أندرويد</dt>
-          <dd>6.0 (API 23)</dd>
+          <dt className="opacity-70">{ar ? 'الإصدار' : 'Version'}</dt>
+          <dd className="numerals-ltr font-mono">{build.version}</dd>
+          <dt className="opacity-70">{ar ? 'تاريخ الإصدار' : 'Released'}</dt>
+          <dd className="numerals-ltr">{released}</dd>
+          <dt className="opacity-70">{ar ? 'الحجم' : 'Size'}</dt>
+          <dd className="numerals-ltr">{megabytes} {ar ? 'ميجابايت' : 'MB'}</dd>
+          <dt className="opacity-70">{ar ? 'أقل إصدار أندرويد' : 'Minimum Android'}</dt>
+          <dd className="numerals-ltr">6.0 (API 23)</dd>
         </dl>
         <a
-          href={APK}
+          href={`/download/${build.file}`}
           download
           className="mt-5 block rounded-xl bg-emerald-700 px-5 py-3 text-center font-semibold text-white"
         >
-          تنزيل التطبيق ({SIZE_MB} ميجابايت)
+          {ar ? `تنزيل التطبيق (${megabytes} ميجابايت)` : `Download the app (${megabytes} MB)`}
         </a>
-        <p className="mt-3 break-all font-mono text-[11px] opacity-60">SHA-256: {SHA256}</p>
+        <p className="mt-3 break-all font-mono text-[11px] opacity-60">SHA-256: {build.sha256}</p>
       </div>
 
-      <h2 className="mt-8 text-lg font-bold">خطوات التثبيت</h2>
+      <h2 className="mt-8 text-lg font-bold">{ar ? 'خطوات التثبيت' : 'Install steps'}</h2>
       <ol className="mt-3 list-decimal space-y-2 pr-5 text-sm">
-        {STEPS.map((step) => (
+        {steps.map((step) => (
           <li key={step}>{step}</li>
         ))}
       </ol>
 
-      <h2 className="mt-8 text-lg font-bold">التحديثات</h2>
+      <h2 className="mt-8 text-lg font-bold">{ar ? 'التحديثات' : 'Updates'}</h2>
       <p className="mt-2 text-sm opacity-80">
-        التحديث بيتثبّت فوق النسخة القديمة من غير ما تمسح التطبيق أو الويدجت. لو نزّلت نسخة أحدث من هنا وثبّتها، بياناتك بتفضل زي ما هي.
+        {ar
+          ? 'التحديث بيتثبّت فوق النسخة القديمة من غير ما تمسح التطبيق أو الويدجت.'
+          : 'An update installs over the old version without removing the app or its widget.'}
       </p>
     </main>
   );
