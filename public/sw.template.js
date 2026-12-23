@@ -5,11 +5,34 @@
  * the app starts once and reports progress for. Downloaded recitations live in
  * their own cache and survive version changes.
  */
-const VERSION = 'naja-__BUILD__';
-const SHELL_CACHE = `${VERSION}-shell`;
-const PAGE_CACHE = `${VERSION}-pages`;
-const ASSET_CACHE = `${VERSION}-assets`;
+const BUILD = '__BUILD__';
+const VERSION = `naja-${BUILD}`;
+// Small, changes with every deploy: the 16 shell documents.
+const SHELL_CACHE = `naja-shell-${BUILD}`;
+// Pages read at runtime; rebuilt per deploy and cheap to throw away.
+const PAGE_CACHE = `naja-pages-${BUILD}`;
+// Hashed filenames never change, so one cache serves every build: an unchanged
+// file is never downloaded twice.
+const ASSET_CACHE = 'naja-assets-1';
 const MEDIA_CACHE = 'naja-media'; // kept across versions: a download is user data
+
+/**
+ * The library (604 mushaf pages, 114 surahs, the azkar text) is keyed to the
+ * content, not to the deploy: a release that does not touch the text keeps the
+ * same cache name and downloads nothing. Only a text change makes a new one.
+ */
+let LIBRARY_CACHE = null;
+async function libraryCache() {
+  if (LIBRARY_CACHE) return LIBRARY_CACHE;
+  try {
+    const response = await fetch('/library-version.json', { cache: 'no-store' });
+    const data = await response.json();
+    LIBRARY_CACHE = `naja-library-${String(data.hash).slice(0, 12)}`;
+  } catch {
+    LIBRARY_CACHE = 'naja-library-unknown';
+  }
+  return LIBRARY_CACHE;
+}
 
 const SHELL = [
   '/',
@@ -54,7 +77,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
-      const keep = new Set([SHELL_CACHE, PAGE_CACHE, ASSET_CACHE, MEDIA_CACHE]);
+      const keep = new Set([SHELL_CACHE, PAGE_CACHE, ASSET_CACHE, MEDIA_CACHE, await libraryCache()]);
       await Promise.all(keys.filter((key) => !keep.has(key)).map((key) => caches.delete(key)));
       await self.clients.claim();
       const clients = await self.clients.matchAll({ type: 'window' });
@@ -77,9 +100,9 @@ async function cacheFirst(request, cacheName) {
  * visit already carries the newest deploy. Falls back to the network when the
  * page was never stored, and to /offline when both are missing.
  */
-async function staleWhileRevalidate(request, cacheName, fallbackUrl) {
+async function staleWhileRevalidate(request, cacheName, fallbackUrl, preloaded) {
   const cache = await caches.open(cacheName);
-  const hit = await cache.match(request);
+  const hit = preloaded ?? (await cache.match(request));
   const network = fetch(request)
     .then((response) => {
       if (response.ok) cache.put(request, response.clone());
@@ -140,7 +163,12 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/api/me/') || url.pathname.startsWith('/api/push/') || url.pathname.startsWith('/api/notifications/')) return;
 
   if (request.mode === 'navigate') {
-    event.respondWith(staleWhileRevalidate(request, PAGE_CACHE, '/offline'));
+    event.respondWith((async () => {
+      const library = await libraryCache();
+      const stored = await caches.open(library);
+      const hit = await stored.match(request);
+      return staleWhileRevalidate(request, hit ? library : PAGE_CACHE, '/offline', hit);
+    })());
     return;
   }
 
@@ -164,7 +192,7 @@ self.addEventListener('message', (event) => {
   const client = event.source;
   event.waitUntil(
     (async () => {
-      const cache = await caches.open(PAGE_CACHE);
+      const cache = await caches.open(await libraryCache());
       const urls = [
         ...SHELL,
         ...Array.from({ length: 604 }, (_, index) => `/quran/page/${index + 1}`),
