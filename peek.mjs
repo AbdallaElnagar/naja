@@ -1,0 +1,17 @@
+import puppeteer from 'puppeteer-core';
+const browser = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', userDataDir: '/tmp/naja-profile', args: ['--no-sandbox'] });
+const page = await browser.newPage();
+await page.setViewport({ width: 360, height: 800, deviceScaleFactor: 1, isMobile: true });
+await page.goto('https://naja-ten.vercel.app/', { waitUntil: 'networkidle2', timeout: 60000 });
+await page.evaluate(() => navigator.serviceWorker.ready);
+await new Promise((r) => setTimeout(r, 2500));
+await page.setOfflineMode(true);
+await page.goto('https://naja-ten.vercel.app/azkar', { waitUntil: 'domcontentloaded', timeout: 25000 });
+await new Promise((r) => setTimeout(r, 1500));
+const t = await page.evaluate(() => ({ text: document.body.innerText, html: document.documentElement.outerHTML.length }));
+await page.goto('https://naja-ten.vercel.app/quran/2', { waitUntil: 'domcontentloaded', timeout: 25000 });
+await new Promise((r) => setTimeout(r, 1500));
+const q = await page.evaluate(() => ({ text: document.body.innerText.slice(0, 200), html: document.documentElement.outerHTML.length }));
+await page.setOfflineMode(false);
+console.log(JSON.stringify({ azkar: t, quran2: q }));
+await browser.close();

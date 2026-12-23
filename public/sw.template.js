@@ -61,17 +61,23 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(SHELL_CACHE);
-      // One miss must not fail the whole install.
-      await Promise.all(
-        SHELL.map(async (url) => {
-          try {
-            const response = await fetch(url, { cache: 'reload' });
-            if (response.ok) await cache.put(url, response);
-          } catch {
-            /* retried on the next install */
-          }
-        }),
-      );
+      // One miss must not fail the whole install, and a miss is retried once:
+      // a slow first load used to leave most of the shell unstored.
+      const fill = async (url) => {
+        try {
+          if (await cache.match(url, { ignoreVary: true })) return;
+          const response = await fetch(url, { cache: 'reload' });
+          if (response.ok) await cache.put(url, response);
+        } catch {
+          /* retried below */
+        }
+      };
+      await Promise.all(SHELL.map(fill));
+      const missing = [];
+      for (const url of SHELL) {
+        if (!(await cache.match(url, { ignoreVary: true }))) missing.push(url);
+      }
+      await Promise.all(missing.map(fill));
     })(),
   );
 });
