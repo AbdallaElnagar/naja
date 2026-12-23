@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
+import { Settings } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { SiteNav } from '@/components/layout/site-nav';
 import { BottomTabs } from '@/components/layout/bottom-tabs';
@@ -52,6 +53,13 @@ export const viewport: Viewport = {
 // Dark is the default look; the switch keeps light one tap away and the choice
 // is remembered per device. Both themes come from the same tokens, so no page
 // has a light and a dark copy.
+const scaleInit = `
+try {
+  var step = localStorage.getItem('naja-text-scale');
+  if (step && step !== '100') document.documentElement.style.fontSize = step + '%';
+} catch (e) {}
+`;
+
 const themeInit = `
 try {
   var stored = localStorage.getItem('naja-theme');
@@ -85,6 +93,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+        <script dangerouslySetInnerHTML={{ __html: scaleInit }} />
       </head>
       <body className="min-h-dvh antialiased">
         <a
@@ -105,6 +114,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </div>
               <LocaleToggle locale={locale} label={t['nav.switchLanguage']} />
               <ThemeToggle label={t['nav.toggleTheme']} />
+              <a
+                href="/settings"
+                aria-label={locale === 'ar' ? 'الإعدادات' : 'Settings'}
+                className="grid size-9 shrink-0 place-items-center rounded-xl text-muted-foreground hover:text-foreground"
+              >
+                <Settings className="size-4" />
+              </a>
             </div>
           </div>
         </header>

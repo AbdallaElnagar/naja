@@ -1,0 +1,249 @@
+'use client';
+
+import * as React from 'react';
+import {
+  Bell, Check, ChevronLeft, Info, Lock, Palette, Share2, ShieldCheck, Smartphone, Star, Trash2, Type, User,
+} from 'lucide-react';
+
+type Labels = Record<string, string>;
+
+const TEXT_STEPS = [90, 100, 110, 120, 130];
+
+function read(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function write(key: string, value: string) {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    /* private mode */
+  }
+}
+
+/** One row: icon, title, optional hint, and a control on the far side. */
+function Row({
+  icon, title, hint, children, onClick, tone,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  hint?: string;
+  children?: React.ReactNode;
+  onClick?: () => void;
+  tone?: 'danger';
+}) {
+  const body = (
+    <>
+      <span className="flex min-w-0 items-center gap-3">
+        <span className={`grid size-8 shrink-0 place-items-center rounded-xl bg-muted/60 ${tone === 'danger' ? 'text-red-400' : 'text-accent-ink'}`}>
+          {icon}
+        </span>
+        <span className="min-w-0">
+          <span className={`block truncate text-sm font-medium ${tone === 'danger' ? 'text-red-400' : ''}`}>{title}</span>
+          {hint ? <span className="block text-xs text-muted-foreground">{hint}</span> : null}
+        </span>
+      </span>
+      <span className="flex shrink-0 items-center gap-2">{children}</span>
+    </>
+  );
+  if (onClick) {
+    return (
+      <button type="button" onClick={onClick} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start">
+        {body}
+      </button>
+    );
+  }
+  return <div className="flex w-full items-center justify-between gap-3 px-4 py-3">{body}</div>;
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-2">
+      <h2 className="px-1 text-xs font-medium text-muted-foreground">{title}</h2>
+      <div className="divide-y divide-border/70 overflow-hidden rounded-2xl border border-border/70 bg-card/60">{children}</div>
+    </section>
+  );
+}
+
+export function SettingsClient({ labels, version, notificationSummary }: { labels: Labels; version: string; notificationSummary: string }) {
+  const [theme, setTheme] = React.useState<'light' | 'dark'>('dark');
+  const [scale, setScale] = React.useState(100);
+  const [confirming, setConfirming] = React.useState(0);
+  const [cleared, setCleared] = React.useState(false);
+  const [shared, setShared] = React.useState(false);
+
+  React.useEffect(() => {
+    setTheme(read('naja-theme') === 'light' ? 'light' : 'dark');
+    const stored = Number(read('naja-text-scale'));
+    setScale(TEXT_STEPS.includes(stored) ? stored : 100);
+  }, []);
+
+  const applyTheme = (next: 'light' | 'dark') => {
+    setTheme(next);
+    write('naja-theme', next);
+    document.documentElement.classList.toggle('dark', next === 'dark');
+  };
+
+  const applyScale = (next: number) => {
+    setScale(next);
+    write('naja-text-scale', String(next));
+    document.documentElement.style.fontSize = next === 100 ? '' : `${next}%`;
+  };
+
+  const share = async () => {
+    const url = window.location.origin;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: labels.shareTitle, url });
+      } else {
+        await navigator.clipboard.writeText(url);
+      }
+      setShared(true);
+      window.setTimeout(() => setShared(false), 2000);
+    } catch {
+      /* the user dismissed the share sheet */
+    }
+  };
+
+  const clearAll = async () => {
+    if (confirming === 0) {
+      setConfirming(1);
+      return;
+    }
+    try {
+      window.localStorage.clear();
+      window.sessionStorage.clear();
+    } catch {
+      /* ignore */
+    }
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((key) => caches.delete(key)));
+      }
+    } catch {
+      /* ignore */
+    }
+    setConfirming(0);
+    setCleared(true);
+    window.setTimeout(() => window.location.reload(), 900);
+  };
+
+  return (
+    <div className="flex flex-col gap-6">
+      <Section title={labels.appearance}>
+        <Row icon={<Palette className="size-4" />} title={labels.theme} hint={theme === 'dark' ? labels.dark : labels.light}>
+          <div className="flex overflow-hidden rounded-xl border border-border">
+            {(['light', 'dark'] as const).map((option) => (
+              <button
+                key={option}
+                type="button"
+                onClick={() => applyTheme(option)}
+                className={`px-3 py-1.5 text-xs ${theme === option ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'}`}
+              >
+                {option === 'dark' ? labels.dark : labels.light}
+              </button>
+            ))}
+          </div>
+        </Row>
+
+        <Row icon={<Type className="size-4" />} title={labels.textSize} hint={`${scale}%`}>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              aria-label={labels.smaller}
+              onClick={() => applyScale(TEXT_STEPS[Math.max(0, TEXT_STEPS.indexOf(scale) - 1)])}
+              className="grid size-8 place-items-center rounded-lg border border-border text-sm"
+            >
+              −
+            </button>
+            <button
+              type="button"
+              aria-label={labels.bigger}
+              onClick={() => applyScale(TEXT_STEPS[Math.min(TEXT_STEPS.length - 1, TEXT_STEPS.indexOf(scale) + 1)])}
+              className="grid size-8 place-items-center rounded-lg border border-border text-sm"
+            >
+              +
+            </button>
+          </div>
+        </Row>
+
+        <Row icon={<Smartphone className="size-4" />} title={labels.latinNumbers} hint={labels.latinNumbersHint}>
+          <span className="flex items-center gap-1.5 rounded-full bg-muted/60 px-2.5 py-1 text-xs text-muted-foreground">
+            <Check className="size-3.5 text-accent-ink" />
+            {labels.alwaysOn}
+          </span>
+        </Row>
+      </Section>
+
+      <Section title={labels.notifications}>
+        <a href="/notifications" className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start">
+          <span className="flex min-w-0 items-center gap-3">
+            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-muted/60 text-accent-ink">
+              <Bell className="size-4" />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-sm font-medium">{labels.notificationSettings}</span>
+              <span className="block truncate text-xs text-muted-foreground">{notificationSummary}</span>
+            </span>
+          </span>
+          <ChevronLeft className="size-4 shrink-0 text-muted-foreground" />
+        </a>
+      </Section>
+
+      <Section title={labels.aboutApp}>
+        <a href="/about" className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start">
+          <span className="flex min-w-0 items-center gap-3">
+            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-muted/60 text-accent-ink"><Info className="size-4" /></span>
+            <span className="text-sm font-medium">{labels.appInfo}</span>
+          </span>
+          <ChevronLeft className="size-4 shrink-0 text-muted-foreground" />
+        </a>
+
+        <a href="/privacy" className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start">
+          <span className="flex min-w-0 items-center gap-3">
+            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-muted/60 text-accent-ink"><Lock className="size-4" /></span>
+            <span className="text-sm font-medium">{labels.privacy}</span>
+          </span>
+          <ChevronLeft className="size-4 shrink-0 text-muted-foreground" />
+        </a>
+
+        <Row icon={<Star className="size-4" />} title={labels.rate} hint={labels.rateHint}>
+          <span className="text-xs text-muted-foreground">{labels.soon}</span>
+        </Row>
+
+        <Row icon={<User className="size-4" />} title={labels.developer} hint={labels.developerHint}>
+          <a href="/about#developer" className="text-xs text-accent-ink underline underline-offset-4">{labels.open}</a>
+        </Row>
+
+        <Row icon={<Share2 className="size-4" />} title={labels.share} onClick={share}>
+          <span className="text-xs text-muted-foreground">{shared ? labels.copied : ''}</span>
+          <ChevronLeft className="size-4 text-muted-foreground" />
+        </Row>
+
+        <Row
+          icon={<Trash2 className="size-4" />}
+          title={confirming === 1 ? labels.clearConfirm : labels.clearAll}
+          hint={confirming === 1 ? labels.clearConfirmHint : labels.clearAllHint}
+          onClick={clearAll}
+          tone="danger"
+        >
+          {cleared ? <Check className="size-4 text-accent-ink" /> : null}
+        </Row>
+      </Section>
+
+      <footer className="flex flex-col items-center gap-2 pb-2 text-center text-xs text-muted-foreground">
+        <p className="flex items-center gap-1.5">
+          <ShieldCheck className="size-3.5 text-accent-ink" />
+          {labels.footer}
+        </p>
+        <p className="numerals-ltr">© 2026 NAJA</p>
+        <span className="numerals-ltr rounded-full border border-border px-2.5 py-0.5">{version}</span>
+      </footer>
+    </div>
+  );
+}
