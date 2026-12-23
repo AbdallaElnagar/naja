@@ -34,4 +34,27 @@ if (/const (SIZE|VERSION|SHA256|RELEASED)\s*=/.test(page)) {
   process.exit(1);
 }
 
-console.log(`download ok: ${file} — ${(bytes.length / 1048576).toFixed(1)} MB — ${sha.slice(0, 12)}…`);
+// The date comes from git through scripts/release-date.mjs. Guard the range so a
+// stale generated file or a bad clock cannot put a wrong date in front of users.
+const generated = readFileSync(path.join(root, 'lib', 'release-date.generated.ts'), 'utf8');
+const released = generated.match(/APP_RELEASED = '(\d{4}-\d{2}-\d{2})'/)?.[1];
+if (!released) {
+  console.error('lib/release-date.generated.ts has no APP_RELEASED date — run scripts/release-date.mjs');
+  process.exit(1);
+}
+const today = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Africa/Cairo',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+}).format(new Date());
+if (released > today) {
+  console.error(`release date ${released} is in the future (today is ${today})`);
+  process.exit(1);
+}
+if (released < '2025-01-01') {
+  console.error(`release date ${released} is before 2025 — that is not a real release date`);
+  process.exit(1);
+}
+
+console.log(`download ok: ${file} — ${(bytes.length / 1048576).toFixed(1)} MB — ${sha.slice(0, 12)}… — ${released}`);

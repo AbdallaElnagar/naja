@@ -1,18 +1,21 @@
 import type { Metadata } from 'next';
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { getLocale } from '@/lib/i18n';
+import { APP_RELEASED } from '@/lib/release-date.generated';
 
 export const metadata: Metadata = { title: 'تطبيق الأندرويد' };
 export const dynamic = 'force-dynamic';
 
-type Build = { file: string; version: string; bytes: number; sha256: string; released: Date };
+type Build = { file: string; version: string; bytes: number; sha256: string; released: string };
 
 /**
- * Everything shown here is read from the file itself: the version from its name,
- * the size and the hash from its bytes, the date from its timestamp. A number
- * typed by hand goes stale the moment a new build lands.
+ * Everything shown here is read from the artifact or from git: the version from
+ * the file's name, the size and the hash from its bytes, the release date from
+ * the commit that put the file in the repo (scripts/release-date.mjs). A number
+ * typed by hand goes stale the moment a new build lands, and a file timestamp
+ * is whatever the host stamped on the copy.
  */
 function latestBuild(): Build | null {
   const dir = path.join(process.cwd(), 'public', 'download');
@@ -30,13 +33,18 @@ function latestBuild(): Build | null {
     return {
       file,
       version: file.replace(/^naja-/, '').replace(/\.apk$/, ''),
-      bytes: statSync(full).size,
+      bytes: bytes.length,
       sha256: createHash('sha256').update(bytes).digest('hex'),
-      released: statSync(full).mtime,
+      released: APP_RELEASED,
     };
   });
 
-  builds.sort((a, b) => b.released.getTime() - a.released.getTime());
+  const rank = (v: string) => v.split('.').map((n) => Number.parseInt(n, 10) || 0);
+  builds.sort((a, b) => {
+    const [x, y] = [rank(a.version), rank(b.version)];
+    for (let i = 0; i < 3; i += 1) if (x[i] !== y[i]) return y[i] - x[i];
+    return 0;
+  });
   return builds[0];
 }
 
@@ -62,7 +70,7 @@ export default async function DownloadPage() {
     month: 'long',
     year: 'numeric',
     timeZone: 'Africa/Cairo',
-  }).format(build.released);
+  }).format(new Date(`${build.released}T12:00:00Z`));
 
   const steps = ar
     ? [

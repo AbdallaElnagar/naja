@@ -4,9 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "predev": "node scripts/generate-sw.mjs",
+    "predev": "node scripts/generate-sw.mjs && node scripts/release-date.mjs",
     "build": "next build",
-    "prebuild": "node scripts/generate-sw.mjs && node scripts/check-download.mjs",
+    "prebuild": "node scripts/generate-sw.mjs && node scripts/release-date.mjs && node scripts/check-download.mjs",
     "start": "next start",
     "lint": "next lint",
     "db:validate": "node scripts/validate-schema.mjs",
