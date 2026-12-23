@@ -31,6 +31,20 @@ public final class WidgetRenderer {
   private WidgetRenderer() {}
 
   public static void update(Context context, AppWidgetManager manager, int widgetId) {
+    try {
+      draw(context, manager, widgetId);
+    } catch (Throwable error) {
+      // Never leave a blank widget: fall back to the compact layout with what we know.
+      RemoteViews fallback = new RemoteViews(context.getPackageName(), R.layout.prayer_widget_small);
+      fallback.setTextViewText(R.id.widget_city, Prefs.city(context));
+      fallback.setTextViewText(R.id.next_name, context.getString(R.string.widget_title));
+      fallback.setTextViewText(R.id.countdown, "--:--");
+      fallback.setTextViewText(R.id.next_label, context.getString(R.string.set_city));
+      manager.updateAppWidget(widgetId, fallback);
+    }
+  }
+
+  private static void draw(Context context, AppWidgetManager manager, int widgetId) {
     int layout = layoutFor(manager, widgetId);
     boolean full = layout == R.layout.prayer_widget;
     boolean medium = layout == R.layout.prayer_widget_medium;
