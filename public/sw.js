@@ -5,7 +5,7 @@
  * the app starts once and reports progress for. Downloaded recitations live in
  * their own cache and survive version changes.
  */
-const BUILD = 'mxzwh5ha';
+const BUILD = 'mxzwosx9';
 const VERSION = `naja-${BUILD}`;
 // Small, changes with every deploy: the 16 shell documents.
 const SHELL_CACHE = `naja-shell-${BUILD}`;
@@ -114,6 +114,9 @@ async function staleWhileRevalidate(request, cacheName, fallbackUrl, preloaded) 
   const hit = preloaded ?? (await cache.match(request));
   const network = fetch(request)
     .then((response) => {
+      // A navigation that was redirected (sign-in gate, trailing slash) must be
+      // handed back as a redirect: Chrome refuses a followed redirect here.
+      if (response.redirected) return Response.redirect(response.url, 302);
       if (response.ok) cache.put(request, response.clone());
       return response;
     })
