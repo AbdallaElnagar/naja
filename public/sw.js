@@ -5,7 +5,7 @@
  * the app starts once and reports progress for. Downloaded recitations live in
  * their own cache and survive version changes.
  */
-const BUILD = 'my16stu3';
+const BUILD = 'my17vpuz';
 const VERSION = `naja-${BUILD}`;
 // Small, changes with every deploy: the 16 shell documents.
 const SHELL_CACHE = `naja-shell-${BUILD}`;

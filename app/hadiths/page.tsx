@@ -24,7 +24,7 @@ export default async function HadithsPage() {
               <CardContent className="flex h-full flex-col justify-between gap-2 pt-5">
                 <span className="text-sm font-medium leading-6">{category.title}</span>
                 <span className="numerals-ltr text-[11px] text-muted-foreground">
-                  {formatNumber(category.count)}
+                  {formatNumber(category.total)}
                 </span>
               </CardContent>
             </Card>

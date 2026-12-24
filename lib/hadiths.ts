@@ -19,7 +19,7 @@ export type Hadith = {
   words: string | null;
 };
 
-export type HadithCategory = { id: number; title: string; parent: number; count: number };
+export type HadithCategory = { id: number; title: string; parent: number; count: number; total: number };
 
 export type HadithIndex = {
   source: string;
@@ -51,8 +51,8 @@ export function hadithChildren(id: number): HadithCategory[] {
 /** Only categories that actually carry hadiths are offered, so no page is empty. */
 export function hadithRoots(): HadithCategory[] {
   return hadithIndex()
-    .categories.filter((category) => category.parent === 0 && category.count > 0)
-    .sort((a, b) => b.count - a.count);
+    .categories.filter((category) => category.parent === 0 && category.total > 0)
+    .sort((a, b) => b.total - a.total);
 }
 
 export function hadithRows(categoryId: number): Hadith[] {

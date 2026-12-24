@@ -74,7 +74,10 @@ writeFileSync(
         id: category.id,
         title: category.title,
         parent: category.parent_id,
+        // count: hadiths linked to this category itself; total: the number the
+        // source publishes for the whole branch, which is what a root shows.
         count: (byCategory.get(category.id) ?? []).length,
+        total: category.num ?? 0,
       })),
     },
     null,
