@@ -183,7 +183,30 @@ function readMethod(): string {
   }
 }
 
-/** Every channel is created with its own sound, once, before anything is scheduled. */
+/** Creates one channel with its own sound and importance. */
+async function createOne(
+  LocalNotifications: Awaited<ReturnType<typeof localNotifications>>,
+  key: ChannelKey,
+): Promise<void> {
+  const channel = CHANNELS[key];
+  await LocalNotifications.createChannel({
+    id: channel.id,
+    name: channel.nameAr,
+    description: channel.descriptionAr,
+    importance: key === 'adhan' ? 5 : 4,
+    visibility: 1,
+    sound: channel.sound,
+    vibration: true,
+  });
+}
+
+/**
+ * Every channel is created with its own sound, before anything is scheduled.
+ *
+ * Creating a channel needs no notification permission, so this runs on every app
+ * start whatever the user has switched on — otherwise a channel that was never
+ * needed yet does not exist, and an alert scheduled onto it is dropped silently.
+ */
 export async function ensureChannels(): Promise<void> {
   const LocalNotifications = await localNotifications();
   for (const key of Object.keys(CHANNELS) as ChannelKey[]) {
@@ -196,15 +219,20 @@ export async function ensureChannels(): Promise<void> {
     } catch {
       /* no bridge answer: createChannel below still runs */
     }
-    await LocalNotifications.createChannel({
-      id: channel.id,
-      name: channel.nameAr,
-      description: channel.descriptionAr,
-      importance: key === 'adhan' ? 5 : 4,
-      visibility: 1,
-      sound: channel.sound,
-      vibration: true,
-    });
+    await createOne(LocalNotifications, key);
+  }
+}
+
+/** Deletes and recreates every channel, so a wrong-importance channel is rebuilt now. */
+export async function recreateChannels(): Promise<void> {
+  const LocalNotifications = await localNotifications();
+  for (const key of Object.keys(CHANNELS) as ChannelKey[]) {
+    try {
+      await resetChannel(CHANNELS[key].id);
+    } catch {
+      /* it may not exist */
+    }
+    await createOne(LocalNotifications, key);
   }
 }
 
