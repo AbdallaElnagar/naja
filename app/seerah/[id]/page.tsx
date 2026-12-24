@@ -21,16 +21,32 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
  * added, removed or reordered — only the line breaks change.
  */
 function paragraphs(text: string): string[] {
-  const sentences = text.split(/(?<=[.؟!])\s+/);
+  const LIMIT = 420;
   const out: string[] = [];
   let current = '';
-  for (const sentence of sentences) {
-    if (current && current.length + sentence.length > 420) {
-      out.push(current.trim());
-      current = '';
+
+  // A sentence longer than the limit is cut at a comma, else at a space: the
+  // printed page breaks are not in the digital text, and a twelve-line wall is
+  // not something anyone reads on a phone.
+  const push = (piece: string) => {
+    let rest = piece.trim();
+    while (rest.length > LIMIT) {
+      const comma = rest.lastIndexOf('، ', LIMIT);
+      const space = rest.lastIndexOf(' ', LIMIT);
+      const cut = comma > LIMIT * 0.5 ? comma + 1 : space > LIMIT * 0.5 ? space : LIMIT;
+      out.push(rest.slice(0, cut).trim());
+      rest = rest.slice(cut).trim();
     }
-    current += `${sentence} `;
-  }
+    if (!rest) return;
+    if (current && current.length + rest.length > LIMIT) {
+      out.push(current.trim());
+      current = rest;
+    } else {
+      current += ` ${rest}`;
+    }
+  };
+
+  for (const sentence of text.split(/(?<=[.؟!])\s+/)) push(sentence);
   if (current.trim()) out.push(current.trim());
   return out;
 }
