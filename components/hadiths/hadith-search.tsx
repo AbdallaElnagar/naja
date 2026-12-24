@@ -40,7 +40,7 @@ function Highlight({ text, term }: { text: string; term: string }) {
 export function HadithSearch({
   labels,
 }: {
-  labels: { placeholder: string; empty: string; loading: string; hint: string; count: (shown: number, total: number) => string };
+  labels: { placeholder: string; empty: string; loading: string; hint: string; showing: string };
 }) {
   const [query, setQuery] = React.useState('');
   const [rows, setRows] = React.useState<Row[] | null>(null);
@@ -107,7 +107,11 @@ export function HadithSearch({
 
       {shown.length > 0 ? (
         <>
-          <p className="numerals-ltr text-[11px] text-muted-foreground">{labels.count(shown.length, results.length)}</p>
+          <p className="numerals-ltr text-[11px] text-muted-foreground">
+            {labels.showing
+              .replace('{shown}', new Intl.NumberFormat('en-US').format(shown.length))
+              .replace('{total}', new Intl.NumberFormat('en-US').format(results.length))}
+          </p>
           <ul className="flex flex-col gap-2">
             {shown.map((row) => {
               const category = row.c[0];

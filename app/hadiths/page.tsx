@@ -32,10 +32,7 @@ export default async function HadithsPage() {
           empty: ar ? 'مفيش نتايج.' : 'No results.',
           loading: ar ? 'بيحمّل' : 'loading',
           hint: ar ? 'اكتب حرفين على الأقل.' : 'Type at least two letters.',
-          count: (shown, total) =>
-            ar
-              ? `بيظهر ${formatNumber(shown)} من ${formatNumber(total)} نتيجة`
-              : `Showing ${formatNumber(shown)} of ${formatNumber(total)} results`,
+          showing: ar ? 'بيظهر {shown} من {total} نتيجة' : 'Showing {shown} of {total} results',
         }}
       />
 
