@@ -10,7 +10,25 @@ const LAST_READ_KEY = 'naja-last-read';
 export function TilawaCard({ surahAyahCounts, locale }: { surahAyahCounts: Record<string, number>; locale: 'ar' | 'en' }) {
   const ar = locale === 'ar';
   const [last, setLast] = React.useState<LastRead | null>(null);
+  const [seerah, setSeerah] = React.useState<{ id: number; title: string; at: number } | null>(null);
+  const [marks, setMarks] = React.useState(0);
   const [ready, setReady] = React.useState(false);
+
+  // The card covers both books: whichever was read last wins, and the bookmark
+  // chip counts what is stored on the device.
+  React.useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem('naja-seerah-position:v1');
+      if (raw) {
+        const parsed = JSON.parse(raw) as { id?: number; title?: string; at?: number };
+        if (parsed?.id && parsed.title) setSeerah({ id: parsed.id, title: parsed.title, at: parsed.at ?? 0 });
+      }
+      const stored = JSON.parse(window.localStorage.getItem('naja-bookmarks:v1') ?? '[]') as unknown[];
+      setMarks(Array.isArray(stored) ? stored.length : 0);
+    } catch {
+      /* private mode */
+    }
+  }, []);
 
   React.useEffect(() => {
     let cancelled = false;
@@ -49,16 +67,51 @@ export function TilawaCard({ surahAyahCounts, locale }: { surahAyahCounts: Recor
 
   const total = last ? surahAyahCounts[String(last.surahId)] ?? null : null;
 
+  const marksChip = marks > 0 ? (
+    <a
+      href="/bookmarks"
+      className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-eyebrow text-muted-foreground hover:text-foreground"
+    >
+      {ar ? 'علاماتك' : 'Bookmarks'}
+      <span className="numerals-ltr">({marks})</span>
+    </a>
+  ) : null;
+
+  const seerahNewer = seerah && (!last || seerah.at > 0);
+  if (seerah && seerahNewer) {
+    return (
+      <section className="flex flex-col gap-2 rounded-3xl border border-border bg-card p-4 shadow-card">
+        <div className="flex items-start justify-between gap-3">
+          <a href={`/seerah/${seerah.id}`} className="flex min-w-0 flex-col gap-1">
+            <span className="text-body font-semibold">{ar ? 'كمّل قراءة' : 'Continue reading'}</span>
+            <span className="truncate text-caption text-muted-foreground">{seerah.title}</span>
+          </a>
+          <a
+            href={`/seerah/${seerah.id}`}
+            className="inline-flex h-9 shrink-0 items-center gap-2 rounded-2xl bg-primary px-3 text-caption font-medium text-primary-foreground"
+          >
+            <BookOpen className="size-4" />
+            {ar ? 'السيرة' : 'Seerah'}
+          </a>
+        </div>
+        {marksChip}
+      </section>
+    );
+  }
+
   if (!last || !total) {
     return (
       <section className="flex items-center justify-between gap-3 rounded-3xl border border-border bg-card p-4 shadow-card">
         <div className="flex flex-col gap-1">
-          <span className="text-sm font-semibold">{ar ? 'ابدأ تلاوتك' : 'Start reading'}</span>
-          <span className="text-xs text-muted-foreground">{ar ? 'موضعك بيتحفظ أول ما تقرأ' : 'Your place is saved as you read'}</span>
+          <span className="text-body font-semibold">{ar ? 'ابدأ القراءة' : 'Start reading'}</span>
+          <span className="text-caption text-muted-foreground">
+            {ar ? 'السيرة أو المصحف — موضعك بيتحفظ لوحده' : 'Seerah or Quran — your place is saved'}
+          </span>
+          {marksChip}
         </div>
-        <a href="/quran" className="inline-flex h-10 items-center gap-2 rounded-2xl bg-primary px-4 text-sm font-medium text-primary-foreground">
+        <a href="/seerah" className="inline-flex h-10 items-center gap-2 rounded-2xl bg-primary px-4 text-sm font-medium text-primary-foreground">
           <BookOpen className="size-4" />
-          {ar ? 'المصحف' : 'Quran'}
+          {ar ? 'السيرة' : 'Seerah'}
         </a>
       </section>
     );

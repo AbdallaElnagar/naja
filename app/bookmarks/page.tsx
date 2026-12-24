@@ -9,6 +9,7 @@ import { dict, formatNumber, getLocale } from '@/lib/i18n';
 import { authConfigured, getCurrentUser } from '@/lib/supabase-auth';
 import { listBookmarks } from '@/lib/user-state';
 import { removeBookmarkAction } from './actions';
+import { LocalBookmarks } from '@/components/reading/local-bookmarks';
 
 export const metadata: Metadata = { title: 'المحفوظات' };
 export const dynamic = 'force-dynamic';
@@ -17,11 +18,10 @@ export default async function BookmarksPage() {
   const locale = await getLocale();
   const t = dict(locale);
 
-  if (!authConfigured()) redirect('/auth/sign-in?e=not_configured');
-  const user = await getCurrentUser();
-  if (!user) redirect('/auth/sign-in?next=/bookmarks');
-
-  const bookmarks = await listBookmarks();
+  // Bookmarks on the device are readable without an account, so the page never
+  // bounces a reader to sign-in for them; the account list is added when signed in.
+  const user = authConfigured() ? await getCurrentUser() : null;
+  const bookmarks = user ? await listBookmarks() : [];
   const ayahBookmarks = bookmarks.filter((b) => b.entityType === 'ayah' && b.surahId && b.ayahNumber);
 
   return (
@@ -29,6 +29,18 @@ export default async function BookmarksPage() {
       <div className="flex flex-col gap-1">
         <PageHeader title={t['bookmarks.title']} />
       </div>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="text-body font-medium">{locale === 'ar' ? 'علاماتك على الجهاز' : 'Bookmarks on this device'}</h2>
+        <LocalBookmarks
+          labels={{
+            empty: locale === 'ar' ? 'مفيش علامات لسه — اضغط أيقونة العلامة في صفحة القراءة.' : 'No bookmarks yet.',
+            open: locale === 'ar' ? 'حفظ' : 'Save',
+            rename: locale === 'ar' ? 'تعديل الاسم' : 'Rename',
+            remove: locale === 'ar' ? 'حذف' : 'Delete',
+          }}
+        />
+      </section>
 
       <Badge variant="muted" className="self-start">
         <BookmarkCheck className="me-1 size-3.5" aria-hidden />
