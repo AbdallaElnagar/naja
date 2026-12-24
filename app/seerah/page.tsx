@@ -5,6 +5,7 @@ import { getLocale } from '@/lib/i18n';
 import { formatNumber } from '@/lib/numbers';
 import { seerahBook } from '@/lib/seerah';
 import { SeerahResume } from '@/components/seerah/seerah-position';
+import { TextSearch } from '@/components/shared/text-search';
 
 export const metadata: Metadata = { title: 'السيرة النبوية' };
 export const dynamic = 'force-dynamic';
@@ -23,6 +24,18 @@ export default async function SeerahPage() {
       </p>
 
       <SeerahResume label={ar ? 'كمّل من حيث وقفت' : 'Continue reading'} />
+
+      <TextSearch
+        indexUrl="/data/seerah/search.json"
+        hrefFor={(id) => `/seerah/${id}`}
+        labels={{
+          placeholder: ar ? 'ابحث في السيرة' : 'Search the Seerah',
+          empty: ar ? 'مفيش نتايج.' : 'No results.',
+          loading: ar ? 'بيحمّل' : 'loading',
+          hint: ar ? 'اكتب حرفين على الأقل.' : 'Type at least two letters.',
+          showing: ar ? 'بيظهر {shown} من {total} نتيجة' : 'Showing {shown} of {total} results',
+        }}
+      />
 
       <Card>
         <CardContent className="pt-5">
