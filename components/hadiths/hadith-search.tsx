@@ -118,18 +118,17 @@ export function HadithSearch({
               return (
                 <li key={row.i} className="rounded-2xl border border-border bg-card p-3">
                   <div className="flex flex-col gap-1">
-                    {row.ti ? <span className="line-clamp-1 text-body font-medium text-accent-ink">{row.ti}</span> : null}
-                    <p className="line-clamp-2 text-caption leading-7 text-muted-foreground" dir="auto">
-                      <Highlight text={row.t} term={term} />
-                    </p>
                     {category && titles[category] ? (
                       <a
                         href={`/hadiths/${category}`}
-                        className="mt-1 inline-block w-fit rounded-full bg-muted px-2 py-0.5 text-eyebrow text-muted-foreground hover:text-foreground"
+                        className="w-fit text-body font-medium text-accent-ink hover:underline"
                       >
                         {titles[category]}
                       </a>
                     ) : null}
+                    <p className="line-clamp-2 text-caption leading-7 text-muted-foreground" dir="auto">
+                      <Highlight text={row.t} term={term} />
+                    </p>
                   </div>
                 </li>
               );
