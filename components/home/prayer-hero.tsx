@@ -9,6 +9,15 @@ type Row = { key: string; label: string; time: Date };
 
 const PRAYER_KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
 
+/**
+ * The home screen never shows an empty prayer card. With no saved city it asks
+ * the phone for a fix; if the permission is refused, the fix fails or nothing
+ * comes back in time, it falls back to Cairo and says so, so the times on screen
+ * are always real times with a place attached to them.
+ */
+const CAIRO: Place = { lat: 30.0444, lon: 31.2357, label: 'القاهرة', timezone: 'Africa/Cairo' };
+const FIX_TIMEOUT_MS = 8000;
+
 const EN_NAMES: Record<string, string> = {
   fajr: 'Fajr',
   sunrise: 'Sunrise',
@@ -35,32 +44,76 @@ export function PrayerHero({ locale }: { locale: 'ar' | 'en' }) {
 
   const storedPlace = usePlace();
   const { method, madhab } = usePrayerSettings();
+  const [autoPlace, setAutoPlace] = React.useState<Place | null>(null);
+  const [isFallback, setIsFallback] = React.useState(false);
+
+  // No saved city: one attempt at the phone's own fix, then Cairo as the default.
+  React.useEffect(() => {
+    if (storedPlace || autoPlace) return;
+    let cancelled = false;
+    const useCairo = () => {
+      if (cancelled) return;
+      setAutoPlace(CAIRO);
+      setIsFallback(true);
+    };
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      useCairo();
+      return () => {
+        cancelled = true;
+      };
+    }
+    const timer = window.setTimeout(useCairo, FIX_TIMEOUT_MS);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        window.clearTimeout(timer);
+        if (cancelled) return;
+        setAutoPlace({
+          lat: position.coords.latitude,
+          lon: position.coords.longitude,
+          label: 'موقعي الحالي',
+          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        });
+        setIsFallback(false);
+      },
+      () => {
+        window.clearTimeout(timer);
+        useCairo();
+      },
+      { timeout: FIX_TIMEOUT_MS, maximumAge: 600000 },
+    );
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [storedPlace, autoPlace]);
+
+  const source = storedPlace ?? autoPlace;
 
   // One source for the place and the calculation, shared with every other
   // screen: whichever of them changes the city, this card follows.
   React.useEffect(() => {
     setReady(true);
     setNow(new Date());
-    if (!storedPlace) {
+    if (!source) {
       setPlace(null);
       setRows(null);
       setTomorrowFajr(null);
       return;
     }
-    setPlace({ lat: storedPlace.lat, lon: storedPlace.lon, label: storedPlace.label ?? '', timezone: storedPlace.timezone });
+    setPlace({ lat: source.lat, lon: source.lon, label: source.label ?? '', timezone: source.timezone });
     let cancelled = false;
     (async () => {
       const { computePrayerTimes } = await import('@/lib/prayer');
       const today = computePrayerTimes({
-        latitude: storedPlace.lat,
-        longitude: storedPlace.lon,
+        latitude: source.lat,
+        longitude: source.lon,
         method,
         madhab,
         date: new Date(),
       });
       const tomorrow = computePrayerTimes({
-        latitude: storedPlace.lat,
-        longitude: storedPlace.lon,
+        latitude: source.lat,
+        longitude: source.lon,
         method,
         madhab,
         date: new Date(Date.now() + 86400000),
@@ -72,7 +125,7 @@ export function PrayerHero({ locale }: { locale: 'ar' | 'en' }) {
     return () => {
       cancelled = true;
     };
-  }, [storedPlace, method, madhab]);
+  }, [source, method, madhab]);
 
   React.useEffect(() => {
     if (!rows) return;
@@ -93,22 +146,7 @@ export function PrayerHero({ locale }: { locale: 'ar' | 'en' }) {
 
   if (!ready) return <div className="h-56 animate-pulse rounded-3xl bg-muted" aria-hidden />;
 
-  if (!place) {
-    return (
-      <a
-        href="/prayer-times"
-        className="pattern-islamic flex flex-col items-start gap-3 rounded-3xl border border-border bg-card p-5 text-start shadow-card"
-      >
-        <span className="flex items-center gap-2 text-sm font-medium">
-          <MapPin className="size-4 text-accent-ink" />
-          {locale === 'ar' ? 'حدّد مدينتك تعرف مواقيت الصلاة' : 'Set your city to see prayer times'}
-        </span>
-        <span className="text-xs text-muted-foreground">
-          {locale === 'ar' ? 'المواقيت بتتحسب على جهازك بدون إنترنت' : 'Times are computed on your device, offline'}
-        </span>
-      </a>
-    );
-  }
+  if (!place) return <div className="h-56 animate-pulse rounded-3xl bg-muted" aria-hidden />;
 
   const prayers = (rows ?? []).filter((row) => row.key !== 'sunrise');
   const current = now ? [...prayers].reverse().find((row) => row.time.getTime() <= now.getTime()) : undefined;
@@ -146,6 +184,15 @@ export function PrayerHero({ locale }: { locale: 'ar' | 'en' }) {
           {locale === 'ar' ? 'المواقيت' : 'Times'}
         </a>
       </div>
+
+      {isFallback && !storedPlace ? (
+        <p className="px-5 pt-1 text-[11px] text-muted-foreground">
+          {locale === 'ar' ? 'المواقيت على القاهرة — ' : 'Times are for Cairo — '}
+          <a href="/prayer-times" className="text-accent-ink underline decoration-accent/40 underline-offset-4">
+            {locale === 'ar' ? 'غيّرها' : 'change it'}
+          </a>
+        </p>
+      ) : null}
 
       <div className="flex flex-col items-center gap-1 px-5 pb-4 pt-2">
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
