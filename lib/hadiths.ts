@@ -6,6 +6,9 @@ import path from 'node:path';
  * scripts/import-hadiths.mjs. Every text, grade, attribution and reference is
  * exactly as published there; nothing is written or edited here. Their terms
  * require the credit, so the sources page carries it.
+ *
+ * A page reads only the files it shows: the category's id list plus the shards
+ * those ids live in. Nothing loads the whole library.
  */
 export type Hadith = {
   id: number;
@@ -15,22 +18,23 @@ export type Hadith = {
   attribution: string | null;
   reference: string | null;
   explanation: string | null;
-  hints: string[];
-  words: string | null;
 };
 
-export type HadithCategory = { id: number; title: string; parent: number; count: number; total: number };
+export type HadithCategory = { id: number; title: string; parent: number; branch: number; count: number };
 
 export type HadithIndex = {
   source: string;
   source_url: string;
   terms_url: string;
+  shards: number;
+  totals: { hadiths: number; categories: number };
   categories: HadithCategory[];
 };
 
 const DIR = path.join(process.cwd(), 'public', 'data', 'hadiths');
 let cachedIndex: HadithIndex | null = null;
-const cachedRows = new Map<number, Hadith[]>();
+const shardCache = new Map<number, Map<number, Hadith>>();
+const categoryCache = new Map<number, Hadith[]>();
 
 export function hadithIndex(): HadithIndex {
   if (cachedIndex) return cachedIndex;
@@ -45,24 +49,43 @@ export function hadithCategory(id: number): HadithCategory | null {
 export function hadithChildren(id: number): HadithCategory[] {
   return hadithIndex()
     .categories.filter((category) => category.parent === id)
-    .sort((a, b) => b.count - a.count);
+    .sort((a, b) => b.branch - a.branch);
 }
 
-/** Only categories that actually carry hadiths are offered, so no page is empty. */
+/** Only branches that actually carry hadiths are offered, so no page is empty. */
 export function hadithRoots(): HadithCategory[] {
   return hadithIndex()
-    .categories.filter((category) => category.parent === 0 && category.total > 0)
-    .sort((a, b) => b.total - a.total);
+    .categories.filter((category) => category.parent === 0 && category.branch > 0)
+    .sort((a, b) => b.branch - a.branch);
+}
+
+/** Categories that hold hadiths directly — the ones a reader can actually open. */
+export function hadithLeaves(): HadithCategory[] {
+  return hadithIndex().categories.filter((category) => category.count > 0);
+}
+
+function shard(index: number): Map<number, Hadith> {
+  const cached = shardCache.get(index);
+  if (cached) return cached;
+  const rows = JSON.parse(readFileSync(path.join(DIR, 'store', `${index}.json`), 'utf8')) as Hadith[];
+  const map = new Map(rows.map((row) => [row.id, row]));
+  shardCache.set(index, map);
+  return map;
 }
 
 export function hadithRows(categoryId: number): Hadith[] {
-  const cached = cachedRows.get(categoryId);
+  const cached = categoryCache.get(categoryId);
   if (cached) return cached;
+  let ids: number[] = [];
   try {
-    const file = JSON.parse(readFileSync(path.join(DIR, `${categoryId}.json`), 'utf8')) as { rows: Hadith[] };
-    cachedRows.set(categoryId, file.rows);
-    return file.rows;
+    ids = (JSON.parse(readFileSync(path.join(DIR, `${categoryId}.json`), 'utf8')) as { ids: number[] }).ids;
   } catch {
     return [];
   }
+  const shards = hadithIndex().shards;
+  const rows = ids
+    .map((id) => shard(id % shards).get(id))
+    .filter((row): row is Hadith => Boolean(row));
+  categoryCache.set(categoryId, rows);
+  return rows;
 }

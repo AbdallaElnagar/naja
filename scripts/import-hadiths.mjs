@@ -1,16 +1,24 @@
 #!/usr/bin/env node
 /**
- * Exports the Arabic hadith encyclopedia to static JSON, one file per category.
+ * Exports the Arabic hadith encyclopedia to static JSON for the app.
  *
- * Source: HadeethEnc.com, using their own published offline download
+ * Source: HadeethEnc.com's own published offline download
  * (https://hadeethenc.com/ar/browse/download/ar/sqlite). Their terms allow
- * downloading and storing the content offline inside an application as long as
- * the text is unmodified, HadeethEnc.com is credited, and no inappropriate ads
- * run next to it — so the export keeps the text exactly as published and the UI
- * prints the credit and links to the hadith page.
+ * storing the content offline inside an application as long as the text is
+ * unmodified, HadeethEnc.com is credited, and no inappropriate ads run beside
+ * it — so every text, grade, attribution and reference ships exactly as
+ * published, and the sources page carries the credit.
+ *
+ * Layout, so a page loads only what it shows:
+ *   index.json            categories, their hadith ids, and the unique count of
+ *                         each branch (a hadith sits in more than one category)
+ *   <categoryId>.json     the ids in that category, nothing else
+ *   store/<id % SHARDS>.json  every hadith once, sharded by id
+ *
+ * Fields nobody renders (hints, word meanings) are not exported.
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
@@ -18,6 +26,7 @@ const root = process.cwd();
 const out = path.join(root, 'public', 'data', 'hadiths');
 const cache = '/tmp/hadeethenc-ar.sqlite';
 const zip = '/tmp/hadeethenc-ar.zip';
+const SHARDS = 16;
 
 if (!existsSync(cache)) {
   execFileSync('curl', ['-sL', '-m', '180', '-o', zip, 'https://hadeethenc.com/ar/browse/download/ar/sqlite']);
@@ -28,61 +37,86 @@ if (!existsSync(cache)) {
 const db = new DatabaseSync(cache);
 const categories = db.prepare('SELECT id, title, num, parent_id FROM categories ORDER BY id').all();
 const hadiths = db.prepare(
-  'SELECT id, title, hadeeth, explanation, hints, words_meanings, grade, attribution, reference FROM hadeeths WHERE current = 1',
+  'SELECT id, title, hadeeth, explanation, grade, attribution, reference FROM hadeeths WHERE current = 1',
 ).all();
 const links = db.prepare('SELECT category_id, hadeeth_id FROM category_hadeeth').all();
 
-const byId = new Map(hadiths.map((row) => [row.id, row]));
 const byCategory = new Map();
 for (const link of links) {
   if (!byCategory.has(link.category_id)) byCategory.set(link.category_id, []);
   byCategory.get(link.category_id).push(link.hadeeth_id);
 }
 
-mkdirSync(out, { recursive: true });
-let bytes = 0;
+const parentOf = new Map(categories.map((category) => [category.id, category.parent_id]));
+const childrenOf = new Map();
 for (const category of categories) {
-  const ids = byCategory.get(category.id) ?? [];
-  const rows = ids
-    .map((id) => byId.get(id))
-    .filter(Boolean)
-    .map((row) => ({
-      id: row.id,
-      title: row.title,
-      text: row.hadeeth,
-      grade: row.grade,
-      attribution: row.attribution,
-      reference: row.reference,
-      explanation: row.explanation,
-      hints: row.hints ? JSON.parse(row.hints) : [],
-      words: row.words_meanings,
-    }));
-  const body = JSON.stringify({ category: category.id, rows });
+  if (!childrenOf.has(category.parent_id)) childrenOf.set(category.parent_id, []);
+  childrenOf.get(category.parent_id).push(category.id);
+}
+
+/** Every hadith in a category and in all of its sub-categories, counted once. */
+const branchCache = new Map();
+function branchIds(categoryId) {
+  const cached = branchCache.get(categoryId);
+  if (cached) return cached;
+  const seen = new Set(byCategory.get(categoryId) ?? []);
+  for (const child of childrenOf.get(categoryId) ?? []) for (const id of branchIds(child)) seen.add(id);
+  branchCache.set(categoryId, seen);
+  return seen;
+}
+
+rmSync(out, { recursive: true, force: true });
+mkdirSync(path.join(out, 'store'), { recursive: true });
+
+const shards = new Map();
+for (const row of hadiths) {
+  const key = row.id % SHARDS;
+  if (!shards.has(key)) shards.set(key, []);
+  shards.get(key).push({
+    id: row.id,
+    title: row.title || null,
+    text: row.hadeeth,
+    grade: row.grade || null,
+    attribution: row.attribution || null,
+    reference: row.reference || null,
+    explanation: row.explanation || null,
+  });
+}
+let bytes = 0;
+for (const [key, rows] of shards) {
+  const body = JSON.stringify(rows);
   bytes += Buffer.byteLength(body);
+  writeFileSync(path.join(out, 'store', `${key}.json`), body);
+}
+
+let indexBytes = 0;
+for (const category of categories) {
+  const ids = (byCategory.get(category.id) ?? []).slice().sort((a, b) => a - b);
+  const body = JSON.stringify({ category: category.id, ids });
+  indexBytes += Buffer.byteLength(body);
   writeFileSync(path.join(out, `${category.id}.json`), body);
 }
 
-writeFileSync(
-  path.join(out, 'index.json'),
-  JSON.stringify(
-    {
-      source: 'HadeethEnc.com',
-      source_url: 'https://hadeethenc.com/ar/browse/all',
-      terms_url: 'https://hadeethenc.com/ar/api-docs',
-      note: 'النص منقول كما هو من HadeethEnc.com بلا تعديل. النسبة مطلوبة في الواجهة.',
-      categories: categories.map((category) => ({
-        id: category.id,
-        title: category.title,
-        parent: category.parent_id,
-        // count: hadiths linked to this category itself; total: the number the
-        // source publishes for the whole branch, which is what a root shows.
-        count: (byCategory.get(category.id) ?? []).length,
-        total: category.num ?? 0,
-      })),
-    },
-    null,
-    2,
-  ),
-);
+const index = {
+  source: 'HadeethEnc.com',
+  source_url: 'https://hadeethenc.com/ar/browse/all',
+  terms_url: 'https://hadeethenc.com/ar/api-docs',
+  note: 'النص منقول كما هو من HadeethEnc.com بلا تعديل. النسبة مطلوبة في الواجهة.',
+  shards: SHARDS,
+  totals: { hadiths: hadiths.length, categories: categories.length },
+  categories: categories.map((category) => ({
+    id: category.id,
+    title: category.title,
+    parent: category.parent_id,
+    // branch: hadiths in this category and everything under it, counted once.
+    // count: only the ones linked to this category itself.
+    branch: branchIds(category.id).size,
+    count: (byCategory.get(category.id) ?? []).length,
+  })),
+};
+writeFileSync(path.join(out, 'index.json'), JSON.stringify(index, null, 0));
 
-console.log(`hadiths: ${hadiths.length} in ${categories.length} categories — ${(bytes / 1048576).toFixed(2)} MB`);
+const total = (bytes + indexBytes + Buffer.byteLength(JSON.stringify(index))) / 1048576;
+console.log(
+  `hadiths: ${hadiths.length} unique in ${categories.length} categories — ${total.toFixed(2)} MB across ${shards.size + categories.length + 1} files`,
+);

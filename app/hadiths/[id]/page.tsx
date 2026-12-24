@@ -37,7 +37,7 @@ export default async function HadithCategoryPage({ params }: { params: Promise<{
               className="rounded-full border border-border bg-card px-3 py-1.5 text-xs hover:border-primary/40"
             >
               {child.title}
-              <span className="numerals-ltr ms-1.5 text-muted-foreground">{formatNumber(child.total ?? child.count)}</span>
+              <span className="numerals-ltr ms-1.5 text-muted-foreground">{formatNumber(child.branch)}</span>
             </a>
           ))}
         </div>
@@ -55,11 +55,18 @@ export default async function HadithCategoryPage({ params }: { params: Promise<{
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border/70 pt-2 text-[11px] text-muted-foreground">
                 {hadith.grade ? <span className="rounded-full bg-muted px-2 py-0.5">{hadith.grade}</span> : null}
-                {hadith.attribution ? <span>{hadith.attribution}</span> : null}
-                {hadith.reference ? <span dir="auto">{hadith.reference}</span> : null}
+                {hadith.attribution ? <span dir="auto">{hadith.attribution}</span> : null}
               </div>
+              {hadith.reference ? (
+                <details className="mt-2 rounded-xl bg-muted/40 px-3 py-2">
+                  <summary className="cursor-pointer text-xs text-accent-ink">{ar ? 'التخريج والمراجع' : 'References'}</summary>
+                  <p className="mt-2 text-[12px] leading-7 text-muted-foreground" dir="auto">
+                    {hadith.reference}
+                  </p>
+                </details>
+              ) : null}
               {hadith.explanation ? (
-                <details className="mt-3 rounded-xl bg-muted/40 px-3 py-2 text-sm leading-8">
+                <details className="mt-2 rounded-xl bg-muted/40 px-3 py-2 text-sm leading-8">
                   <summary className="cursor-pointer text-xs text-accent-ink">{ar ? 'الشرح' : 'Explanation'}</summary>
                   <p className="mt-2" dir="auto">
                     {hadith.explanation}

@@ -231,6 +231,7 @@ self.addEventListener('message', (event) => {
         ...Array.from({ length: 604 }, (_, index) => `/quran/page/${index + 1}`),
         ...Array.from({ length: 114 }, (_, index) => `/quran/${index + 1}`),
         '/quran/search',
+        '/hadiths',
       ];
       let done = 0;
       let cursor = 0;
