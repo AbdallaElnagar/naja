@@ -65,7 +65,7 @@ export default async function SeerahChapterPage({ params }: { params: Promise<{ 
   const body = paragraphs(chapter.text);
 
   return (
-    <div className="flex flex-col gap-6 pb-24 md:pb-10">
+    <div className="flex flex-col gap-6 pb-44 md:pb-16">
       <SeerahPosition id={chapter.id} title={chapter.title} />
       <RestoreScroll />
       <ReadingProgress title={chapter.title} />
@@ -98,7 +98,7 @@ export default async function SeerahChapterPage({ params }: { params: Promise<{ 
         ))}
       </article>
 
-      <nav className="sticky bottom-16 z-20 -mx-4 flex items-center justify-between gap-3 border-t border-border bg-background/95 px-4 py-3 text-caption backdrop-blur md:bottom-0">
+      <nav className="sticky bottom-20 z-20 -mx-4 flex items-center justify-between gap-3 border-t border-border bg-background/95 px-4 py-3 text-caption shadow-[0_-8px_16px_-12px_rgba(0,0,0,0.35)] backdrop-blur md:bottom-0">
         {previous ? (
           <a href={`/seerah/${previous.id}`} className="rounded-full border border-border px-3 py-1.5">
             {ar ? 'الفصل السابق' : 'Previous'}
