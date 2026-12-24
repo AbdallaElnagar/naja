@@ -16,6 +16,7 @@ import {
   systemStatus,
   testChannel,
   recreateChannels,
+  channelError,
   type ChannelKey,
   type NativeSettings,
   type SystemStatus,
@@ -325,7 +326,12 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
           {note === 'recreated' ? <span className="text-accent-ink">{ar ? 'اتعملت القنوات من جديد — شوف الحالة فوق.' : 'Channels rebuilt — see the state above.'}</span> : null}
           {note === 'tested' ? <span className="text-accent-ink">{ar ? 'التجربة اتبعتت — هتوصل بعد 3 ثواني.' : 'Test sent — it arrives in 3 seconds.'}</span> : null}
           {note === 'denied' ? <span className="text-destructive">{ar ? 'لازم تسمح بالإشعارات من إعدادات النظام.' : 'Allow notifications in the system settings.'}</span> : null}
-          {note === 'error' ? <span className="text-destructive">{ar ? 'حصلت مشكلة — جرّب تاني.' : 'Something failed — try again.'}</span> : null}
+          {note === 'error' ? (
+            <span className="text-destructive">
+              {ar ? 'حصلت مشكلة — جرّب تاني.' : 'Something failed — try again.'}
+              {channelError() ? <span className="numerals-ltr block text-[11px] opacity-80">{channelError()}</span> : null}
+            </span>
+          ) : null}
         </p>
       </section>
 

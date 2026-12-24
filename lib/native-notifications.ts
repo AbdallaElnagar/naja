@@ -15,6 +15,7 @@
  * Capacitor bridge is present.
  */
 import { computePrayerTimes } from '@/lib/prayer';
+import { withTimeout } from '@/lib/native-timeout';
 import { readPlace as sharedPlace } from '@/lib/place-store';
 
 export type ChannelKey = 'adhan' | 'azkar' | 'wird' | 'sleep' | 'general';
@@ -189,15 +190,36 @@ async function createOne(
   key: ChannelKey,
 ): Promise<void> {
   const channel = CHANNELS[key];
-  await LocalNotifications.createChannel({
+  const settings = {
     id: channel.id,
     name: channel.nameAr,
     description: channel.descriptionAr,
-    importance: key === 'adhan' ? 5 : 4,
-    visibility: 1,
-    sound: channel.sound,
+    importance: (key === 'adhan' ? 5 : 4) as 4 | 5,
+    visibility: 1 as const,
     vibration: true,
-  });
+  };
+  try {
+    await withTimeout(
+      LocalNotifications.createChannel({ ...settings, sound: channel.sound }),
+      CALL_TIMEOUT_MS,
+      'createChannel',
+    );
+  } catch (error) {
+    // A channel that will not take its own sound still has to exist: a silent
+    // channel is far better than no channel, which drops the alert entirely.
+    await withTimeout(
+      LocalNotifications.createChannel({ ...settings, sound: undefined }),
+      CALL_TIMEOUT_MS,
+      'createChannel(no sound)',
+    );
+    lastChannelError = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+  }
+}
+
+/** The last native failure, so the diagnosis screen can show the real reason. */
+let lastChannelError: string | null = null;
+export function channelError(): string | null {
+  return lastChannelError;
 }
 
 /**
@@ -207,6 +229,9 @@ async function createOne(
  * start whatever the user has switched on — otherwise a channel that was never
  * needed yet does not exist, and an alert scheduled onto it is dropped silently.
  */
+/** Every native call is bounded, so a stuck bridge shows up as an error. */
+const CALL_TIMEOUT_MS = 6000;
+
 export async function ensureChannels(): Promise<void> {
   const LocalNotifications = await localNotifications();
   for (const key of Object.keys(CHANNELS) as ChannelKey[]) {
@@ -214,8 +239,8 @@ export async function ensureChannels(): Promise<void> {
     // A channel keeps the importance and sound it was born with. If an older
     // build created this id quiet, delete it first so the settings below apply.
     try {
-      const state = await channelState(channel.id);
-      if (state.exists && !state.highImportance) await resetChannel(channel.id);
+      const state = await withTimeout(channelState(channel.id), CALL_TIMEOUT_MS, 'channel');
+      if (state.exists && !state.highImportance) await withTimeout(resetChannel(channel.id), CALL_TIMEOUT_MS, 'resetChannel');
     } catch {
       /* no bridge answer: createChannel below still runs */
     }
@@ -228,7 +253,7 @@ export async function recreateChannels(): Promise<void> {
   const LocalNotifications = await localNotifications();
   for (const key of Object.keys(CHANNELS) as ChannelKey[]) {
     try {
-      await resetChannel(CHANNELS[key].id);
+      await withTimeout(resetChannel(CHANNELS[key].id), CALL_TIMEOUT_MS, 'resetChannel');
     } catch {
       /* it may not exist */
     }
@@ -238,15 +263,15 @@ export async function recreateChannels(): Promise<void> {
 
 export async function permissionGranted(): Promise<boolean> {
   const LocalNotifications = await localNotifications();
-  const status = await LocalNotifications.checkPermissions();
+  const status = await withTimeout(LocalNotifications.checkPermissions(), CALL_TIMEOUT_MS, 'checkPermissions');
   return status.display === 'granted';
 }
 
 export async function ensurePermission(): Promise<boolean> {
   const LocalNotifications = await localNotifications();
-  const status = await LocalNotifications.checkPermissions();
+  const status = await withTimeout(LocalNotifications.checkPermissions(), CALL_TIMEOUT_MS, 'checkPermissions');
   if (status.display === 'granted') return true;
-  const asked = await LocalNotifications.requestPermissions();
+  const asked = await withTimeout(LocalNotifications.requestPermissions(), 30000, 'requestPermissions');
   return asked.display === 'granted';
 }
 
@@ -360,7 +385,7 @@ export async function scheduleAll(settings: NativeSettings): Promise<number> {
     });
   }
 
-  if (items.length) await LocalNotifications.schedule({ notifications: items });
+  if (items.length) await withTimeout(LocalNotifications.schedule({ notifications: items }), 15000, 'schedule');
   return items.length;
 }
 
@@ -368,7 +393,7 @@ export async function scheduleAll(settings: NativeSettings): Promise<number> {
 export async function testChannel(key: ChannelKey): Promise<void> {
   const LocalNotifications = await localNotifications();
   await ensureChannels();
-  await LocalNotifications.schedule({
+  await withTimeout(LocalNotifications.schedule({
     notifications: [
       {
         id: 9000 + Object.keys(CHANNELS).indexOf(key),
@@ -379,7 +404,7 @@ export async function testChannel(key: ChannelKey): Promise<void> {
         schedule: { at: new Date(Date.now() + 3000), allowWhileIdle: true },
       },
     ],
-  });
+  }), CALL_TIMEOUT_MS, 'testSchedule');
 }
 
 export async function cancelAll(): Promise<void> {
