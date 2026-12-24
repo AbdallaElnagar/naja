@@ -12,7 +12,7 @@ import { normalizeArabic } from '@/lib/arabic';
  * lib/arabic.ts — the same normalisation as the Quran search — so «الايمان»
  * finds «الإيمان» and diacritics never matter.
  */
-type Entry = { i: number; t: string };
+type Entry = { i: number; t: string; ti?: string };
 type Row = Entry & { n: string };
 
 const LIMIT = 30;
@@ -105,8 +105,11 @@ export function TextSearch({
           <ul className="flex flex-col gap-2">
             {shown.map((row) => (
               <li key={row.i} className="rounded-2xl border border-border bg-card p-3">
-                <a href={`${hrefPrefix}${row.i}`} className="line-clamp-3 text-[14px] leading-8 hover:text-accent-ink" dir="auto">
-                  <Highlight text={row.t} term={term} />
+                <a href={`${hrefPrefix}${row.i}`} className="group flex flex-col gap-1">
+                  {row.ti ? <span className="text-body font-medium text-accent-ink group-hover:underline">{row.ti}</span> : null}
+                  <span className="line-clamp-2 text-caption leading-7 text-muted-foreground" dir="auto">
+                    <Highlight text={row.t} term={term} />
+                  </span>
                 </a>
               </li>
             ))}

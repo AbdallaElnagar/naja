@@ -12,7 +12,7 @@ import { normalizeArabic } from '@/lib/arabic';
  * Matching is Arabic-normalised through lib/arabic.ts — the same mapping the
  * Quran search uses — so «الايمان» finds «الإيمان» and diacritics are ignored.
  */
-type Entry = { i: number; t: string; c: number[] };
+type Entry = { i: number; t: string; ti?: string; c: number[] };
 type Row = Entry & { n: string };
 
 const LIMIT = 30;
@@ -117,17 +117,20 @@ export function HadithSearch({
               const category = row.c[0];
               return (
                 <li key={row.i} className="rounded-2xl border border-border bg-card p-3">
-                  <p className="line-clamp-3 text-[14px] leading-8" dir="auto">
-                    <Highlight text={row.t} term={term} />
-                  </p>
-                  {category && titles[category] ? (
-                    <a
-                      href={`/hadiths/${category}`}
-                      className="mt-2 inline-block rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground hover:text-foreground"
-                    >
-                      {titles[category]}
-                    </a>
-                  ) : null}
+                  <div className="flex flex-col gap-1">
+                    {row.ti ? <span className="line-clamp-1 text-body font-medium text-accent-ink">{row.ti}</span> : null}
+                    <p className="line-clamp-2 text-caption leading-7 text-muted-foreground" dir="auto">
+                      <Highlight text={row.t} term={term} />
+                    </p>
+                    {category && titles[category] ? (
+                      <a
+                        href={`/hadiths/${category}`}
+                        className="mt-1 inline-block w-fit rounded-full bg-muted px-2 py-0.5 text-eyebrow text-muted-foreground hover:text-foreground"
+                      >
+                        {titles[category]}
+                      </a>
+                    ) : null}
+                  </div>
                 </li>
               );
             })}

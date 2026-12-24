@@ -100,11 +100,17 @@ for (const category of categories) {
 // A flat search file the app can load on its own: the hadith text and the
 // categories it sits in. Normalisation happens in the app (lib/arabic.ts), so the
 // file stores the text once, unmodified.
-const search = hadiths.map((row) => ({
-  i: row.id,
-  t: row.hadeeth,
-  c: categories.map((c) => c.id).filter((cid) => (byCategory.get(cid) ?? []).includes(row.id)),
-}));
+const titleOf = new Map(categories.map((c) => [c.id, c.title]));
+const search = hadiths.map((row) => {
+  const inCategories = categories.map((c) => c.id).filter((cid) => (byCategory.get(cid) ?? []).includes(row.id));
+  return {
+    i: row.id,
+    // A line to head the result with: the hadith's own title, else its category.
+    ti: row.title || titleOf.get(inCategories[0]) || '',
+    t: row.hadeeth,
+    c: inCategories,
+  };
+});
 const searchBody = JSON.stringify(search);
 writeFileSync(path.join(out, 'search.json'), searchBody);
 

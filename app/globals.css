@@ -38,7 +38,7 @@
   /* Deep brown surfaces with a green accent: the dark side of the same pair. */
   --background: 26 26% 9%;
   --foreground: 40 30% 94%;
-  --card: 26 22% 13%;
+  --card: 26 20% 16%;
   --primary: 150 42% 42%;
   --primary-foreground: 40 33% 96%;
   --secondary: 26 18% 18%;
@@ -48,7 +48,7 @@
   --accent-ink: 145 46% 62%;
   --muted: 26 16% 17%;
   --muted-foreground: 36 14% 68%;
-  --border: 28 14% 24%;
+  --border: 28 16% 28%;
   --ring: 145 45% 55%;
   --destructive: 0 62% 58%;
   --success: 145 45% 52%;

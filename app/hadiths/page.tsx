@@ -45,14 +45,16 @@ export default async function HadithsPage() {
       </a>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {roots.map((category) => (
-          <a key={category.id} href={`/hadiths/${category.id}`} className="block">
-            <Card className="h-full transition-colors duration-150 hover:border-primary/40">
-              <CardContent className="flex h-full flex-col justify-between gap-2 pt-5">
-                <span className="text-sm font-medium leading-6">{category.title}</span>
-                <span className="numerals-ltr text-[11px] text-muted-foreground">
-                  {formatNumber(category.branch)}
-                </span>
+        {roots.map((category, index) => (
+          <a
+            key={category.id}
+            href={`/hadiths/${category.id}`}
+            className={`block ${roots.length % 2 === 1 && index === roots.length - 1 ? 'col-span-2' : ''}`}
+          >
+            <Card className="h-full min-h-[92px] transition-colors duration-150 hover:border-primary/40">
+              <CardContent className="flex h-full flex-col justify-between gap-1 pt-5">
+                <span className="text-body font-medium leading-7">{category.title}</span>
+                <span className="numerals-ltr text-caption text-muted-foreground">{formatNumber(category.branch)}</span>
               </CardContent>
             </Card>
           </a>

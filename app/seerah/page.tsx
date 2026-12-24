@@ -37,20 +37,18 @@ export default async function SeerahPage() {
         }}
       />
 
-      <Card>
-        <CardContent className="pt-5">
-          <ol className="flex flex-col divide-y divide-border/70">
-            {book.chapters.map((chapter) => (
-              <li key={chapter.id}>
-                <a href={`/seerah/${chapter.id}`} className="flex items-center gap-3 py-2.5 text-sm hover:text-accent-ink">
-                  <span className="numerals-ltr w-8 shrink-0 text-[11px] text-muted-foreground">{formatNumber(chapter.id)}</span>
-                  <span className="min-w-0 flex-1">{chapter.title}</span>
-                </a>
-              </li>
-            ))}
-          </ol>
-        </CardContent>
-      </Card>
+      <div className="grid grid-cols-2 gap-3">
+        {book.chapters.map((chapter) => (
+          <a key={chapter.id} href={`/seerah/${chapter.id}`} className="block">
+            <Card className="h-full min-h-[88px] transition-colors duration-150 hover:border-primary/40">
+              <CardContent className="flex h-full flex-col justify-between gap-1 pt-5">
+                <span className="line-clamp-2 text-body font-medium leading-7">{chapter.title}</span>
+                <span className="numerals-ltr text-caption text-muted-foreground">{formatNumber(chapter.id)}</span>
+              </CardContent>
+            </Card>
+          </a>
+        ))}
+      </div>
     </div>
   );
 }
