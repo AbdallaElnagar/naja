@@ -63,7 +63,7 @@ export default async function HadithCategoryPage({
               className="rounded-full border border-border bg-card px-3 py-1.5 text-xs hover:border-primary/40"
             >
               {child.title}
-              <span className="numerals-ltr ms-1.5 text-muted-foreground">{formatNumber(child.branch)}</span>
+              <span className="numerals-ltr ms-2 text-muted-foreground">({formatNumber(child.branch)})</span>
             </a>
           ))}
         </div>
