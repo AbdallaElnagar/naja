@@ -26,7 +26,7 @@ export default async function QuranIndexPage() {
         <a href="/quran/page/1" className="rounded-xl border border-border bg-card px-3 py-2 text-accent-ink">
           {locale === 'ar' ? 'المصحف بالصفحات — 604 صفحة' : 'Mushaf pages — 604'}
         </a>
-        <a href="/quran/divisions" className="rounded-xl border border-border bg-card px-3 py-2 text-accent-ink">
+        <a href="/ajza" className="rounded-xl border border-border bg-card px-3 py-2 text-accent-ink">
           {locale === 'ar' ? 'الأجزاء والأحزاب والأرباع' : 'Juz, hizb and rub'}
         </a>
         <FontScale
