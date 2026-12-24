@@ -80,7 +80,7 @@ export function hadithBranchIds(categoryId: number): number[] {
   const cached = branchIdCache.get(categoryId);
   if (cached) return cached;
   const seen = new Set<number>(categoryIds(categoryId));
-  for (const child of hadithChildren(categoryId)) for (const id of hadithBranchIds(child)) seen.add(id);
+  for (const child of hadithChildren(categoryId)) for (const id of hadithBranchIds(child.id)) seen.add(id);
   const ids = [...seen].sort((a, b) => a - b);
   branchIdCache.set(categoryId, ids);
   return ids;
