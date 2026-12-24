@@ -48,6 +48,15 @@ public class NajaSystemPlugin extends Plugin {
         call.resolve(result);
     }
 
+    /** The installed build, so the web layer can tell the user a newer one exists. */
+    @PluginMethod
+    public void appVersion(PluginCall call) {
+        JSObject result = new JSObject();
+        result.put("name", BuildConfig.VERSION_NAME);
+        result.put("code", BuildConfig.VERSION_CODE);
+        call.resolve(result);
+    }
+
     /** Whether the channel really exists, and how loud the system thinks it is. */
     @PluginMethod
     public void channel(PluginCall call) {

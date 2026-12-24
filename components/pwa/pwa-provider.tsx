@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { CloudOff, RefreshCw } from 'lucide-react';
+import { CloudOff } from 'lucide-react';
 
 const READY_KEY = 'naja-offline-ready:v2';
 
@@ -11,13 +11,8 @@ const READY_KEY = 'naja-offline-ready:v2';
  * first visit and is retried whenever the connection comes back, so the reader
  * keeps working offline without the user doing anything.
  */
-export function PwaProvider({
-  labels,
-}: {
-  labels: { offline: string; update: string; reload: string };
-}) {
+export function PwaProvider({ labels }: { labels: { offline: string } }) {
   const [online, setOnline] = React.useState(true);
-  const [waiting, setWaiting] = React.useState<ServiceWorker | null>(null);
   const started = React.useRef(false);
 
   React.useEffect(() => {
@@ -67,13 +62,6 @@ export function PwaProvider({
       .register('/sw.js', { scope: '/' })
       .then((registered) => {
         registration = registered;
-        if (registered.waiting) setWaiting(registered.waiting);
-        registered.addEventListener('updatefound', () => {
-          const installing = registered.installing;
-          installing?.addEventListener('statechange', () => {
-            if (installing.state === 'installed' && navigator.serviceWorker.controller) setWaiting(registered.waiting);
-          });
-        });
         return navigator.serviceWorker.ready;
       })
       .then(async (ready) => {
@@ -103,37 +91,14 @@ export function PwaProvider({
     };
   }, []);
 
-  React.useEffect(() => {
-    if (!waiting) return;
-    const reload = () => window.location.reload();
-    navigator.serviceWorker.addEventListener('controllerchange', reload);
-    return () => navigator.serviceWorker.removeEventListener('controllerchange', reload);
-  }, [waiting]);
-
-  const applyUpdate = () => {
-    waiting?.postMessage({ type: 'SKIP_WAITING' });
-  };
-
-  if (online && !waiting) return null;
+  if (online) return null;
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4">
-      {waiting ? (
-        <div className="mb-2 flex flex-wrap items-center gap-2 rounded-md border border-primary/40 bg-primary/10 px-3 py-2 text-xs" role="status">
-          <RefreshCw className="size-3.5 text-primary" aria-hidden />
-          <span className="font-medium text-foreground">{labels.update}</span>
-          <button type="button" onClick={applyUpdate} className="ms-auto rounded-md bg-primary px-2 py-1 text-primary-foreground">
-            {labels.reload}
-          </button>
-        </div>
-      ) : null}
-
-      {!online ? (
-        <div className="mb-2 flex flex-wrap items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-xs" role="status">
-          <CloudOff className="size-3.5 text-accent-ink" aria-hidden />
-          <span className="font-medium text-foreground">{labels.offline}</span>
-        </div>
-      ) : null}
+      <div className="mb-2 flex flex-wrap items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-xs" role="status">
+        <CloudOff className="size-3.5 text-accent-ink" aria-hidden />
+        <span className="font-medium text-foreground">{labels.offline}</span>
+      </div>
     </div>
   );
 }

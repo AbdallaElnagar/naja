@@ -116,6 +116,7 @@ async function system() {
     }>;
     resetChannel: (options: { id: string }) => Promise<void>;
     refreshWidgets: () => Promise<{ refreshed: boolean }>;
+    appVersion: () => Promise<{ name: string; code: number }>;
   }>('NajaSystem');
 }
 
@@ -126,6 +127,16 @@ export type SystemStatus = {
   notificationsEnabled: boolean;
   sdk: number;
 };
+
+/** The version of the build installed on the phone, or null outside the app. */
+export async function installedVersion(): Promise<string | null> {
+  try {
+    const info = await (await system()).appVersion();
+    return typeof info?.name === 'string' && info.name ? info.name : null;
+  } catch {
+    return null;
+  }
+}
 
 export async function systemStatus(): Promise<SystemStatus> {
   return (await system()).status();

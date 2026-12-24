@@ -1,12 +1,10 @@
 import type { Metadata } from 'next';
 import { PageHeader } from '@/components/ui/page-header';
-import { ExternalLink } from 'lucide-react';
 import { getAzkar } from '@/lib/azkar';
 import { dict, formatNumber, getLocale } from '@/lib/i18n';
 import { AzkarStoreProvider } from '@/components/azkar/azkar-store';
 import {
   AzkarFeatureCards,
-  AzkarSavedNote,
   AzkarStats,
   AzkarTiles,
   type CategoryCard,
@@ -82,20 +80,6 @@ export default async function AzkarPage() {
           </section>
         )}
 
-        <AzkarSavedNote labels={labels} />
-
-        <footer className="rounded-2xl bg-card p-4 text-xs leading-6 text-muted-foreground" dir="auto">
-          {azkar.source.attribution_text}
-          <a
-            href={azkar.source.url}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="ms-2 inline-flex items-center gap-1 text-accent-ink underline decoration-accent/50 underline-offset-4"
-          >
-            {t['azkar.source']}
-            <ExternalLink className="size-3" aria-hidden />
-          </a>
-        </footer>
       </div>
     </AzkarStoreProvider>
   );

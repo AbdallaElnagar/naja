@@ -69,8 +69,6 @@ export default async function BookmarksPage() {
           ))}
         </ul>
       )}
-
-      <p className="text-xs text-muted-foreground">{t['bookmarks.onlyAyahs']}</p>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { ArrowLeft, Bookmark, BookOpen, CircleDot, Clock, Compass, HandHeart, Search, ShieldCheck, Sparkles, User } from 'lucide-react';
 import { PrayerHero } from '@/components/home/prayer-hero';
+import { AppUpdateBar } from '@/components/app-update-bar';
 import { HomeDate } from '@/components/home/home-date';
 import { OccasionsBanner } from '@/components/home/occasions-banner';
 import { DailyHabits } from '@/components/home/daily-habits';
@@ -58,6 +59,14 @@ export default async function HomePage() {
           <Search className="size-4" />
         </a>
       </header>
+
+      <AppUpdateBar
+        labels={{
+          update: ar ? 'فيه تحديث جديد جاهز' : 'A new version is ready',
+          reload: ar ? 'إعادة تحميل' : 'Reload',
+          open: ar ? 'تحديث' : 'Update',
+        }}
+      />
 
       <HomeDate locale={locale} />
 
@@ -123,14 +132,6 @@ export default async function HomePage() {
           <p className="mt-2 line-clamp-4 text-[15px] leading-8">{hadith.item.text_ar}</p>
           <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
             <span className="line-clamp-1">{hadith.item.reference}</span>
-            <a
-              href={hadith.item.source_url}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="shrink-0 text-accent-ink underline decoration-accent/40 underline-offset-4"
-            >
-              {ar ? 'المصدر' : 'Source'}
-            </a>
           </div>
         </section>
       ) : null}

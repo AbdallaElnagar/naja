@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
 import { Settings } from 'lucide-react';
-import { APP_VERSION } from '@/lib/version';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { SiteNav } from '@/components/layout/site-nav';
 import { BottomTabs } from '@/components/layout/bottom-tabs';
@@ -128,22 +127,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </header>
         <ReminderKeeper />
         <PwaProvider
-          labels={{
-            offline: locale === 'ar' ? 'أنت بدون إنترنت' : 'You are offline',
-            update: locale === 'ar' ? 'فيه تحديث جديد جاهز' : 'A new version is ready',
-            reload: locale === 'ar' ? 'إعادة تحميل' : 'Reload',
-          }}
+          labels={{ offline: locale === 'ar' ? 'أنت بدون إنترنت' : 'You are offline' }}
         />
         <main id="main" className="mx-auto w-full max-w-5xl overflow-x-clip px-4 pb-28 pt-5 md:pb-10 md:pt-8">
           {children}
         </main>
-        <footer className="mx-auto flex w-full max-w-5xl items-center justify-center gap-2 px-4 pb-24 pt-4 text-xs text-muted-foreground md:pb-10">
-          <span>نَجا</span>
-          <span aria-hidden>·</span>
-          <span className="numerals-ltr">© {new Date().getFullYear()}</span>
-          <span aria-hidden>·</span>
-          <span className="numerals-ltr">{APP_VERSION}</span>
-        </footer>
         <BottomTabs locale={locale} />
       </body>
     </html>

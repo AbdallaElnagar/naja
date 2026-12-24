@@ -1,4 +1,3 @@
-import { ExternalLink } from 'lucide-react';
 import { PageHeader } from '@/components/ui/page-header';
 import { getDuas } from '@/lib/duas';
 import { formatNumber, getLocale } from '@/lib/i18n';
@@ -35,35 +34,14 @@ export default async function DuasPage() {
               <p className="text-[16px] leading-9" dir="auto">
                 {dua.text_ar}
               </p>
-              <div className="mt-3 flex items-start justify-between gap-3 border-t border-border/70 pt-2 text-[11px] text-muted-foreground">
-                <span className="leading-5">{dua.reference}</span>
-                <a
-                  href={dua.source_url}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="inline-flex shrink-0 items-center gap-1 text-accent-ink underline decoration-accent/40 underline-offset-4"
-                >
-                  {ar ? 'المصدر' : 'Source'}
-                  <ExternalLink className="size-3" aria-hidden />
-                </a>
+              <div className="mt-3 border-t border-border/70 pt-2 text-[11px] leading-5 text-muted-foreground">
+                {dua.reference}
               </div>
             </article>
           ))}
         </section>
       ))}
 
-      <footer className="rounded-2xl bg-card p-4 text-xs leading-6 text-muted-foreground" dir="auto">
-        {duas.source.attribution_text}
-        <a
-          href={duas.source.url}
-          target="_blank"
-          rel="noreferrer noopener"
-          className="ms-2 inline-flex items-center gap-1 text-accent-ink underline decoration-accent/50 underline-offset-4"
-        >
-          {duas.source.name}
-          <ExternalLink className="size-3" aria-hidden />
-        </a>
-      </footer>
     </div>
   );
 }

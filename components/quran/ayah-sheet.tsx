@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { ExternalLink, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { Sheet } from '@/components/ui/sheet';
 import { formatNumber } from '@/lib/numbers';
 
@@ -176,18 +176,7 @@ export function AyahSheet({
         </div>
       )}
 
-      <p className="mt-5 border-t border-border pt-3 text-caption text-muted-foreground">
-        {ar ? 'المصدر: QuranEnc.com — تفسير السعدي — نسخة 1.0.0' : 'Source: QuranEnc.com — Tafsir as-Saadi — version 1.0.0'}
-        <a
-          href="https://quranenc.com/ar/browse/arabic_saadi"
-          target="_blank"
-          rel="noreferrer noopener"
-          className="ms-2 inline-flex items-center gap-1 text-accent-ink underline underline-offset-4"
-        >
-          {ar ? 'الرابط' : 'link'}
-          <ExternalLink className="size-3" aria-hidden />
-        </a>
-      </p>
+
     </Sheet>
   );
 }

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { getSource } from '@/lib/quran';
 import { PageHeader } from '@/components/ui/page-header';
 import { dict, getLocale } from '@/lib/i18n';
@@ -5,10 +7,22 @@ import { Card, CardContent } from '@/components/ui/card';
 
 export const metadata = { title: 'المصادر والتراخيص' };
 
+export const dynamic = 'force-dynamic';
+
+/** The tafsir bundle's own metadata, so the version shown is the one shipped. */
+function tafsirMeta(): { title_ar: string; publisher: string; version: string; source_url: string; terms: string } | null {
+  try {
+    return JSON.parse(readFileSync(path.join(process.cwd(), 'public', 'data', 'tafsir', 'saadi.json'), 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
 export default async function LicensesPage() {
   const locale = await getLocale();
   const t = dict(locale);
   const source = await getSource();
+  const tafsir = tafsirMeta();
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
@@ -184,6 +198,49 @@ export default async function LicensesPage() {
           </dl>
         </CardContent>
       </Card>
+      {tafsir ? (
+        <Card>
+          <CardContent className="flex flex-col gap-2 pt-6 text-sm">
+            <h2 className="text-base font-semibold">{tafsir.title_ar}</h2>
+            <dl className="mt-2 grid gap-2 text-muted-foreground sm:grid-cols-2">
+              <div>
+                <dt className="text-foreground">الناشر</dt>
+                <dd>{tafsir.publisher}</dd>
+              </div>
+              <div>
+                <dt className="text-foreground">الرابط</dt>
+                <dd>
+                  <a
+                    className="text-accent-ink underline underline-offset-4"
+                    href={tafsir.source_url}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                  >
+                    {tafsir.source_url}
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt className="text-foreground">النسخة</dt>
+                <dd className="numerals-ltr">{tafsir.version}</dd>
+              </div>
+              <div>
+                <dt className="text-foreground">شروط الاستخدام</dt>
+                <dd>
+                  <a
+                    className="text-accent-ink underline underline-offset-4"
+                    href={tafsir.terms}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                  >
+                    quranenc.com — Terms and Policies
+                  </a>
+                </dd>
+              </div>
+            </dl>
+          </CardContent>
+        </Card>
+      ) : null}
     </div>
   );
 }

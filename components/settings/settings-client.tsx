@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import {
-  Bell, Check, ChevronLeft, Info, Lock, Mail, Palette, Share2, Smartphone, Star, Trash2, Type, User,
+  Bell, Check, ChevronLeft, FileText, Info, Lock, Mail, Palette, Share2, Smartphone, Star, Trash2, Type, User,
 } from 'lucide-react';
 
 type Labels = Record<string, string>;
@@ -202,6 +202,14 @@ export function SettingsClient({ labels, version, notificationSummary }: { label
           <span className="flex min-w-0 items-center gap-3">
             <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-muted/60 text-accent-ink"><Info className="size-4" /></span>
             <span className="text-sm font-medium">{labels.appInfo}</span>
+          </span>
+          <ChevronLeft className="size-4 shrink-0 text-muted-foreground" />
+        </a>
+
+        <a href="/licenses" className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start">
+          <span className="flex min-w-0 items-center gap-3">
+            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-muted/60 text-accent-ink"><FileText className="size-4" /></span>
+            <span className="text-sm font-medium">{labels.sources}</span>
           </span>
           <ChevronLeft className="size-4 shrink-0 text-muted-foreground" />
         </a>
