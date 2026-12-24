@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PageHeader } from '@/components/ui/page-header';
 import type { ReactNode } from 'react';
 import { redirect } from 'next/navigation';
 import { Bell, ChevronLeft } from 'lucide-react';
@@ -78,7 +79,7 @@ export default async function AccountPage({
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 py-4">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{t['account.title']}</h1>
+        <PageHeader title={t['account.title']} />
       </div>
 
       {saved && (

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PageHeader } from '@/components/ui/page-header';
 import { Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -23,7 +24,7 @@ export default async function QuranSearchPage({ searchParams }: { searchParams: 
         <a href="/quran" className="text-xs text-muted-foreground hover:text-foreground">
           {t['quran.backToIndex']}
         </a>
-        <h1 className="text-2xl font-semibold">{t['search.title']}</h1>
+        <PageHeader title={t['search.title']} />
       </div>
 
       <form action="/quran/search" method="get" className="flex flex-wrap items-end gap-2" role="search">

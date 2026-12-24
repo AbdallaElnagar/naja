@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PageHeader } from '@/components/ui/page-header';
 import { redirect } from 'next/navigation';
 import { BookmarkCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -26,7 +27,7 @@ export default async function BookmarksPage() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 py-4">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{t['bookmarks.title']}</h1>
+        <PageHeader title={t['bookmarks.title']} />
       </div>
 
       <Badge variant="muted" className="self-start">

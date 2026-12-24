@@ -165,7 +165,7 @@ self.addEventListener('fetch', (event) => {
 
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname.startsWith('/_next/static') || url.pathname.startsWith('/icons/') || url.pathname.endsWith('.ttf') || url.pathname === '/manifest.webmanifest') {
+  if (url.pathname.startsWith('/_next/static') || url.pathname.startsWith('/icons/') || url.pathname.startsWith('/data/') || url.pathname.endsWith('.ttf') || url.pathname === '/manifest.webmanifest') {
     event.respondWith(cacheFirst(request, ASSET_CACHE));
     return;
   }

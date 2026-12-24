@@ -2,6 +2,8 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // No framework badge floating over the mushaf: it is not part of the app.
+  devIndicators: false,
   experimental: { typedRoutes: false },
   async headers() {
     return [

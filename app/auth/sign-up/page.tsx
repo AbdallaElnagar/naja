@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PageHeader } from '@/components/ui/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { dict, getLocale } from '@/lib/i18n';
@@ -20,7 +21,7 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col gap-4 py-6">
-      <h1 className="text-2xl font-semibold">{t['auth.signUp.title']}</h1>
+      <PageHeader title={t['auth.signUp.title']} />
 
       {!configured && (
         <p className="rounded-md border border-border bg-muted px-3 py-2 text-sm text-muted-foreground">

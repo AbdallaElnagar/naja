@@ -1,4 +1,5 @@
 import { getSource } from '@/lib/quran';
+import { PageHeader } from '@/components/ui/page-header';
 import { dict, getLocale } from '@/lib/i18n';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -11,7 +12,7 @@ export default async function LicensesPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{t['sources.title']}</h1>
+        <PageHeader title={t['sources.title']} />
       </div>
       <Card>
         <CardContent className="flex flex-col gap-2 pt-6 text-sm">

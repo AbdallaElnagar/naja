@@ -1,4 +1,5 @@
 'use client';
+import { Skeleton } from '@/components/ui/skeleton';
 import { readPlace, writePlace, readMethod, subscribePlace } from '@/lib/place-store';
 
 import * as React from 'react';
@@ -283,10 +284,16 @@ export function PrayerTimesClient({
         <CardContent className="flex flex-col items-center gap-1 px-3 pb-4 pt-6">
           <span className="text-xs text-muted-foreground">{labels.next}</span>
           <span className="text-2xl font-semibold text-accent-ink">
-            {nextPrayer ? `${nextPrayer.label}${nextPrayer.tomorrow ? ` · ${labels.tomorrow}` : ''}` : '—'}
+            {nextPrayer ? (
+              `${nextPrayer.label}${nextPrayer.tomorrow ? ` · ${labels.tomorrow}` : ''}`
+            ) : times === null ? (
+              <Skeleton className="inline-block h-7 w-24 align-middle" />
+            ) : (
+              '—'
+            )}
           </span>
           <span className="numerals-ltr text-[44px] font-bold leading-tight tabular-nums tracking-tight sm:text-5xl">
-            {countdown ?? '--:--:--'}
+            {countdown ?? <span className="inline-block h-10 w-40 animate-pulse rounded-lg bg-muted align-middle" />}
           </span>
 
           <ul className="mt-4 grid w-full grid-cols-6 gap-1">
@@ -302,9 +309,13 @@ export function PrayerTimesClient({
                     )}
                   >
                     <span className="truncate text-[10px] leading-none sm:text-[11px]">{prayer.label}</span>
-                    <span className={cn('numerals-ltr text-[11px] tabular-nums sm:text-xs', isNext ? 'font-semibold' : '')}>
-                      {time ? formatTime(time, place.timezone) : '—'}
-                    </span>
+                    {time ? (
+                      <span className={cn('numerals-ltr text-[11px] tabular-nums sm:text-xs', isNext ? 'font-semibold' : '')}>
+                        {formatTime(time, place.timezone)}
+                      </span>
+                    ) : (
+                      <Skeleton className="h-3 w-8" />
+                    )}
                   </div>
                 </li>
               );

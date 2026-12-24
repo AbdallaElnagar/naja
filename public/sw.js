@@ -5,7 +5,7 @@
  * the app starts once and reports progress for. Downloaded recitations live in
  * their own cache and survive version changes.
  */
-const BUILD = 'my0c8zub';
+const BUILD = 'my0vxesn';
 const VERSION = `naja-${BUILD}`;
 // Small, changes with every deploy: the 16 shell documents.
 const SHELL_CACHE = `naja-shell-${BUILD}`;
@@ -165,7 +165,7 @@ self.addEventListener('fetch', (event) => {
 
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname.startsWith('/_next/static') || url.pathname.startsWith('/icons/') || url.pathname.endsWith('.ttf') || url.pathname === '/manifest.webmanifest') {
+  if (url.pathname.startsWith('/_next/static') || url.pathname.startsWith('/icons/') || url.pathname.startsWith('/data/') || url.pathname.endsWith('.ttf') || url.pathname === '/manifest.webmanifest') {
     event.respondWith(cacheFirst(request, ASSET_CACHE));
     return;
   }

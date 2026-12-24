@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PageHeader } from '@/components/ui/page-header';
 import { ExternalLink } from 'lucide-react';
 import { getAzkar } from '@/lib/azkar';
 import { dict, formatNumber, getLocale } from '@/lib/i18n';
@@ -51,7 +52,7 @@ export default async function AzkarPage() {
     <AzkarStoreProvider>
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold">{t['azkar.title']}</h1>
+          <PageHeader title={t['azkar.title']} />
           <p className="text-sm text-muted-foreground">
             <span className="numerals-ltr">{formatNumber(azkar.counts.items, locale)}</span>{' '}
             {ar ? 'ذكرًا في' : 'items in'}{' '}

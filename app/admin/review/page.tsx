@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PageHeader } from '@/components/ui/page-header';
 import { redirect } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -36,7 +37,7 @@ export default async function AdminReviewPage({
         <a href="/admin" className="text-xs text-muted-foreground hover:text-foreground">
           {t['admin.back']}
         </a>
-        <h1 className="text-2xl font-semibold">{t['admin.reviewTitle']}</h1>
+        <PageHeader title={t['admin.reviewTitle']} />
         <p className="text-sm text-muted-foreground">{t['admin.reviewSubtitle']}</p>
       </div>
 

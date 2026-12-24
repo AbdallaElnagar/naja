@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PageHeader } from '@/components/ui/page-header';
 import { getLocale } from '@/lib/i18n';
 
 export const metadata: Metadata = { title: 'سياسة الخصوصية' };
@@ -82,7 +83,7 @@ export default async function PrivacyPage() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{ar ? 'سياسة الخصوصية' : 'Privacy policy'}</h1>
+        <PageHeader title={ar ? 'سياسة الخصوصية' : 'Privacy policy'} />
         <p className="text-sm text-muted-foreground">
           {ar ? 'الحقيقة بالظبط: إيه اللي بيتخزن، فين، ومين يشوفه.' : 'Exactly what is stored, where, and who sees it.'}
         </p>

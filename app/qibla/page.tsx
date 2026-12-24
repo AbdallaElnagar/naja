@@ -1,4 +1,5 @@
 import { QiblaClient } from '@/components/prayer/qibla-client';
+import { PageHeader } from '@/components/ui/page-header';
 import { dict, getLocale } from '@/lib/i18n';
 
 export const metadata = { title: 'اتجاه القبلة' };
@@ -9,7 +10,7 @@ export default async function QiblaPage() {
   const ar = locale === 'ar';
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">{t['qibla.title']}</h1>
+      <PageHeader title={t['qibla.title']} />
       <QiblaClient
         labels={{
           useLocation: ar ? 'استخدم موقعي' : 'Use my location',

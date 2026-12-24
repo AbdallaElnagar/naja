@@ -1,4 +1,5 @@
 import { PrayerTimesClient, type AccountPrayerPrefs } from '@/components/prayer/prayer-times-client';
+import { PageHeader } from '@/components/ui/page-header';
 import { AdhanPlayer } from '@/components/prayer/adhan-player';
 import { dict, getLocale } from '@/lib/i18n';
 import { getPrayerPreferences } from '@/lib/prayer-prefs';
@@ -31,7 +32,7 @@ export default async function PrayerTimesPage() {
     : null;
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">{t['prayer.title']}</h1>
+      <PageHeader title={t['prayer.title']} />
       <PrayerTimesClient
         locale={locale}
         account={account}

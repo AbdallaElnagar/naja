@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PageHeader } from '@/components/ui/page-header';
 import { redirect } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -35,7 +36,7 @@ export default async function AdminPage() {
     <div className="flex flex-col gap-6 py-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold">{t['admin.title']}</h1>
+          <PageHeader title={t['admin.title']} />
           <p className="text-sm text-muted-foreground">{t['admin.subtitle']}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

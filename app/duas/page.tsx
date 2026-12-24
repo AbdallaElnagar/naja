@@ -1,4 +1,5 @@
 import { ExternalLink } from 'lucide-react';
+import { PageHeader } from '@/components/ui/page-header';
 import { getDuas } from '@/lib/duas';
 import { formatNumber, getLocale } from '@/lib/i18n';
 
@@ -12,7 +13,7 @@ export default async function DuasPage() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{ar ? 'الأدعية' : 'Duas'}</h1>
+        <PageHeader title={ar ? 'الأدعية' : 'Duas'} />
         <p className="text-sm text-muted-foreground">
           <span className="numerals-ltr">{formatNumber(duas.counts.items, locale)}</span>{' '}
           {ar ? 'دعاءً في' : 'duas in'}{' '}

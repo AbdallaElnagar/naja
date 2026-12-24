@@ -1,4 +1,5 @@
 import { listSurahs } from '@/lib/quran';
+import { PageHeader } from '@/components/ui/page-header';
 import { Badge } from '@/components/ui/badge';
 import { ContinueReading } from '@/components/quran/continue-reading';
 import { Search } from 'lucide-react';
@@ -15,7 +16,7 @@ export default async function QuranIndexPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{t['quran.title']}</h1>
+        <PageHeader title={t['quran.title']} />
         <p className="text-sm text-muted-foreground">
           <span className="numerals-ltr">{formatNumber(surahs.length, locale)}</span> {locale === 'ar' ? 'سورة' : 'surahs'}
         </p>

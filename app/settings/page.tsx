@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PageHeader } from '@/components/ui/page-header';
 import { getLocale } from '@/lib/i18n';
 import { SettingsClient } from '@/components/settings/settings-client';
 import { APP_VERSION } from '@/lib/version';
@@ -77,7 +78,7 @@ export default async function SettingsPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-2xl font-semibold">{ar ? 'الإعدادات' : 'Settings'}</h1>
+      <PageHeader title={ar ? 'الإعدادات' : 'Settings'} />
 
       <SettingsClient
         labels={labels}

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PageHeader } from '@/components/ui/page-header';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { Github, Linkedin } from 'lucide-react';
@@ -28,7 +29,7 @@ export default async function AboutPage() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{ar ? 'عن التطبيق' : 'About'}</h1>
+        <PageHeader title={ar ? 'عن التطبيق' : 'About'} />
         <p className="text-sm text-muted-foreground">
           {ar ? 'إيه نَجا، وإيه اللي بيعمله، ومين بناه.' : 'What NAJA is, what it does, and who built it.'}
         </p>

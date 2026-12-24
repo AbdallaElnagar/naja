@@ -134,7 +134,7 @@ export default async function DownloadPage() {
       </div>
 
       <h2 className="mt-8 text-lg font-bold">{ar ? 'خطوات التثبيت' : 'Install steps'}</h2>
-      <ol className="mt-3 list-decimal space-y-2 pr-5 text-sm">
+      <ol className="mt-3 list-decimal space-y-2 pe-5 text-sm">
         {steps.map((step) => (
           <li key={step}>{step}</li>
         ))}

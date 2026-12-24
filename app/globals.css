@@ -82,6 +82,24 @@
   --shadow-soft: 0 1px 2px rgb(16 28 24 / 0.04), 0 8px 24px -12px rgb(16 28 24 / 0.12);
   --shadow-card: 0 1px 3px rgb(16 28 24 / 0.06), 0 12px 32px -16px rgb(16 28 24 / 0.14);
 
+  /* Arabic type scale. Arabic sits low on the line and its dots and marks need
+     air, so nothing here goes under 1.6 leading; body text runs at 1.85.
+     Spacing stays on the 4px scale: 1=4, 2=8, 3=12, 4=16, 6=24, 8=32, 12=48. */
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1.6;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.65;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.85;
+  --text-lead: 1.0625rem;
+  --text-lead--line-height: 1.8;
+  --text-subtitle: 1.125rem;
+  --text-subtitle--line-height: 1.7;
+  --text-title: 1.5rem;
+  --text-title--line-height: 1.55;
+  --text-display: 2rem;
+  --text-display--line-height: 1.4;
+
   --font-sans: var(--font-plex-arabic), system-ui, sans-serif;
   --font-quran: var(--font-amiri-quran), serif;
 
@@ -168,15 +186,16 @@ html {
      weight of the reference without a second font file. */
   -webkit-text-stroke: 0.34px currentColor;
   paint-order: stroke fill;
-  text-align: justify;
-  text-align-last: center;
-  word-spacing: 0;
+  /* No justification: stretching a line to both edges is what opened the big
+     gaps between words. The printed page gets its even edge from its own
+     typesetting, not from the browser. */
+  text-align: start;
+  word-spacing: normal;
   text-wrap: pretty;
 }
 
 .mushaf-flow.is-airy {
   line-height: 2.1;
-  word-spacing: 0.02em;
 }
 
 .mushaf-ayah {
