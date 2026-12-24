@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { DEFAULT_SETTINGS, isNativeApp, permissionGranted, scheduleAll, type NativeSettings } from '@/lib/native-notifications';
+import { DEFAULT_SETTINGS, isNativeApp, permissionGranted, refreshWidgets, scheduleAll, type NativeSettings } from '@/lib/native-notifications';
 
 const KEY = 'naja-native-reminders';
 
@@ -15,6 +15,13 @@ export function ReminderKeeper() {
   React.useEffect(() => {
     if (!isNativeApp()) return;
     void (async () => {
+      // A launcher keeps the old widget binding after an update; redrawing here
+      // is what turns the empty box back into the prayer times.
+      try {
+        await refreshWidgets();
+      } catch {
+        /* no widget, or no bridge: nothing to repair */
+      }
       try {
         if (!(await permissionGranted())) return;
         let settings = DEFAULT_SETTINGS;

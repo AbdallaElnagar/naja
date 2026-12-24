@@ -1,4 +1,5 @@
 'use client';
+import { readPlace, writePlace, readMethod, subscribePlace } from '@/lib/place-store';
 
 import * as React from 'react';
 import { Compass, Loader2, MapPin, Search } from 'lucide-react';
@@ -89,15 +90,9 @@ export function PrayerTimesClient({
   // The account wins when there is one; a signed-out visitor keeps the local copy.
   React.useEffect(() => {
     if (account) return;
-    const saved = window.localStorage.getItem('naja-place');
-    if (saved) {
-      try {
-        setPlace(JSON.parse(saved) as Place);
-      } catch {
-        /* ignore a corrupt value */
-      }
-    }
-    const savedMethod = window.localStorage.getItem('naja-method');
+    const saved = readPlace();
+    if (saved) setPlace({ lat: saved.lat, lon: saved.lon, label: saved.label ?? '', timezone: saved.timezone });
+    const savedMethod = readMethod();
     if (savedMethod && PRAYER_METHODS.some((m) => m.key === savedMethod)) setMethod(savedMethod);
   }, [account]);
 
@@ -207,8 +202,9 @@ export function PrayerTimesClient({
   }, [query]);
 
   function choosePlace(next: Place) {
-    setPlace(next);
-    window.localStorage.setItem('naja-place', JSON.stringify(next));
+    const chosen = { ...next, source: 'city' as const };
+    setPlace(chosen);
+    writePlace(chosen);
     setResults(null);
     setQuery('');
     persist({ method, madhab, place: next });

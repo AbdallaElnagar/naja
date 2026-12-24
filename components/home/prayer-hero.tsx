@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { MapPin, MoonStar } from 'lucide-react';
+import { usePlace, usePrayerSettings } from '@/lib/place-store';
 
 type Place = { lat: number; lon: number; label: string; timezone?: string };
 type Row = { key: string; label: string; time: Date };
@@ -32,41 +33,46 @@ export function PrayerHero({ locale }: { locale: 'ar' | 'en' }) {
   const [now, setNow] = React.useState<Date | null>(null);
   const [ready, setReady] = React.useState(false);
 
-  React.useEffect(() => {
-    let stored: Place | null = null;
-    try {
-      const raw = window.localStorage.getItem('naja-place');
-      if (raw) stored = JSON.parse(raw) as Place;
-    } catch {
-      /* ignore a corrupt entry */
-    }
-    setPlace(stored);
-    setNow(new Date());
-    setReady(true);
-    if (!stored) return;
+  const storedPlace = usePlace();
+  const { method, madhab } = usePrayerSettings();
 
+  // One source for the place and the calculation, shared with every other
+  // screen: whichever of them changes the city, this card follows.
+  React.useEffect(() => {
+    setReady(true);
+    setNow(new Date());
+    if (!storedPlace) {
+      setPlace(null);
+      setRows(null);
+      setTomorrowFajr(null);
+      return;
+    }
+    setPlace({ lat: storedPlace.lat, lon: storedPlace.lon, label: storedPlace.label ?? '', timezone: storedPlace.timezone });
+    let cancelled = false;
     (async () => {
       const { computePrayerTimes } = await import('@/lib/prayer');
-      const method = window.localStorage.getItem('naja-method') ?? 'Egyptian';
-      const madhab = (window.localStorage.getItem('naja-madhab') as 'shafi' | 'hanafi') ?? 'shafi';
       const today = computePrayerTimes({
-        latitude: stored!.lat,
-        longitude: stored!.lon,
+        latitude: storedPlace.lat,
+        longitude: storedPlace.lon,
         method,
         madhab,
         date: new Date(),
       });
       const tomorrow = computePrayerTimes({
-        latitude: stored!.lat,
-        longitude: stored!.lon,
+        latitude: storedPlace.lat,
+        longitude: storedPlace.lon,
         method,
         madhab,
         date: new Date(Date.now() + 86400000),
       });
+      if (cancelled) return;
       setRows(today.list as Row[]);
       setTomorrowFajr(tomorrow.list[0].time);
     })();
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [storedPlace, method, madhab]);
 
   React.useEffect(() => {
     if (!rows) return;

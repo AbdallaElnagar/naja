@@ -1,4 +1,5 @@
 'use client';
+import { usePlace, usePrayerSettings } from '@/lib/place-store';
 
 import * as React from 'react';
 import { MapPin } from 'lucide-react';
@@ -18,33 +19,36 @@ export function HomePrayerSummary({ locale, labels }: { locale: 'ar' | 'en'; lab
   const [times, setTimes] = React.useState<Record<string, Date> | null>(null);
   const [ready, setReady] = React.useState(false);
 
-  React.useEffect(() => {
-    let stored: Place | null = null;
-    try {
-      const raw = window.localStorage.getItem('naja-place');
-      if (raw) stored = JSON.parse(raw) as Place;
-    } catch {
-      /* ignore */
-    }
-    setPlace(stored);
-    setReady(true);
-    if (!stored) return;
+  const storedPlace = usePlace();
+  const { method, madhab } = usePrayerSettings();
 
+  React.useEffect(() => {
+    setReady(true);
+    if (!storedPlace) {
+      setPlace(null);
+      setTimes(null);
+      return;
+    }
+    setPlace({ lat: storedPlace.lat, lon: storedPlace.lon, label: storedPlace.label ?? '', timezone: storedPlace.timezone });
+    let cancelled = false;
     (async () => {
       const { computePrayerTimes } = await import('@/lib/prayer');
-      const method = window.localStorage.getItem('naja-method') ?? 'Egyptian';
       const result = computePrayerTimes({
-        latitude: stored!.lat,
-        longitude: stored!.lon,
+        latitude: storedPlace.lat,
+        longitude: storedPlace.lon,
         method,
-        madhab: 'shafi',
+        madhab,
         date: new Date(),
       });
+      if (cancelled) return;
       const map: Record<string, Date> = {};
       for (const item of result.list) map[item.key] = item.time;
       setTimes(map);
     })();
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [storedPlace, method, madhab]);
 
   if (!ready) return <div className="h-24 animate-pulse rounded-lg bg-muted" aria-hidden />;
 

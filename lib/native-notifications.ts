@@ -15,40 +15,41 @@
  * Capacitor bridge is present.
  */
 import { computePrayerTimes } from '@/lib/prayer';
+import { readPlace as sharedPlace } from '@/lib/place-store';
 
 export type ChannelKey = 'adhan' | 'azkar' | 'wird' | 'sleep' | 'general';
 
 export const CHANNELS: Record<ChannelKey, { id: string; sound: string; nameAr: string; nameEn: string; descriptionAr: string }> = {
   adhan: {
-    id: 'adhan-2',
+    id: 'adhan-3',
     sound: 'adhan',
     nameAr: 'أذان الصلاة',
     nameEn: 'Prayer adhan',
     descriptionAr: 'وقت كل صلاة، وقبلها 15 دقيقة',
   },
   azkar: {
-    id: 'azkar-1',
+    id: 'azkar-2',
     sound: 'azkar',
     nameAr: 'أذكار الصباح والمساء',
     nameEn: 'Morning and evening adhkar',
     descriptionAr: 'نغمة قصيرة',
   },
   wird: {
-    id: 'wird-1',
+    id: 'wird-2',
     sound: 'wird',
     nameAr: 'الورد اليومي',
     nameEn: 'Daily reading',
     descriptionAr: 'نغمة قصيرة',
   },
   sleep: {
-    id: 'sleep-1',
+    id: 'sleep-2',
     sound: 'sleep',
     nameAr: 'قبل النوم',
     nameEn: 'Bedtime',
     descriptionAr: 'نغمة قصيرة هادئة',
   },
   general: {
-    id: 'general-1',
+    id: 'general-2',
     sound: 'general',
     nameAr: 'تذكيرات تانية',
     nameEn: 'Other reminders',
@@ -106,6 +107,15 @@ async function system() {
     openExactAlarmSettings: () => Promise<void>;
     openBatterySettings: () => Promise<void>;
     openNotificationSettings: () => Promise<void>;
+    channel: (options: { id: string }) => Promise<{
+      id: string;
+      exists: boolean;
+      importance: number;
+      sound: string | null;
+      highImportance: boolean;
+    }>;
+    resetChannel: (options: { id: string }) => Promise<void>;
+    refreshWidgets: () => Promise<{ refreshed: boolean }>;
   }>('NajaSystem');
 }
 
@@ -133,18 +143,24 @@ export async function openNotificationSettings(): Promise<void> {
   await (await system()).openNotificationSettings();
 }
 
+/** Asks the native side to redraw the home-screen widget. */
+export async function refreshWidgets(): Promise<void> {
+  await (await system()).refreshWidgets();
+}
+
+/** What the phone really holds for a channel: exists, and how loud the system treats it. */
+export async function channelState(id: string) {
+  return (await system()).channel({ id });
+}
+
+/** Deletes a channel so it can be created again with its sound and importance. */
+export async function resetChannel(id: string): Promise<void> {
+  await (await system()).resetChannel({ id });
+}
+
 function readPlace(): Place {
-  try {
-    const raw = window.localStorage.getItem('naja-place');
-    if (raw) {
-      const parsed = JSON.parse(raw) as { lat?: number; lon?: number; label?: string; timezone?: string };
-      if (typeof parsed.lat === 'number' && typeof parsed.lon === 'number') {
-        return { lat: parsed.lat, lon: parsed.lon, label: parsed.label, timezone: parsed.timezone };
-      }
-    }
-  } catch {
-    /* fall through to the default */
-  }
+  const shared = sharedPlace();
+  if (shared) return { lat: shared.lat, lon: shared.lon, label: shared.label, timezone: shared.timezone };
   return { lat: 30.0444, lon: 31.2357, label: 'القاهرة' };
 }
 
@@ -161,6 +177,14 @@ export async function ensureChannels(): Promise<void> {
   const LocalNotifications = await localNotifications();
   for (const key of Object.keys(CHANNELS) as ChannelKey[]) {
     const channel = CHANNELS[key];
+    // A channel keeps the importance and sound it was born with. If an older
+    // build created this id quiet, delete it first so the settings below apply.
+    try {
+      const state = await channelState(channel.id);
+      if (state.exists && !state.highImportance) await resetChannel(channel.id);
+    } catch {
+      /* no bridge answer: createChannel below still runs */
+    }
     await LocalNotifications.createChannel({
       id: channel.id,
       name: channel.nameAr,

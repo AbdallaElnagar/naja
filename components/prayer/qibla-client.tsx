@@ -1,4 +1,5 @@
 'use client';
+import { readPlace, writePlace, subscribePlace } from '@/lib/place-store';
 
 import * as React from 'react';
 import { Compass, Loader2, MapPin, Navigation } from 'lucide-react';
@@ -23,14 +24,13 @@ export function QiblaClient({ labels }: { labels: QiblaLabels }) {
   const [locating, setLocating] = React.useState(false);
 
   React.useEffect(() => {
-    const saved = window.localStorage.getItem('naja-place');
-    if (saved) {
-      try {
-        setPlace(JSON.parse(saved) as Place);
-      } catch {
-        /* ignore */
-      }
-    }
+    const saved = readPlace();
+    if (saved) setPlace({ lat: saved.lat, lon: saved.lon, label: saved.label ?? '' });
+    // Follow a change made on another screen instead of keeping a stale copy.
+    return subscribePlace(() => {
+      const next = readPlace();
+      if (next) setPlace({ lat: next.lat, lon: next.lon, label: next.label ?? '' });
+    });
   }, []);
 
   React.useEffect(() => {
@@ -100,9 +100,10 @@ export function QiblaClient({ labels }: { labels: QiblaLabels }) {
           lat: Number(position.coords.latitude.toFixed(5)),
           lon: Number(position.coords.longitude.toFixed(5)),
           label: 'موقعي الحالي',
+          source: 'gps' as const,
         };
         setPlace(next);
-        window.localStorage.setItem('naja-place', JSON.stringify(next));
+        writePlace(next);
       },
       () => {
         setLocating(false);

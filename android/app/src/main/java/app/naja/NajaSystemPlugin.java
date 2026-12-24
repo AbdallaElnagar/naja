@@ -1,6 +1,8 @@
 package app.naja;
 
 import android.app.AlarmManager;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -46,6 +48,30 @@ public class NajaSystemPlugin extends Plugin {
         call.resolve(result);
     }
 
+    /** Whether the channel really exists, and how loud the system thinks it is. */
+    @PluginMethod
+    public void channel(PluginCall call) {
+        String id = call.getString("id", "");
+        JSObject result = new JSObject();
+        NotificationManager manager = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
+        NotificationChannel channel = manager == null ? null : manager.getNotificationChannel(id);
+        result.put("id", id);
+        result.put("exists", channel != null);
+        result.put("importance", channel == null ? -1 : channel.getImportance());
+        result.put("sound", channel == null ? null : (channel.getSound() == null ? null : channel.getSound().toString()));
+        result.put("highImportance", channel != null && channel.getImportance() >= NotificationManager.IMPORTANCE_HIGH);
+        call.resolve(result);
+    }
+
+    /** Deletes a channel so the next createChannel call can set its sound and importance again. */
+    @PluginMethod
+    public void resetChannel(PluginCall call) {
+        String id = call.getString("id", "");
+        NotificationManager manager = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager != null) manager.deleteNotificationChannel(id);
+        call.resolve();
+    }
+
     @PluginMethod
     public void openExactAlarmSettings(PluginCall call) {
         Intent intent;
@@ -74,6 +100,19 @@ public class NajaSystemPlugin extends Plugin {
             getContext().startActivity(fallback);
         }
         call.resolve();
+    }
+
+    /**
+     * Redraws every widget on the home screen. A launcher keeps the old binding
+     * after an app update and shows an empty box until something redraws it;
+     * opening the app is the moment to repair that.
+     */
+    @PluginMethod
+    public void refreshWidgets(PluginCall call) {
+        PrayerWidgetProvider.refreshAll(getContext());
+        JSObject result = new JSObject();
+        result.put("refreshed", true);
+        call.resolve(result);
     }
 
     @PluginMethod

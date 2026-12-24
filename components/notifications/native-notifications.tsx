@@ -1,11 +1,12 @@
 'use client';
 
 import * as React from 'react';
-import { AlarmClock, BatteryCharging, BellRing, Check, Loader2, Play, ShieldAlert } from 'lucide-react';
+import { AlarmClock, BatteryCharging, BellRing, Check, Loader2, Play, ShieldAlert, X } from 'lucide-react';
 import {
   CHANNELS,
   DEFAULT_SETTINGS,
   cancelAll,
+  channelState,
   ensurePermission,
   openBatterySettings,
   openExactAlarmSettings,
@@ -68,6 +69,7 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
   const [settings, setSettings] = React.useState<NativeSettings>(DEFAULT_SETTINGS);
   const [status, setStatus] = React.useState<SystemStatus | null>(null);
   const [permission, setPermission] = React.useState<'unknown' | 'granted' | 'denied'>('unknown');
+  const [channel, setChannel] = React.useState<{ exists: boolean; highImportance: boolean } | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [scheduled, setScheduled] = React.useState<number | null>(null);
   const [note, setNote] = React.useState<'idle' | 'denied' | 'error' | 'tested'>('idle');
@@ -77,6 +79,12 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
       setStatus(await systemStatus());
     } catch {
       setStatus(null);
+    }
+    try {
+      const state = await channelState(CHANNELS.adhan.id);
+      setChannel({ exists: state.exists, highImportance: state.highImportance });
+    } catch {
+      setChannel(null);
     }
     try {
       setPermission((await permissionGranted()) ? 'granted' : 'denied');
@@ -194,47 +202,76 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
     <div className="flex flex-col gap-5">
       <h1 className="text-2xl font-semibold">{ar ? 'الإشعارات' : 'Notifications'}</h1>
 
-      {/* System state: each row only appears when something actually blocks the alerts. */}
-      {permission === 'denied' ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-destructive/40 bg-destructive/10 p-4">
-          <BellRing className="size-4 text-destructive" aria-hidden />
-          <p className="flex-1 text-sm">{ar ? 'الإشعارات مقفولة للتطبيق.' : 'Notifications are off for this app.'}</p>
-          <button type="button" onClick={() => void apply(settings)} className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
-            {ar ? 'اسمح بالإشعارات' : 'Allow notifications'}
-          </button>
-          <button type="button" onClick={() => void openNotificationSettings()} className="rounded-xl border border-border px-3 py-2 text-xs">
-            {ar ? 'إعدادات النظام' : 'System settings'}
-          </button>
-        </div>
-      ) : null}
-
-      {!exactOk ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4">
-          <AlarmClock className="size-4 text-amber-500" aria-hidden />
-          <p className="flex-1 text-sm">
-            {ar
-              ? 'التوقيت مش مضمون بالدقيقة: أندرويد مش سامح للتطبيق بالمنبّهات الدقيقة، فالتنبيه ممكن يتأخر دقايق.'
-              : 'Timing is not guaranteed to the minute: Android is not allowing exact alarms, so an alert can arrive a few minutes late.'}
-          </p>
-          <button type="button" onClick={() => void openExactAlarmSettings()} className="rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground">
-            {ar ? 'اسمح بالمنبّهات الدقيقة' : 'Allow exact alarms'}
-          </button>
-        </div>
-      ) : null}
-
-      {!batteryOk ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4">
-          <BatteryCharging className="size-4 text-amber-500" aria-hidden />
-          <p className="flex-1 text-sm">
-            {ar
-              ? 'تحسين البطارية بيأخّر التنبيهات لما الموبايل يكون ساكن. اسمح للتطبيق يشتغل في الخلفية.'
-              : 'Battery optimisation delays alerts while the phone is idle. Allow the app to run in the background.'}
-          </p>
-          <button type="button" onClick={() => void openBatterySettings()} className="rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground">
-            {ar ? 'اسمح بالعمل في الخلفية' : 'Allow background'}
-          </button>
-        </div>
-      ) : null}
+      {/* Where the alerts are blocked, one row per gate, each with the screen that fixes it. */}
+      <section className="rounded-2xl border border-border/70 bg-card/60 p-4">
+        <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold">
+          <ShieldAlert className="size-4 text-accent-ink" aria-hidden />
+          {ar ? 'التشخيص' : 'Diagnosis'}
+        </h2>
+        <ul className="flex flex-col gap-2 text-sm">
+          <li className="flex flex-wrap items-center gap-2">
+            {status?.notificationsEnabled !== false && permission !== 'denied' ? (
+              <Check className="size-4 text-emerald-500" aria-hidden />
+            ) : (
+              <X className="size-4 text-destructive" aria-hidden />
+            )}
+            <span className="flex-1">{ar ? 'إذن الإشعارات' : 'Notification permission'}</span>
+            {status?.notificationsEnabled === false || permission === 'denied' ? (
+              <button type="button" onClick={() => void openNotificationSettings()} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">
+                {ar ? 'افتح الإعدادات' : 'Open settings'}
+              </button>
+            ) : null}
+          </li>
+          <li className="flex flex-wrap items-center gap-2">
+            {exactOk ? <Check className="size-4 text-emerald-500" aria-hidden /> : <X className="size-4 text-destructive" aria-hidden />}
+            <span className="flex-1">{ar ? 'المنبّه الدقيق' : 'Exact alarms'}</span>
+            {!exactOk ? (
+              <button type="button" onClick={() => void openExactAlarmSettings()} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">
+                {ar ? 'اسمح' : 'Allow'}
+              </button>
+            ) : null}
+          </li>
+          <li className="flex flex-wrap items-center gap-2">
+            {batteryOk ? <Check className="size-4 text-emerald-500" aria-hidden /> : <X className="size-4 text-destructive" aria-hidden />}
+            <span className="flex-1">{ar ? 'توفير البطارية' : 'Battery optimisation'}</span>
+            {!batteryOk ? (
+              <button type="button" onClick={() => void openBatterySettings()} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">
+                {ar ? 'اسمح' : 'Allow'}
+              </button>
+            ) : null}
+          </li>
+          <li className="flex flex-wrap items-center gap-2">
+            {channel?.exists && channel.highImportance ? (
+              <Check className="size-4 text-emerald-500" aria-hidden />
+            ) : (
+              <X className="size-4 text-destructive" aria-hidden />
+            )}
+            <span className="flex-1">
+              {ar ? 'قناة الأذان' : 'Adhan channel'}
+              {channel ? (
+                <span className="ms-1 text-xs text-muted-foreground">
+                  {channel.exists ? (channel.highImportance ? '' : (ar ? '— أولوية منخفضة' : '— low importance')) : (ar ? '— مش موجودة' : '— missing')}
+                </span>
+              ) : null}
+            </span>
+            <button
+              type="button"
+              onClick={() => void apply(settings)}
+              className="rounded-lg border border-border px-3 py-1.5 text-xs"
+            >
+              {ar ? 'أعد إنشاءها' : 'Recreate'}
+            </button>
+          </li>
+        </ul>
+        <button
+          type="button"
+          onClick={() => void test('adhan')}
+          className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground"
+        >
+          <Play className="size-4" />
+          {ar ? 'جرّب إشعار دلوقتي' : 'Send a notification now'}
+        </button>
+      </section>
 
       <div className="flex flex-col gap-3">
         {rows.map((row) => {
