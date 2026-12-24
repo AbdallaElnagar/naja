@@ -6,6 +6,7 @@ import { MushafTaps } from '@/components/quran/mushaf-taps';
 import { MushafTools } from '@/components/quran/mushaf-tools';
 import { QuranAudio } from '@/components/quran/quran-audio';
 import { LastReadTracker } from '@/components/quran/last-read-tracker';
+import { BookmarkButton } from '@/components/reading/bookmark-button';
 import { formatNumber, getLocale } from '@/lib/i18n';
 
 type Params = { n: string };
@@ -39,6 +40,7 @@ export default async function MushafPageRoute({ params }: { params: Promise<Para
       <LastReadTracker surahId={first.surah_id} surahName={firstSurah?.name_ar ?? ''} page={page.page} />
 
       <header className="sticky top-0 z-20 flex items-center justify-between gap-1 bg-background/90 py-1.5 text-[12px] backdrop-blur">
+        <span className="sr-only">{ar ? 'علامة على الصفحة' : 'Bookmark this page'}</span>
         <a
           href={page.page > 1 ? `/quran/page/${page.page - 1}` : '/quran'}
           aria-label={ar ? 'الصفحة السابقة' : 'Previous page'}
@@ -57,7 +59,16 @@ export default async function MushafPageRoute({ params }: { params: Promise<Para
           </span>
         </p>
         <div className="flex shrink-0 items-center">
-          <MushafTools
+          <div className="flex justify-end px-1 pt-1">
+        <BookmarkButton
+          book="quran"
+          href={`/quran/page/${page.page}`}
+          title={ar ? `المصحف — صفحة ${page.page}` : `Quran — page ${page.page}`}
+          labels={{ add: ar ? 'علامة' : 'Bookmark', added: ar ? 'مضافة' : 'Bookmarked', saved: ar ? 'اتحفظت' : 'Saved' }}
+        />
+      </div>
+
+      <MushafTools
             page={page.page}
             totalPages={page.totalPages}
             surahId={firstSurah?.id ?? first.surah_id}

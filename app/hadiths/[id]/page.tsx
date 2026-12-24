@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { getLocale } from '@/lib/i18n';
 import { formatNumber } from '@/lib/numbers';
 import { hadithBranchRows, hadithCategory, hadithChildren } from '@/lib/hadiths';
+import { BookmarkButton } from '@/components/reading/bookmark-button';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,7 +43,15 @@ export default async function HadithCategoryPage({
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title={category.title} />
+      <div className="flex items-start justify-between gap-3">
+        <PageHeader title={category.title} />
+        <BookmarkButton
+          book="hadith"
+          href={`/hadiths/${category.id}`}
+          title={category.title}
+          labels={{ add: ar ? 'علامة' : 'Bookmark', added: ar ? 'مضافة' : 'Bookmarked', saved: ar ? 'اتحفظت' : 'Saved' }}
+        />
+      </div>
 
       <p className="text-xs leading-6 text-muted-foreground">
         {rows.length === 0
