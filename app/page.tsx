@@ -1,4 +1,4 @@
-import { ArrowLeft, Bookmark, BookOpen, CircleDot, Clock, Compass, HandHeart, Search, ShieldCheck, Sparkles, User, BookMarked, ScrollText } from 'lucide-react';
+import { ArrowLeft, Bookmark, BookOpen, CircleDot, Clock, Compass, HandHeart, Search, ShieldCheck, Sparkles, User, BookMarked, ScrollText, Quote } from 'lucide-react';
 import { PrayerHero } from '@/components/home/prayer-hero';
 import { AppUpdateBar } from '@/components/app-update-bar';
 import { HomeDate } from '@/components/home/home-date';
@@ -21,6 +21,7 @@ const SECTIONS = [
   { href: '/azkar', ar: 'الأذكار', en: 'Azkar', icon: Sparkles },
   { href: '/hadiths', ar: 'الأحاديث', en: 'Hadith', icon: BookMarked },
   { href: '/seerah', ar: 'السيرة', en: 'Seerah', icon: ScrollText },
+  { href: '/quotes', ar: 'اقتباسات', en: 'Quotes', icon: Quote },
   { href: '/duas', ar: 'الأدعية', en: 'Duas', icon: HandHeart },
   { href: '/tasbih', ar: 'تسبيح', en: 'Tasbih', icon: CircleDot },
   { href: '/prayer-times', ar: 'المواقيت', en: 'Prayer times', icon: Clock },
