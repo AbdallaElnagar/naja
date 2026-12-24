@@ -97,6 +97,17 @@ for (const category of categories) {
   writeFileSync(path.join(out, `${category.id}.json`), body);
 }
 
+// A flat search file the app can load on its own: the hadith text and the
+// categories it sits in. Normalisation happens in the app (lib/arabic.ts), so the
+// file stores the text once, unmodified.
+const search = hadiths.map((row) => ({
+  i: row.id,
+  t: row.hadeeth,
+  c: categories.map((c) => c.id).filter((cid) => (byCategory.get(cid) ?? []).includes(row.id)),
+}));
+const searchBody = JSON.stringify(search);
+writeFileSync(path.join(out, 'search.json'), searchBody);
+
 const index = {
   source: 'HadeethEnc.com',
   source_url: 'https://hadeethenc.com/ar/browse/all',
@@ -116,7 +127,7 @@ const index = {
 };
 writeFileSync(path.join(out, 'index.json'), JSON.stringify(index, null, 0));
 
-const total = (bytes + indexBytes + Buffer.byteLength(JSON.stringify(index))) / 1048576;
+const total = (bytes + indexBytes + Buffer.byteLength(searchBody) + Buffer.byteLength(JSON.stringify(index))) / 1048576;
 console.log(
   `hadiths: ${hadiths.length} unique in ${categories.length} categories — ${total.toFixed(2)} MB across ${shards.size + categories.length + 1} files`,
 );

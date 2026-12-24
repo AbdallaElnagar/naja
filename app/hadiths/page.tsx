@@ -4,6 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { getLocale } from '@/lib/i18n';
 import { formatNumber } from '@/lib/numbers';
 import { hadithIndex, hadithLeaves, hadithRoots } from '@/lib/hadiths';
+import { HadithSearch } from '@/components/hadiths/hadith-search';
 
 export const metadata: Metadata = { title: 'الأحاديث' };
 export const dynamic = 'force-dynamic';
@@ -25,6 +26,19 @@ export default async function HadithsPage() {
           : `${formatNumber(index.totals.hadiths)} hadith in ${formatNumber(leaves.length)} categories. A hadith can sit in more than one category, so the total counts it once.`}
       </p>
 
+      <HadithSearch
+        labels={{
+          placeholder: ar ? 'ابحث في نص الأحاديث' : 'Search the hadith text',
+          empty: ar ? 'مفيش نتايج.' : 'No results.',
+          loading: ar ? 'بيحمّل' : 'loading',
+          hint: ar ? 'اكتب حرفين على الأقل.' : 'Type at least two letters.',
+          count: (shown, total) =>
+            ar
+              ? `بيظهر ${formatNumber(shown)} من ${formatNumber(total)} نتيجة`
+              : `Showing ${formatNumber(shown)} of ${formatNumber(total)} results`,
+        }}
+      />
+
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {roots.map((category) => (
           <a key={category.id} href={`/hadiths/${category.id}`} className="block">
@@ -38,6 +52,23 @@ export default async function HadithsPage() {
             </Card>
           </a>
         ))}
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {hadithLeaves()
+          .slice()
+          .sort((a, b) => b.branch - a.branch)
+          .slice(0, 12)
+          .map((leaf) => (
+            <a
+              key={leaf.id}
+              href={`/hadiths/${leaf.id}`}
+              className="rounded-full border border-border bg-card px-3 py-1.5 text-xs hover:border-primary/40"
+            >
+              {leaf.title}
+              <span className="numerals-ltr ms-2 text-muted-foreground">({formatNumber(leaf.branch)})</span>
+            </a>
+          ))}
       </div>
     </div>
   );
