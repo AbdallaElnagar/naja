@@ -35,6 +35,8 @@ const DIR = path.join(process.cwd(), 'public', 'data', 'hadiths');
 let cachedIndex: HadithIndex | null = null;
 const shardCache = new Map<number, Map<number, Hadith>>();
 const categoryCache = new Map<number, Hadith[]>();
+const branchIdCache = new Map<number, number[]>();
+const branchRowCache = new Map<number, Hadith[]>();
 
 export function hadithIndex(): HadithIndex {
   if (cachedIndex) return cachedIndex;
@@ -71,6 +73,39 @@ function shard(index: number): Map<number, Hadith> {
   const map = new Map(rows.map((row) => [row.id, row]));
   shardCache.set(index, map);
   return map;
+}
+
+/** Every hadith under a category, its own and every sub-category's, counted once. */
+export function hadithBranchIds(categoryId: number): number[] {
+  const cached = branchIdCache.get(categoryId);
+  if (cached) return cached;
+  const seen = new Set<number>(categoryIds(categoryId));
+  for (const child of hadithChildren(categoryId)) for (const id of hadithBranchIds(child)) seen.add(id);
+  const ids = [...seen].sort((a, b) => a - b);
+  branchIdCache.set(categoryId, ids);
+  return ids;
+}
+
+function categoryIds(categoryId: number): number[] {
+  try {
+    return (JSON.parse(readFileSync(path.join(DIR, `${categoryId}.json`), 'utf8')) as { ids: number[] }).ids;
+  } catch {
+    return [];
+  }
+}
+
+function rowsFor(ids: number[]): Hadith[] {
+  const shards = hadithIndex().shards;
+  return ids.map((id) => shard(id % shards).get(id)).filter((row): row is Hadith => Boolean(row));
+}
+
+/** The rows a category page shows: the whole branch, so no branch page is empty. */
+export function hadithBranchRows(categoryId: number): Hadith[] {
+  const cached = branchRowCache.get(categoryId);
+  if (cached) return cached;
+  const rows = rowsFor(hadithBranchIds(categoryId));
+  branchRowCache.set(categoryId, rows);
+  return rows;
 }
 
 export function hadithRows(categoryId: number): Hadith[] {
