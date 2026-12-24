@@ -9,6 +9,15 @@ export const metadata = { title: 'المصادر والتراخيص' };
 
 export const dynamic = 'force-dynamic';
 
+/** The Seerah book's own metadata, so what is shown is what ships. */
+function seerahMeta(): { book: string; author: string; rights: string; text_source: string; text_source_url: string; compared_with: string; compared_with_url: string; edition: string; verification: string } | null {
+  try {
+    return JSON.parse(readFileSync(path.join(process.cwd(), 'public', 'data', 'seerah', 'seerah.json'), 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
 /** The tafsir bundle's own metadata, so the version shown is the one shipped. */
 function tafsirMeta(): { title_ar: string; publisher: string; version: string; source_url: string; terms: string } | null {
   try {
@@ -23,6 +32,7 @@ export default async function LicensesPage() {
   const t = dict(locale);
   const source = await getSource();
   const tafsir = tafsirMeta();
+  const seerah = seerahMeta();
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
@@ -236,6 +246,47 @@ export default async function LicensesPage() {
                     quranenc.com — Terms and Policies
                   </a>
                 </dd>
+              </div>
+            </dl>
+          </CardContent>
+        </Card>
+      ) : null}
+      {seerah ? (
+        <Card>
+          <CardContent className="flex flex-col gap-2 pt-6 text-sm">
+            <h2 className="text-base font-semibold">{seerah.book}</h2>
+            <dl className="mt-2 grid gap-2 text-muted-foreground sm:grid-cols-2">
+              <div>
+                <dt className="text-foreground">المؤلف</dt>
+                <dd>{seerah.author}</dd>
+              </div>
+              <div>
+                <dt className="text-foreground">الحقوق</dt>
+                <dd>{seerah.rights}</dd>
+              </div>
+              <div>
+                <dt className="text-foreground">مصدر النص</dt>
+                <dd>
+                  <a className="text-accent-ink underline underline-offset-4" href={seerah.text_source_url} target="_blank" rel="noreferrer noopener">
+                    {seerah.text_source}
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt className="text-foreground">قوبل على</dt>
+                <dd>
+                  <a className="text-accent-ink underline underline-offset-4" href={seerah.compared_with_url} target="_blank" rel="noreferrer noopener">
+                    {seerah.compared_with}
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt className="text-foreground">الطبعة</dt>
+                <dd>{seerah.edition}</dd>
+              </div>
+              <div>
+                <dt className="text-foreground">التحقق</dt>
+                <dd>{seerah.verification}</dd>
               </div>
             </dl>
           </CardContent>

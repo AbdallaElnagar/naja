@@ -36,6 +36,14 @@ export default async function HadithsPage() {
         }}
       />
 
+      <a
+        href="/seerah"
+        className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-sm"
+      >
+        <span className="text-muted-foreground">{ar ? 'السيرة النبوية كاملة' : 'The full Seerah'}</span>
+        <span className="font-medium">الفصول في سيرة الرسول — ابن كثير</span>
+      </a>
+
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {roots.map((category) => (
           <a key={category.id} href={`/hadiths/${category.id}`} className="block">
