@@ -50,8 +50,13 @@ export function categoryOf(ruleId: string): TajweedCategory {
 
 export type TajweedRun = { text: string; category: TajweedCategory | null };
 
-/** Splits one ayah into runs of text, each with the innermost rule that covers it. */
-export function tajweedRuns(surahId: number, ayahNumber: number): TajweedRun[] {
+/**
+ * Splits one ayah into words, each with the rule that covers most of its
+ * letters. Colouring per letter would cut the Arabic joining between letters
+ * and break the word shape, so the word stays one piece of text and carries the
+ * colour of the rule that dominates it (at least 60% of its letters).
+ */
+export function tajweedWords(surahId: number, ayahNumber: number): TajweedRun[] {
   const key = `${surahId}:${ayahNumber}`;
   const text = edition().ayahs[key];
   if (!text) return [];
@@ -69,12 +74,30 @@ export function tajweedRuns(surahId: number, ayahNumber: number): TajweedRun[] {
     }
   }
 
-  const runs: TajweedRun[] = [];
-  for (let position = 0; position < text.length; position += 1) {
-    const category = marks[position];
-    const last = runs[runs.length - 1];
-    if (last && last.category === category) last.text += text[position];
-    else runs.push({ text: text[position], category });
+  const words: TajweedRun[] = [];
+  let cursor = 0;
+  for (const piece of text.split(/(\s+)/)) {
+    const start = cursor;
+    cursor += piece.length;
+    if (!piece.trim()) {
+      words.push({ text: piece, category: null });
+      continue;
+    }
+    const counts = new Map<TajweedCategory, number>();
+    for (let position = start; position < start + piece.length; position += 1) {
+      const category = marks[position];
+      if (category) counts.set(category, (counts.get(category) ?? 0) + 1);
+    }
+    let best: TajweedCategory | null = null;
+    let bestCount = 0;
+    for (const [category, count] of counts) {
+      if (count > bestCount) {
+        best = category;
+        bestCount = count;
+      }
+    }
+    const letters = piece.replace(/[\u064B-\u0652\u0670\u0640]/g, '').length || 1;
+    words.push({ text: piece, category: bestCount / letters >= 0.6 ? best : null });
   }
-  return runs;
+  return words;
 }

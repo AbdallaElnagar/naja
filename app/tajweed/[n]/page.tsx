@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getPage } from '@/lib/quran';
-import { tajweedRuns, type TajweedCategory } from '@/lib/tajweed';
+import { tajweedWords, type TajweedCategory } from '@/lib/tajweed';
 import { getLocale } from '@/lib/i18n';
 import { formatNumber } from '@/lib/numbers';
 
@@ -62,7 +62,7 @@ export default async function TajweedPage({ params }: { params: Promise<{ n: str
       <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
         {page.ayahs.map((ayah) => (
           <p key={ayah.id} className="quran-text text-[24px] leading-[2.2]" dir="rtl">
-            {tajweedRuns(ayah.surah_id, ayah.ayah_number).map((run, index) => (
+            {tajweedWords(ayah.surah_id, ayah.ayah_number).map((run, index) => (
               <span key={index} className={run.category ? COLOURS[run.category] : undefined}>
                 {run.text}
               </span>
