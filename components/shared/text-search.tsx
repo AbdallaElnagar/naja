@@ -37,11 +37,11 @@ function Highlight({ text, term }: { text: string; term: string }) {
 
 export function TextSearch({
   indexUrl,
-  hrefFor,
+  hrefPrefix,
   labels,
 }: {
   indexUrl: string;
-  hrefFor: (id: number) => string;
+  hrefPrefix: string;
   labels: { placeholder: string; empty: string; loading: string; hint: string; showing: string };
 }) {
   const [query, setQuery] = React.useState('');
@@ -105,7 +105,7 @@ export function TextSearch({
           <ul className="flex flex-col gap-2">
             {shown.map((row) => (
               <li key={row.i} className="rounded-2xl border border-border bg-card p-3">
-                <a href={hrefFor(row.i)} className="line-clamp-3 text-[14px] leading-8 hover:text-accent-ink" dir="auto">
+                <a href={`${hrefPrefix}${row.i}`} className="line-clamp-3 text-[14px] leading-8 hover:text-accent-ink" dir="auto">
                   <Highlight text={row.t} term={term} />
                 </a>
               </li>

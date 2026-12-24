@@ -27,7 +27,7 @@ export default async function SeerahPage() {
 
       <TextSearch
         indexUrl="/data/seerah/search.json"
-        hrefFor={(id) => `/seerah/${id}`}
+        hrefPrefix="/seerah/"
         labels={{
           placeholder: ar ? 'ابحث في السيرة' : 'Search the Seerah',
           empty: ar ? 'مفيش نتايج.' : 'No results.',
