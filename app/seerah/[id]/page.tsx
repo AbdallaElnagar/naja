@@ -65,7 +65,7 @@ export default async function SeerahChapterPage({ params }: { params: Promise<{ 
   const body = paragraphs(chapter.text);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 pb-24 md:pb-10">
       <SeerahPosition id={chapter.id} title={chapter.title} />
       <RestoreScroll />
       <ReadingProgress title={chapter.title} />
