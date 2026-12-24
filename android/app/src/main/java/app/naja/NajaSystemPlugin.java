@@ -52,8 +52,15 @@ public class NajaSystemPlugin extends Plugin {
     @PluginMethod
     public void appVersion(PluginCall call) {
         JSObject result = new JSObject();
-        result.put("name", BuildConfig.VERSION_NAME);
-        result.put("code", BuildConfig.VERSION_CODE);
+        try {
+            android.content.pm.PackageInfo info = getContext().getPackageManager()
+                    .getPackageInfo(getContext().getPackageName(), 0);
+            result.put("name", info.versionName);
+            result.put("code", Build.VERSION.SDK_INT >= Build.VERSION_CODES.P ? info.getLongVersionCode() : info.versionCode);
+        } catch (Exception error) {
+            call.reject("cannot read the package version", error);
+            return;
+        }
         call.resolve(result);
     }
 
