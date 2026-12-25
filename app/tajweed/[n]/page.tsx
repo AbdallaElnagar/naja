@@ -61,7 +61,7 @@ export default async function TajweedPage({ params }: { params: Promise<{ n: str
 
       <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
         {page.ayahs.map((ayah) => (
-          <p key={ayah.id} className="quran-text text-[24px] leading-[2.2]" dir="rtl">
+          <p key={ayah.id} className="quran-text text-[23px] leading-[2.1] [text-align:justify] [text-justify:kashida] [word-spacing:0.12em]" dir="rtl">
             {tajweedWords(ayah.surah_id, ayah.ayah_number).map((run, index) => (
               <span key={index} className={run.category ? COLOURS[run.category] : undefined}>
                 {run.text}
