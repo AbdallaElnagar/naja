@@ -22,6 +22,27 @@ type Annotations = { ruleIds: string[]; spans: Record<string, number[][]> };
 type Edition = { ayahs: Record<string, string> };
 
 const DIR = path.join(process.cwd(), 'public', 'data', 'tajweed');
+const SNAPSHOT = path.join(process.cwd(), 'data', 'generated', 'quran.snapshot.json');
+let cachedOurs: Record<string, string> | null = null;
+
+/**
+ * The text we display: our own Tanzil edition, which the app's Quran font
+ * renders correctly. The annotated edition uses a different sukun sign (U+06E1)
+ * that this font draws on top of the letters, so it is used only as the source
+ * of the rule spans — never as the text on screen.
+ */
+function ourText(): Record<string, string> {
+  if (cachedOurs) return cachedOurs;
+  const snapshot = JSON.parse(readFileSync(SNAPSHOT, 'utf8')) as {
+    surahs: { id: number; ayahs: { ayah_number: number; text_uthmani: string }[] }[];
+  };
+  const map: Record<string, string> = {};
+  for (const surah of snapshot.surahs) {
+    for (const ayah of surah.ayahs) map[`${surah.id}:${ayah.ayah_number}`] = ayah.text_uthmani;
+  }
+  cachedOurs = map;
+  return map;
+}
 let cachedAnnotations: Annotations | null = null;
 let cachedEdition: Edition | null = null;
 
@@ -52,17 +73,23 @@ export type TajweedRun = { text: string; category: TajweedCategory | null };
 
 /**
  * Splits one ayah into words, each with the rule that covers most of its
- * letters. Colouring per letter would cut the Arabic joining between letters
- * and break the word shape, so the word stays one piece of text and carries the
- * colour of the rule that dominates it (at least 60% of its letters).
+ * letters. Colouring per letter would cut the Arabic joining and break the word
+ * shape, so the word stays whole and carries the colour of the rule that
+ * dominates it (at least 60% of its letters).
+ *
+ * The words come from our own text; the rule of each word comes from the
+ * annotated edition, matched word by word. If the two editions do not line up
+ * for an ayah, that ayah is shown plain rather than coloured wrongly.
  */
 export function tajweedWords(surahId: number, ayahNumber: number): TajweedRun[] {
   const key = `${surahId}:${ayahNumber}`;
-  const text = edition().ayahs[key];
-  if (!text) return [];
-  const data = annotations();
-  const marks = new Array<TajweedCategory | null>(text.length).fill(null);
+  const shown = ourText()[key];
+  const annotated = edition().ayahs[key];
+  if (!shown) return [];
+  if (!annotated) return [{ text: shown, category: null }];
 
+  const data = annotations();
+  const marks = new Array<TajweedCategory | null>(annotated.length).fill(null);
   for (const span of data.spans[key] ?? []) {
     for (let index = 0; index + 2 < span.length + 1; index += 3) {
       const start = span[index];
@@ -70,19 +97,16 @@ export function tajweedWords(surahId: number, ayahNumber: number): TajweedRun[] 
       const rule = data.ruleIds[span[index + 2]];
       if (start === undefined || end === undefined || !rule) break;
       const category = categoryOf(rule);
-      for (let position = start; position < Math.min(end, text.length); position += 1) marks[position] = category;
+      for (let position = start; position < Math.min(end, annotated.length); position += 1) marks[position] = category;
     }
   }
 
-  const words: TajweedRun[] = [];
+  const annotatedWords: { text: string; category: TajweedCategory | null }[] = [];
   let cursor = 0;
-  for (const piece of text.split(/(\s+)/)) {
+  for (const piece of annotated.split(/(\s+)/)) {
     const start = cursor;
     cursor += piece.length;
-    if (!piece.trim()) {
-      words.push({ text: piece, category: null });
-      continue;
-    }
+    if (!piece.trim()) continue;
     const counts = new Map<TajweedCategory, number>();
     for (let position = start; position < start + piece.length; position += 1) {
       const category = marks[position];
@@ -96,8 +120,22 @@ export function tajweedWords(surahId: number, ayahNumber: number): TajweedRun[] 
         bestCount = count;
       }
     }
-    const letters = piece.replace(/[\u064B-\u0652\u0670\u0640]/g, '').length || 1;
-    words.push({ text: piece, category: bestCount / letters >= 0.6 ? best : null });
+    const letters = piece.replace(/[\u064B-\u0652\u0670\u0640\u06E1]/g, '').length || 1;
+    annotatedWords.push({ text: piece, category: bestCount / letters >= 0.6 ? best : null });
   }
-  return words;
+
+  const ourWords = shown.split(/(\s+)/).filter((piece) => piece.trim());
+  if (ourWords.length !== annotatedWords.length) return [{ text: shown, category: null }];
+
+  const out: TajweedRun[] = [];
+  let wordIndex = 0;
+  for (const piece of shown.split(/(\s+)/)) {
+    if (!piece.trim()) {
+      out.push({ text: piece, category: null });
+      continue;
+    }
+    out.push({ text: piece, category: annotatedWords[wordIndex]?.category ?? null });
+    wordIndex += 1;
+  }
+  return out;
 }
