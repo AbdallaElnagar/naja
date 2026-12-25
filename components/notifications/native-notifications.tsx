@@ -76,7 +76,7 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
   >(null);
   const [busy, setBusy] = React.useState(false);
   const [scheduled, setScheduled] = React.useState<number | null>(null);
-  const [note, setNote] = React.useState<'idle' | 'denied' | 'error' | 'tested' | 'recreated' | 'working'>('idle');
+  const [note, setNote] = React.useState<'idle' | 'denied' | 'error' | 'tested' | 'recreated' | 'working' | 'copied'>('idle');
   const [busyKey, setBusyKey] = React.useState<string | null>(null);
 
   const refreshStatus = React.useCallback(async () => {
@@ -321,11 +321,40 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
 
         {/* Feedback sits next to the button that was pressed, not at the bottom
             of the page where the user cannot see it. */}
+        <button
+          type="button"
+          onClick={async () => {
+            const lines = [
+              `naja ${typeof window !== 'undefined' ? 'web' : ''}`,
+              `permission: ${permission}`,
+              `exactAlarms: ${status?.exactAlarms ?? '?'} needsRequest: ${status?.needsExactRequest ?? '?'}`,
+              `battery: ${status?.batteryUnrestricted ?? '?'} sdk: ${status?.sdk ?? '?'}`,
+              ...(channels
+                ? (Object.keys(CHANNELS) as ChannelKey[]).map(
+                    (key) =>
+                      `${key} (${CHANNELS[key].id}): exists=${channels[key]?.exists} importance=${channels[key]?.highImportance} sound=${channels[key]?.sound ?? 'none'}`,
+                  )
+                : ['channels: unknown']),
+              `lastError: ${channelError() ?? 'none'}`,
+            ];
+            try {
+              await navigator.clipboard.writeText(lines.join('\n'));
+              setNote('copied');
+            } catch {
+              setNote('error');
+            }
+          }}
+          className="mt-2 inline-flex h-9 w-full items-center justify-center rounded-xl border border-border text-xs"
+        >
+          {ar ? 'انسخ التشخيص (سطر واحد لكل بند)' : 'Copy diagnostics'}
+        </button>
+
         <p aria-live="polite" className="mt-2 min-h-5 text-xs">
           {note === 'working' ? <span className="text-muted-foreground">{ar ? 'بيشتغل…' : 'Working…'}</span> : null}
           {note === 'recreated' ? <span className="text-accent-ink">{ar ? 'اتعملت القنوات من جديد — شوف الحالة فوق.' : 'Channels rebuilt — see the state above.'}</span> : null}
           {note === 'tested' ? <span className="text-accent-ink">{ar ? 'التجربة اتبعتت — هتوصل بعد 3 ثواني.' : 'Test sent — it arrives in 3 seconds.'}</span> : null}
           {note === 'denied' ? <span className="text-destructive">{ar ? 'لازم تسمح بالإشعارات من إعدادات النظام.' : 'Allow notifications in the system settings.'}</span> : null}
+          {note === 'copied' ? <span className="text-accent-ink">{ar ? 'اتنسخ — ابعته زي ما هو.' : 'Copied.'}</span> : null}
           {note === 'error' ? (
             <span className="text-destructive">
               {ar ? 'حصلت مشكلة — جرّب تاني.' : 'Something failed — try again.'}
