@@ -18,6 +18,14 @@ const nextConfig: NextConfig = {
         source: '/download',
         headers: [{ key: 'Cache-Control', value: 'no-store, must-revalidate' }],
       },
+      {
+        // A page is never cached: the app loads the site from the server, and a
+        // stored copy of a page is how a fix that shipped hours ago never
+        // reaches the phone. Assets keep their own caching.
+        source: '/:path*',
+        has: [{ type: 'header', key: 'accept', value: '.*text/html.*' }],
+        headers: [{ key: 'Cache-Control', value: 'no-store, must-revalidate' }],
+      },
     ];
   },
 };

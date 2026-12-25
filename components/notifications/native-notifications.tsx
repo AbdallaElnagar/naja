@@ -78,6 +78,7 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
   const [scheduled, setScheduled] = React.useState<number | null>(null);
   const [note, setNote] = React.useState<'idle' | 'denied' | 'error' | 'tested' | 'recreated' | 'working' | 'copied'>('idle');
   const [busyKey, setBusyKey] = React.useState<string | null>(null);
+  const [build, setBuild] = React.useState<{ web: string | null; app: string | null }>({ web: null, app: null });
 
   const refreshStatus = React.useCallback(async () => {
     try {
@@ -104,6 +105,22 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
       // stay silent rather than claim the alerts are off.
       setPermission('unknown');
     }
+  }, []);
+
+  // Which build is on screen: the web bundle the phone actually loaded and the
+  // installed app. Without it, "the fix is not showing" cannot be told apart
+  // from "the phone is still running yesterday's bundle".
+  React.useEffect(() => {
+    void (async () => {
+      try {
+        const status = (await fetch('/api/status', { cache: 'no-store' }).then((r) => r.json())) as { commit?: string };
+        const { installedVersion } = await import('@/lib/native-notifications');
+        const app = await installedVersion();
+        setBuild({ web: status?.commit ? status.commit.slice(0, 7) : null, app });
+      } catch {
+        /* leave it blank rather than guess */
+      }
+    })();
   }, []);
 
   React.useEffect(() => {
@@ -348,6 +365,10 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
         >
           {ar ? 'انسخ التشخيص (سطر واحد لكل بند)' : 'Copy diagnostics'}
         </button>
+
+        <p className="numerals-ltr mt-3 text-[11px] text-muted-foreground">
+          {ar ? 'الواجهة' : 'web'} {build.web ?? '—'} · {ar ? 'التطبيق' : 'app'} {build.app ?? '—'}
+        </p>
 
         <p aria-live="polite" className="mt-2 min-h-5 text-xs">
           {note === 'working' ? <span className="text-muted-foreground">{ar ? 'بيشتغل…' : 'Working…'}</span> : null}

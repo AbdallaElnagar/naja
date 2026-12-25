@@ -57,6 +57,9 @@ const SHELL = [
 ];
 
 self.addEventListener('install', (event) => {
+  // A new worker takes over at once: a fix deployed today must reach a phone
+  // that already has the app open, without anyone clearing anything.
+  self.skipWaiting();
   event.waitUntil(
     (async () => {
       const cache = await caches.open(SHELL_CACHE);
@@ -190,17 +193,33 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/api/me/') || url.pathname.startsWith('/api/push/') || url.pathname.startsWith('/api/notifications/')) return;
 
   if (request.mode === 'navigate') {
+    // Network first. A stale page is how a fix that shipped hours ago never
+    // reaches the phone, so the stored copy is only the fallback when the
+    // network does not answer in time.
     event.respondWith((async () => {
-      const library = await libraryCache();
-      // Next.js answers carry a Vary header, so a stored copy only matches when
-      // Vary is ignored: the request that stored it is not the one asking now.
-      const stored = await caches.open(library);
-      const libraryHit = await stored.match(request, { ignoreVary: true });
-      if (libraryHit) return staleWhileRevalidate(request, library, '/offline', libraryHit);
-      const shell = await caches.open(SHELL_CACHE);
-      const shellHit = await shell.match(request, { ignoreVary: true });
-      if (shellHit) return staleWhileRevalidate(request, SHELL_CACHE, '/offline', shellHit);
-      return staleWhileRevalidate(request, PAGE_CACHE, '/offline');
+      try {
+        const fresh = await Promise.race([
+          fetch(request),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('slow')), 3500)),
+        ]);
+        if (fresh && fresh.ok) {
+          const cache = await caches.open(PAGE_CACHE);
+          cache.put(request, fresh.clone());
+          return fresh;
+        }
+        throw new Error('bad response');
+      } catch {
+        const stored = await caches.open(PAGE_CACHE);
+        const hit = await stored.match(request, { ignoreVary: true });
+        if (hit) return hit;
+        const library = await caches.open(await libraryCache());
+        const libraryHit = await library.match(request, { ignoreVary: true });
+        if (libraryHit) return libraryHit;
+        const shell = await caches.open(SHELL_CACHE);
+        const shellHit = await shell.match(request, { ignoreVary: true });
+        if (shellHit) return shellHit;
+        return (await caches.match('/offline')) ?? Response.error();
+      }
     })());
     return;
   }
