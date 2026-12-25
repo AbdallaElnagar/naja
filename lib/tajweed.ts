@@ -127,15 +127,20 @@ export function tajweedWords(surahId: number, ayahNumber: number): TajweedRun[] 
   const ourWords = shown.split(/(\s+)/).filter((piece) => piece.trim());
   if (ourWords.length !== annotatedWords.length) return [{ text: shown, category: null }];
 
+  // The separating space rides with the word before it: a span that holds only a
+  // space is drawn from the fallback font, which makes the gaps look uneven.
   const out: TajweedRun[] = [];
   let wordIndex = 0;
+  let pendingSpace = '';
   for (const piece of shown.split(/(\s+)/)) {
     if (!piece.trim()) {
-      out.push({ text: piece, category: null });
+      pendingSpace += piece;
       continue;
     }
-    out.push({ text: piece, category: annotatedWords[wordIndex]?.category ?? null });
+    out.push({ text: pendingSpace + piece, category: annotatedWords[wordIndex]?.category ?? null });
+    pendingSpace = '';
     wordIndex += 1;
   }
+  if (pendingSpace) out.push({ text: pendingSpace, category: null });
   return out;
 }
