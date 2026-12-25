@@ -29,9 +29,6 @@ export default async function QuranIndexPage() {
         <a href="/ajza" className="rounded-xl border border-border bg-card px-3 py-2 text-accent-ink">
           {locale === 'ar' ? 'الأجزاء والأحزاب والأرباع' : 'Juz, hizb and rub'}
         </a>
-        <a href="/tajweed/1" className="rounded-xl border border-border bg-card px-3 py-2 text-accent-ink">
-          {locale === 'ar' ? 'مصحف التجويد' : 'Tajweed mushaf'}
-        </a>
         <FontScale
           labels={{
             smaller: locale === 'ar' ? 'تصغير الخط' : 'Smaller text',
