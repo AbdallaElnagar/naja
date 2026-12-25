@@ -79,12 +79,20 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
   const [note, setNote] = React.useState<'idle' | 'denied' | 'error' | 'tested' | 'recreated' | 'working' | 'copied'>('idle');
   const [busyKey, setBusyKey] = React.useState<string | null>(null);
   const [build, setBuild] = React.useState<{ web: string | null; app: string | null }>({ web: null, app: null });
+  const [faults, setFaults] = React.useState<Record<string, string>>({});
+  const [platform, setPlatform] = React.useState<{ platform: string; native: boolean; capacitor: boolean }>({
+    platform: '?',
+    native: false,
+    capacitor: false,
+  });
 
   const refreshStatus = React.useCallback(async () => {
+    const nextFaults: Record<string, string> = {};
     try {
       setStatus(await systemStatus());
-    } catch {
+    } catch (error) {
       setStatus(null);
+      nextFaults.status = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
     }
     // Every channel is checked, not just the adhan: a missing one is why its
     // alerts never arrive, and the screen has to say which one it is.
@@ -95,22 +103,34 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
         found[key] = { exists: state.exists, highImportance: state.highImportance, sound: state.sound ?? null };
       }
       setChannels(found);
-    } catch {
+    } catch (error) {
       setChannels(null);
+      nextFaults.channels = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
     }
     try {
       setPermission((await permissionGranted()) ? 'granted' : 'denied');
-    } catch {
-      // No bridge answer (a preview render, or a plugin that failed to load):
-      // stay silent rather than claim the alerts are off.
+    } catch (error) {
+      // The message is kept, not swallowed: the reason a call failed is the only
+      // thing that says whether the plugin is missing or the bridge is stuck.
       setPermission('unknown');
+      nextFaults.permission = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
     }
+    setFaults(nextFaults);
   }, []);
 
   // Which build is on screen: the web bundle the phone actually loaded and the
   // installed app. Without it, "the fix is not showing" cannot be told apart
   // from "the phone is still running yesterday's bundle".
   React.useEffect(() => {
+    const bridge = (window as unknown as {
+      Capacitor?: { getPlatform?: () => string; isNativePlatform?: () => boolean };
+    }).Capacitor;
+    setPlatform({
+      platform: bridge?.getPlatform?.() ?? 'none',
+      native: Boolean(bridge?.isNativePlatform?.()),
+      capacitor: Boolean(bridge),
+    });
+
     void (async () => {
       try {
         const status = (await fetch('/api/status', { cache: 'no-store' }).then((r) => r.json())) as { commit?: string };
@@ -342,7 +362,8 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
           type="button"
           onClick={async () => {
             const lines = [
-              `naja ${typeof window !== 'undefined' ? 'web' : ''}`,
+              `platform: ${platform.platform} native: ${platform.native} capacitor: ${platform.capacitor}`,
+              `web: ${build.web ?? '?'} app: ${build.app ?? '?'}`,
               `permission: ${permission}`,
               `exactAlarms: ${status?.exactAlarms ?? '?'} needsRequest: ${status?.needsExactRequest ?? '?'}`,
               `battery: ${status?.batteryUnrestricted ?? '?'} sdk: ${status?.sdk ?? '?'}`,
@@ -353,6 +374,7 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
                   )
                 : ['channels: unknown']),
               `lastError: ${channelError() ?? 'none'}`,
+              ...(Object.keys(faults).length ? Object.entries(faults).map(([k, v]) => `error ${k}: ${v}`) : ['errors: none']),
             ];
             try {
               await navigator.clipboard.writeText(lines.join('\n'));
@@ -367,8 +389,17 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
         </button>
 
         <p className="numerals-ltr mt-3 text-[11px] text-muted-foreground">
-          {ar ? 'الواجهة' : 'web'} {build.web ?? '—'} · {ar ? 'التطبيق' : 'app'} {build.app ?? '—'}
+          {ar ? 'الواجهة' : 'web'} {build.web ?? '—'} · {ar ? 'التطبيق' : 'app'} {build.app ?? '—'} · platform {platform.platform}
         </p>
+        {Object.entries(faults).length ? (
+          <ul className="numerals-ltr mt-1 flex flex-col gap-0.5 text-[11px] text-destructive">
+            {Object.entries(faults).map(([key, message]) => (
+              <li key={key} dir="ltr">
+                {key}: {message}
+              </li>
+            ))}
+          </ul>
+        ) : null}
 
         <p aria-live="polite" className="mt-2 min-h-5 text-xs">
           {note === 'working' ? <span className="text-muted-foreground">{ar ? 'بيشتغل…' : 'Working…'}</span> : null}
