@@ -14,6 +14,8 @@
  * Nothing here loads in a browser: the plugins are imported only when the
  * Capacitor bridge is present.
  */
+import { registerPlugin } from '@capacitor/core';
+import { LocalNotifications } from '@capacitor/local-notifications';
 import { computePrayerTimes } from '@/lib/prayer';
 import { withTimeout } from '@/lib/native-timeout';
 import { readPlace as sharedPlace } from '@/lib/place-store';
@@ -90,14 +92,11 @@ export function isNativeApp(): boolean {
   return Boolean(bridge?.isNativePlatform?.());
 }
 
-async function localNotifications() {
-  const mod = await import('@capacitor/local-notifications');
-  return mod.LocalNotifications;
+function localNotifications() {
+  return LocalNotifications;
 }
 
-async function system() {
-  const { registerPlugin } = await import('@capacitor/core');
-  return registerPlugin<{
+type NajaSystemPlugin = {
     status: () => Promise<{
       exactAlarms: boolean;
       needsExactRequest: boolean;
@@ -118,7 +117,20 @@ async function system() {
     resetChannel: (options: { id: string }) => Promise<void>;
     refreshWidgets: () => Promise<{ refreshed: boolean }>;
     appVersion: () => Promise<{ name: string; code: number }>;
-  }>('NajaSystem');
+    createChannels: () => Promise<void>;
+    testNotification: (options: { id: string; title: string }) => Promise<{ posted: boolean }>;
+};
+
+let systemProxy: NajaSystemPlugin | null = null;
+function system(): NajaSystemPlugin {
+  systemProxy ??= registerPlugin<NajaSystemPlugin>('NajaSystem');
+  return systemProxy;
+}
+
+/** Every native call is bounded, so a stuck bridge shows up as an error. */
+const CALL_TIMEOUT_MS = 6000;
+function call<T>(promise: Promise<T>, label: string, ms = CALL_TIMEOUT_MS): Promise<T> {
+  return withTimeout(promise, ms, label);
 }
 
 export type SystemStatus = {
@@ -132,7 +144,7 @@ export type SystemStatus = {
 /** The version of the build installed on the phone, or null outside the app. */
 export async function installedVersion(): Promise<string | null> {
   try {
-    const info = await (await system()).appVersion();
+    const info = await call(system().appVersion(), 'appVersion');
     return typeof info?.name === 'string' && info.name ? info.name : null;
   } catch {
     return null;
@@ -140,34 +152,34 @@ export async function installedVersion(): Promise<string | null> {
 }
 
 export async function systemStatus(): Promise<SystemStatus> {
-  return (await system()).status();
+  return call(system().status(), 'status');
 }
 
 export async function openExactAlarmSettings(): Promise<void> {
-  await (await system()).openExactAlarmSettings();
+  await call(system().openExactAlarmSettings(), 'openExactAlarmSettings');
 }
 
 export async function openBatterySettings(): Promise<void> {
-  await (await system()).openBatterySettings();
+  await call(system().openBatterySettings(), 'openBatterySettings');
 }
 
 export async function openNotificationSettings(): Promise<void> {
-  await (await system()).openNotificationSettings();
+  await call(system().openNotificationSettings(), 'openNotificationSettings');
 }
 
 /** Asks the native side to redraw the home-screen widget. */
 export async function refreshWidgets(): Promise<void> {
-  await (await system()).refreshWidgets();
+  await call(system().refreshWidgets(), 'refreshWidgets');
 }
 
 /** What the phone really holds for a channel: exists, and how loud the system treats it. */
 export async function channelState(id: string) {
-  return (await system()).channel({ id });
+  return call(system().channel({ id }), 'channel');
 }
 
 /** Deletes a channel so it can be created again with its sound and importance. */
 export async function resetChannel(id: string): Promise<void> {
-  await (await system()).resetChannel({ id });
+  await call(system().resetChannel({ id }), 'resetChannel');
 }
 
 function readPlace(): Place {
@@ -186,7 +198,7 @@ function readMethod(): string {
 
 /** Creates one channel with its own sound and importance. */
 async function createOne(
-  LocalNotifications: Awaited<ReturnType<typeof localNotifications>>,
+  LocalNotifications: typeof import('@capacitor/local-notifications').LocalNotifications,
   key: ChannelKey,
 ): Promise<void> {
   const channel = CHANNELS[key];
@@ -229,46 +241,49 @@ export function channelError(): string | null {
  * start whatever the user has switched on — otherwise a channel that was never
  * needed yet does not exist, and an alert scheduled onto it is dropped silently.
  */
-/** Every native call is bounded, so a stuck bridge shows up as an error. */
-const CALL_TIMEOUT_MS = 6000;
-
 export async function ensureChannels(): Promise<void> {
-  const LocalNotifications = await localNotifications();
-  for (const key of Object.keys(CHANNELS) as ChannelKey[]) {
-    const channel = CHANNELS[key];
-    // A channel keeps the importance and sound it was born with. If an older
-    // build created this id quiet, delete it first so the settings below apply.
-    try {
-      const state = await withTimeout(channelState(channel.id), CALL_TIMEOUT_MS, 'channel');
-      if (state.exists && !state.highImportance) await withTimeout(resetChannel(channel.id), CALL_TIMEOUT_MS, 'resetChannel');
-    } catch {
-      /* no bridge answer: createChannel below still runs */
-    }
-    await createOne(LocalNotifications, key);
+  try {
+    await call(system().createChannels(), 'createChannels');
+    return;
+  } catch {
+    /* older app build without the native method: fall back to the plugin */
   }
+  const LocalNotifications = localNotifications();
+  await Promise.all(
+    (Object.keys(CHANNELS) as ChannelKey[]).map(async (key) => {
+      try {
+        const state = await call(channelState(CHANNELS[key].id), 'channel');
+        if (state.exists && !state.highImportance) await call(resetChannel(CHANNELS[key].id), 'resetChannel');
+      } catch {
+        /* createChannel below still runs */
+      }
+      await createOne(LocalNotifications, key);
+    }),
+  );
 }
 
 /** Deletes and recreates every channel, so a wrong-importance channel is rebuilt now. */
 export async function recreateChannels(): Promise<void> {
-  const LocalNotifications = await localNotifications();
-  for (const key of Object.keys(CHANNELS) as ChannelKey[]) {
-    try {
-      await withTimeout(resetChannel(CHANNELS[key].id), CALL_TIMEOUT_MS, 'resetChannel');
-    } catch {
-      /* it may not exist */
-    }
-    await createOne(LocalNotifications, key);
-  }
+  await Promise.all(
+    (Object.keys(CHANNELS) as ChannelKey[]).map(async (key) => {
+      try {
+        await call(resetChannel(CHANNELS[key].id), 'resetChannel');
+      } catch {
+        /* it may not exist */
+      }
+    }),
+  );
+  await ensureChannels();
 }
 
 export async function permissionGranted(): Promise<boolean> {
-  const LocalNotifications = await localNotifications();
+  const LocalNotifications = localNotifications();
   const status = await withTimeout(LocalNotifications.checkPermissions(), CALL_TIMEOUT_MS, 'checkPermissions');
   return status.display === 'granted';
 }
 
 export async function ensurePermission(): Promise<boolean> {
-  const LocalNotifications = await localNotifications();
+  const LocalNotifications = localNotifications();
   const status = await withTimeout(LocalNotifications.checkPermissions(), CALL_TIMEOUT_MS, 'checkPermissions');
   if (status.display === 'granted') return true;
   const asked = await withTimeout(LocalNotifications.requestPermissions(), 30000, 'requestPermissions');
@@ -287,7 +302,7 @@ function parseTime(value: string, fallback: [number, number]): { hour: number; m
 
 /** Schedules everything that is switched on: the next seven days of prayers and one daily repeat per reminder. */
 export async function scheduleAll(settings: NativeSettings): Promise<number> {
-  const LocalNotifications = await localNotifications();
+  const LocalNotifications = localNotifications();
   await ensureChannels();
   await cancelAll();
 
@@ -391,8 +406,19 @@ export async function scheduleAll(settings: NativeSettings): Promise<number> {
 
 /** One immediate notification on a channel, so the user can hear that channel's sound. */
 export async function testChannel(key: ChannelKey): Promise<void> {
-  const LocalNotifications = await localNotifications();
   await ensureChannels();
+  try {
+    const result = await call(
+      system().testNotification({ id: CHANNELS[key].id, title: CHANNELS[key].nameAr }),
+      'testNotification',
+    );
+    if (result.posted) return;
+    throw new Error('notifications are disabled for the app');
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('disabled')) throw error;
+    /* older app build: fall back to scheduling through the plugin */
+  }
+  const LocalNotifications = localNotifications();
   await withTimeout(LocalNotifications.schedule({
     notifications: [
       {
@@ -408,9 +434,13 @@ export async function testChannel(key: ChannelKey): Promise<void> {
 }
 
 export async function cancelAll(): Promise<void> {
-  const LocalNotifications = await localNotifications();
-  const pending = await LocalNotifications.getPending();
+  const LocalNotifications = localNotifications();
+  const pending = await withTimeout(LocalNotifications.getPending(), CALL_TIMEOUT_MS, 'getPending');
   if (pending.notifications.length) {
-    await LocalNotifications.cancel({ notifications: pending.notifications.map((item) => ({ id: item.id })) });
+    await withTimeout(
+      LocalNotifications.cancel({ notifications: pending.notifications.map((item) => ({ id: item.id })) }),
+      CALL_TIMEOUT_MS,
+      'cancel',
+    );
   }
 }
