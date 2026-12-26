@@ -1,4 +1,4 @@
-import { ArrowLeft, Bookmark, BookOpen, CircleDot, Clock, Compass, HandHeart, Search, ShieldCheck, Sparkles, User, BookMarked, ScrollText, Quote } from 'lucide-react';
+import { ArrowLeft, AudioLines, Bookmark, BookOpen, GraduationCap, CircleDot, Clock, Compass, HandHeart, Search, ShieldCheck, Sparkles, User, BookMarked, ScrollText, Quote } from 'lucide-react';
 import { PrayerHero } from '@/components/home/prayer-hero';
 import { AppUpdateBar } from '@/components/app-update-bar';
 import { HomeDate } from '@/components/home/home-date';
@@ -17,6 +17,8 @@ export const dynamic = 'force-dynamic';
 
 const SECTIONS = [
   { href: '/quran', ar: 'المصحف', en: 'Quran', icon: BookOpen },
+  { href: '/mujawwad', ar: 'المصحف المجود', en: 'Mujawwad', icon: AudioLines },
+  { href: '/tajweed', ar: 'تعليم التجويد', en: 'Tajweed', icon: GraduationCap },
   { href: '/quran/search', ar: 'بحث في القرآن', en: 'Search', icon: Search },
   { href: '/azkar', ar: 'الأذكار', en: 'Azkar', icon: Sparkles },
   { href: '/hadiths', ar: 'الأحاديث', en: 'Hadith', icon: BookMarked },
