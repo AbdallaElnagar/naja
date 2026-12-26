@@ -3,6 +3,8 @@ import localFont from 'next/font/local';
 import './globals.css';
 import { Settings } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { ThemeKeeper } from '@/components/theme-keeper';
+import { cookies } from 'next/headers';
 import { SiteNav } from '@/components/layout/site-nav';
 import { BottomTabs } from '@/components/layout/bottom-tabs';
 import { LocaleToggle } from '@/components/layout/locale-toggle';
@@ -65,12 +67,18 @@ const themeInit = `
 try {
   var stored = localStorage.getItem('naja-theme');
   var dark = stored === 'light' ? false : stored === 'auto' ? window.matchMedia('(prefers-color-scheme: dark)').matches : true;
-  if (dark) document.documentElement.classList.add('dark');
+  document.documentElement.classList.toggle('dark', dark);
+  document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
 } catch (e) {}
 `;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
+  // Theme is rendered on the server from the cookie (dark by default), so a
+  // navigation can never flash or settle on the wrong theme; the init script
+  // and ThemeKeeper reconcile it with the device choice before/after paint.
+  const themeCookie = (await cookies()).get('naja-theme')?.value;
+  const serverDark = themeCookie !== 'light';
   const t = dict(locale);
 
   const items = [
@@ -88,9 +96,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html
       lang={locale}
       dir={direction(locale)}
-      className={`${plexArabic.variable} ${amiriQuran.variable}`}
+      className={`${plexArabic.variable} ${amiriQuran.variable}${serverDark ? ' dark' : ''}`}
       suppressHydrationWarning
-      style={{ colorScheme: 'dark light' }}
+      style={{ colorScheme: serverDark ? 'dark' : 'light' }}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
@@ -125,6 +133,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </div>
           </div>
         </header>
+        <ThemeKeeper />
         <ReminderKeeper />
         <PwaProvider
           labels={{ offline: locale === 'ar' ? 'أنت بدون إنترنت' : 'You are offline' }}
