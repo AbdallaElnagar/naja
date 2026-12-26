@@ -79,6 +79,24 @@ public class NajaSystemPlugin extends Plugin {
         call.resolve(result);
     }
 
+    /** Creates every reminder channel natively; never waits on another plugin. */
+    @PluginMethod
+    public void createChannels(PluginCall call) {
+        NotificationChannels.createAll(getContext());
+        call.resolve();
+    }
+
+    /** Posts a test notification immediately on the named channel. */
+    @PluginMethod
+    public void testNotification(PluginCall call) {
+        String id = call.getString("id", "adhan-3");
+        String title = call.getString("title", "نَجا");
+        boolean posted = NotificationChannels.postTest(getContext(), id, title);
+        JSObject result = new JSObject();
+        result.put("posted", posted);
+        call.resolve(result);
+    }
+
     /** Deletes a channel so the next createChannel call can set its sound and importance again. */
     @PluginMethod
     public void resetChannel(PluginCall call) {
