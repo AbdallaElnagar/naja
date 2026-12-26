@@ -88,6 +88,8 @@ export function SettingsClient({ labels, version, notificationSummary }: { label
     write('naja-theme', next);
     const dark = next === 'auto' ? window.matchMedia('(prefers-color-scheme: dark)').matches : next === 'dark';
     document.documentElement.classList.toggle('dark', dark);
+    document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+    document.cookie = `naja-theme=${next}; path=/; max-age=31536000; samesite=lax`;
   };
 
   const applyScale = (next: number) => {
