@@ -273,7 +273,10 @@ export function QuranAudio({
                       )}
                     >
                       <span className="grid size-4 place-items-center">{active ? <Check className="size-3.5" aria-hidden /> : null}</span>
-                      {locale === 'ar' ? item.name_ar : item.name_en}
+                      <span className="flex-1">{locale === 'ar' ? item.name_ar : item.name_en}</span>
+                      <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
+                        {item.style === 'mujawwad' ? (locale === 'ar' ? 'مجود' : 'Mujawwad') : locale === 'ar' ? 'مرتل' : 'Murattal'}
+                      </span>
                     </button>
                   </li>
                 );
