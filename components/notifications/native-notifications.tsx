@@ -87,34 +87,28 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
   });
 
   const refreshStatus = React.useCallback(async () => {
+    // In parallel, each already time-bounded in the lib: one stuck native
+    // call must not leave every other diagnostic unknown forever.
     const nextFaults: Record<string, string> = {};
-    try {
-      setStatus(await systemStatus());
-    } catch (error) {
-      setStatus(null);
-      nextFaults.status = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
-    }
-    // Every channel is checked, not just the adhan: a missing one is why its
-    // alerts never arrive, and the screen has to say which one it is.
-    try {
-      const found: Record<string, { exists: boolean; highImportance: boolean; sound: string | null }> = {};
-      for (const key of Object.keys(CHANNELS) as ChannelKey[]) {
-        const state = await channelState(CHANNELS[key].id);
-        found[key] = { exists: state.exists, highImportance: state.highImportance, sound: state.sound ?? null };
-      }
-      setChannels(found);
-    } catch (error) {
-      setChannels(null);
-      nextFaults.channels = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
-    }
-    try {
-      setPermission((await permissionGranted()) ? 'granted' : 'denied');
-    } catch (error) {
-      // The message is kept, not swallowed: the reason a call failed is the only
-      // thing that says whether the plugin is missing or the bridge is stuck.
-      setPermission('unknown');
-      nextFaults.permission = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
-    }
+    const fail = (key: string) => (error: unknown) => {
+      nextFaults[key] = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+      return null;
+    };
+    const [nextStatus, found, granted] = await Promise.all([
+      systemStatus().catch(fail('status')),
+      Promise.all(
+        (Object.keys(CHANNELS) as ChannelKey[]).map(async (key) => {
+          const state = await channelState(CHANNELS[key].id);
+          return [key, { exists: state.exists, highImportance: state.highImportance, sound: state.sound ?? null }] as const;
+        }),
+      )
+        .then((entries) => Object.fromEntries(entries))
+        .catch(fail('channels')),
+      permissionGranted().catch(fail('permission')),
+    ]);
+    setStatus(nextStatus);
+    setChannels(found);
+    setPermission(granted === null ? 'unknown' : granted ? 'granted' : 'denied');
     setFaults(nextFaults);
   }, []);
 
@@ -204,9 +198,10 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
       }
     } catch {
       setNote('error');
+    } finally {
+      setBusy(false);
+      setBusyKey(null);
     }
-    setBusy(false);
-    setBusyKey(null);
     await refreshStatus();
   };
 
