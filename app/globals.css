@@ -180,18 +180,18 @@ html {
   /* a mushaf page carries far more words per line than a single-verse view,
      so it runs smaller than the reader default and still scales with the controls */
   /* tuned so a full page (16 ayat) lands just above the tab bar on a 390x844 screen */
-  font-size: calc(var(--quran-font-size) * 0.67);
-  line-height: 1.7;
+  font-size: calc(var(--quran-font-size) * 0.72);
+  line-height: 1.95;
   /* Amiri Quran ships one regular weight; a hair of stroke gives the printed-page
      weight of the reference without a second font file. */
   -webkit-text-stroke: 0.34px currentColor;
   paint-order: stroke fill;
-  /* No justification: stretching a line to both edges is what opened the big
-     gaps between words. The printed page gets its even edge from its own
-     typesetting, not from the browser. */
-  text-align: start;
+  /* Justified like the printed page: every full line reaches both edges,
+     the last line of a passage rests at the start. */
+  text-align: justify;
+  text-justify: inter-word;
+  text-align-last: start;
   word-spacing: normal;
-  text-wrap: pretty;
 }
 
 .mushaf-flow.is-airy {
@@ -241,8 +241,24 @@ html {
   display: block;
   margin: 0.5em 0 0.4em;
   padding: 0.2em 0;
-  border-block: 1px solid color-mix(in oklab, var(--accent) 35%, transparent);
+  border-block: 1px solid color-mix(in oklab, #10b981 45%, transparent);
+  background: color-mix(in oklab, #10b981 8%, transparent);
+  color: #059669;
   text-align: center;
+}
+.dark .mushaf-surah-band {
+  color: #34d399;
+}
+
+/* The page itself: a deep green-black sheet in the dark theme, warm paper
+   in the light one, so the text sits on a page and not on the app chrome. */
+.mushaf-page-surface {
+  background: #f7f2e4;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, #10b981 18%, transparent);
+}
+.dark .mushaf-page-surface {
+  background: #0c1210;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, #10b981 22%, transparent);
 }
 
 .mushaf-surah-band__name {

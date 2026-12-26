@@ -251,6 +251,29 @@ export async function getPage(page: number): Promise<QuranPage | null> {
   };
 }
 
+/** Every surah with the mushaf page it starts on, for the reader's index drawer. */
+export async function surahIndex(): Promise<{ id: number; name_ar: string; name_en: string; ayah_count: number; page: number }[]> {
+  if (dataSource() === 'postgres') {
+    const client = serviceClient();
+    const [{ data: surahs }, { data: firsts }] = await Promise.all([
+      client.from('surahs').select('id,name_ar,name_en,ayah_count').order('id'),
+      client.from('ayahs').select('surah_id,page').eq('ayah_number', 1).order('surah_id'),
+    ]);
+    const pages = new Map((firsts ?? []).map((row: { surah_id: number; page: number }) => [row.surah_id, row.page]));
+    return (surahs ?? []).map((surah: { id: number; name_ar: string; name_en: string; ayah_count: number }) => ({
+      ...surah,
+      page: pages.get(surah.id) ?? 1,
+    }));
+  }
+  return snapshot().surahs.map((surah) => ({
+    id: surah.id,
+    name_ar: surah.name_ar,
+    name_en: surah.name_en,
+    ayah_count: surah.ayah_count,
+    page: surah.ayahs[0]?.page ?? 1,
+  }));
+}
+
 /** The page an ayah sits on, used to keep the reader on the same page. */
 export async function pageOfAyah(ayahId: number): Promise<number | null> {
   if (dataSource() === 'postgres') {

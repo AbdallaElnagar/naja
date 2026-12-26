@@ -1,9 +1,10 @@
 import { notFound } from 'next/navigation';
 import { ChevronLeft, ChevronRight, ListTree } from 'lucide-react';
-import { basmalaText, getPage } from '@/lib/quran';
+import { basmalaText, getPage, surahIndex } from '@/lib/quran';
 import { MushafFlow } from '@/components/quran/mushaf-flow';
 import { MushafTaps } from '@/components/quran/mushaf-taps';
-import { MushafTools } from '@/components/quran/mushaf-tools';
+import { ReadingDrawer } from '@/components/quran/reading-drawer';
+import { PageTurn } from '@/components/quran/page-turn';
 import { QuranAudio } from '@/components/quran/quran-audio';
 import { LastReadTracker } from '@/components/quran/last-read-tracker';
 import { BookmarkButton } from '@/components/reading/bookmark-button';
@@ -31,6 +32,7 @@ export default async function MushafPageRoute({ params }: { params: Promise<Para
   const locale = await getLocale();
   const ar = locale === 'ar';
   const basmala = basmalaText();
+  const surahs = await surahIndex();
   const first = page.ayahs[0];
   const firstSurah = page.surahs.find((surah) => surah.id === first.surah_id) ?? page.surahs[0];
   const surahNames = page.surahs.map((surah) => surah.name_ar).join(' • ');
@@ -50,9 +52,8 @@ export default async function MushafPageRoute({ params }: { params: Promise<Para
           <ChevronLeft className="hidden size-5 rtl:block" aria-hidden />
         </a>
         <p className="min-w-0 truncate text-center leading-tight">
-          <span className="font-quran text-[15px] font-semibold">{surahNames}</span>
-          <span className="text-muted-foreground">
-            {' • '}
+          <span className="font-quran text-[17px] font-bold text-emerald-600 dark:text-emerald-400">{surahNames}</span>
+          <span className="block text-[11px] text-muted-foreground">
             {ar ? 'الصفحة' : 'Page'} <span className="numerals-ltr">{formatNumber(page.page, locale)}</span>
             {' • '}
             {ar ? 'جزء' : 'Juz'} <span className="numerals-ltr">{formatNumber(page.juz, locale)}</span>
@@ -68,21 +69,7 @@ export default async function MushafPageRoute({ params }: { params: Promise<Para
         />
       </div>
 
-      <MushafTools
-            page={page.page}
-            totalPages={page.totalPages}
-            surahId={firstSurah?.id ?? first.surah_id}
-            labels={{
-              tools: ar ? 'أدوات القراءة' : 'Reading tools',
-              smaller: ar ? 'تصغير الخط' : 'Smaller text',
-              bigger: ar ? 'تكبير الخط' : 'Bigger text',
-              startOfSurah: ar ? 'ابدأ من أول السورة' : 'Start of the surah',
-              index: ar ? 'فهرس السور' : 'Surah index',
-              previous: ar ? 'الصفحة السابقة' : 'Previous page',
-              next: ar ? 'الصفحة التالية' : 'Next page',
-              close: ar ? 'إغلاق' : 'Close',
-            }}
-          />
+      <ReadingDrawer surahs={surahs} page={page.page} totalPages={page.totalPages} locale={locale} />
           <a
             href="/quran"
             aria-label={ar ? 'فهرس السور' : 'Surah index'}
@@ -100,9 +87,15 @@ export default async function MushafPageRoute({ params }: { params: Promise<Para
           signIn: ar ? 'سجّل دخولك عشان تحفظ' : 'Sign in to save',
         }}
       >
-        <section className="px-3 pb-2 pt-1 sm:px-4">
-          <MushafFlow ayahs={page.ayahs} surahs={page.surahs} locale={locale} basmala={basmala} />
-        </section>
+        <PageTurn
+          page={page.page}
+          totalPages={page.totalPages}
+          labels={{ next: ar ? 'الصفحة التالية' : 'Next page', previous: ar ? 'الصفحة السابقة' : 'Previous page' }}
+        >
+          <section className="mushaf-page-surface mx-1 flex min-h-[calc(100dvh-13rem)] flex-col justify-center rounded-2xl px-5 py-5 sm:mx-2 sm:px-7">
+            <MushafFlow ayahs={page.ayahs} surahs={page.surahs} locale={locale} basmala={basmala} />
+          </section>
+        </PageTurn>
       </MushafTaps>
 
       <QuranAudio

@@ -1,6 +1,6 @@
 'use client';
 
-import { BookOpen, Bookmark, Clock, Home, Sparkles } from 'lucide-react';
+import { BookOpen, Bookmark, Home, Settings, Sparkles } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 
@@ -8,8 +8,8 @@ const TABS = [
   { href: '/', ar: 'الرئيسية', en: 'Home', icon: Home },
   { href: '/quran', ar: 'القرآن', en: 'Quran', icon: BookOpen },
   { href: '/azkar', ar: 'الأذكار', en: 'Azkar', icon: Sparkles },
-  { href: '/prayer-times', ar: 'المواقيت', en: 'Prayer', icon: Clock },
   { href: '/bookmarks', ar: 'المحفوظات', en: 'Saved', icon: Bookmark },
+  { href: '/settings', ar: 'الإعدادات', en: 'Settings', icon: Settings },
 ] as const;
 
 export function BottomTabs({ locale }: { locale: 'ar' | 'en' }) {
