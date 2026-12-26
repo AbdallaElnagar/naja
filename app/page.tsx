@@ -1,10 +1,11 @@
-import { ArrowLeft, AudioLines, Bookmark, BookOpen, GraduationCap, CircleDot, Clock, Compass, HandHeart, Search, ShieldCheck, Sparkles, User, BookMarked, ScrollText, Quote } from 'lucide-react';
+import { ArrowLeft, AudioLines, BellPlus, Bookmark, BookOpen, CalendarDays, GraduationCap, CircleDot, Clock, Compass, HandHeart, Heart, LayoutGrid, Radio, Search, ShieldCheck, Sparkles, User, BookMarked, ScrollText, Quote, Repeat, Shield } from 'lucide-react';
 import { PrayerHero } from '@/components/home/prayer-hero';
 import { AppUpdateBar } from '@/components/app-update-bar';
 import { HomeDate } from '@/components/home/home-date';
 import { OccasionsBanner } from '@/components/home/occasions-banner';
 import { DailyHabits } from '@/components/home/daily-habits';
 import { TilawaCard } from '@/components/home/tilawa-card';
+import { DuaShare } from '@/components/home/dua-share';
 import { ayahAt, getSource, listSurahs } from '@/lib/quran';
 import { azkarAt, getAzkar } from '@/lib/azkar';
 import { duaAt, getDuas } from '@/lib/duas';
@@ -17,18 +18,28 @@ export const dynamic = 'force-dynamic';
 
 const SECTIONS = [
   { href: '/quran', ar: 'المصحف', en: 'Quran', icon: BookOpen },
-  { href: '/mujawwad', ar: 'المصحف المجود', en: 'Mujawwad', icon: AudioLines },
+  { href: '/mujawwad', ar: 'استماع القرآن', en: 'Listen', icon: AudioLines },
+  { href: '/azkar', ar: 'الأذكار', en: 'Azkar', icon: Sparkles },
+  { href: '/tasbih', ar: 'المسبحة', en: 'Tasbih', icon: CircleDot },
+  { href: '/qibla', ar: 'اتجاه القبلة', en: 'Qibla', icon: Compass },
+  { href: '/duas', ar: 'الأدعية', en: 'Duas', icon: HandHeart },
+  { href: '/hadiths', ar: 'الأحاديث', en: 'Hadith', icon: BookMarked },
+  { href: '/calendar', ar: 'التقويم الهجري', en: 'Hijri calendar', icon: CalendarDays },
+  { href: '/prayer-times', ar: 'الأذان والمواقيت', en: 'Adhan & times', icon: Clock },
+  { href: '/ruqyah', ar: 'الرقية الشرعية', en: 'Ruqyah', icon: Shield },
+  { href: '/bookmarks', ar: 'المفضلة', en: 'Favorites', icon: Heart },
+  { href: '/bookmarks', ar: 'العلامات', en: 'Bookmarks', icon: Bookmark },
+  { href: '/khatma', ar: 'الختمة', en: 'Khatma', icon: Repeat },
+  { href: '/widget', ar: 'الويدجت', en: 'Widget', icon: LayoutGrid },
+  { href: '/reminders', ar: 'إضافة تذكير', en: 'Add reminder', icon: BellPlus },
+  { href: '/radio', ar: 'راديو القرآن', en: 'Quran radio', icon: Radio },
+];
+
+const MORE = [
   { href: '/tajweed', ar: 'تعليم التجويد', en: 'Tajweed', icon: GraduationCap },
   { href: '/quran/search', ar: 'بحث في القرآن', en: 'Search', icon: Search },
-  { href: '/azkar', ar: 'الأذكار', en: 'Azkar', icon: Sparkles },
-  { href: '/hadiths', ar: 'الأحاديث', en: 'Hadith', icon: BookMarked },
   { href: '/seerah', ar: 'السيرة', en: 'Seerah', icon: ScrollText },
   { href: '/quotes', ar: 'اقتباسات', en: 'Quotes', icon: Quote },
-  { href: '/duas', ar: 'الأدعية', en: 'Duas', icon: HandHeart },
-  { href: '/tasbih', ar: 'تسبيح', en: 'Tasbih', icon: CircleDot },
-  { href: '/prayer-times', ar: 'المواقيت', en: 'Prayer times', icon: Clock },
-  { href: '/qibla', ar: 'القبلة', en: 'Qibla', icon: Compass },
-  { href: '/bookmarks', ar: 'المحفوظات', en: 'Saved', icon: Bookmark },
   { href: '/account', ar: 'حسابي', en: 'Account', icon: User },
   { href: '/licenses', ar: 'المصادر', en: 'Sources', icon: ShieldCheck },
 ];
@@ -128,6 +139,24 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <section className="flex flex-col gap-2">
+        <h2 className="px-1 text-sm font-semibold">{ar ? 'المزيد' : 'More'}</h2>
+        <div className="grid grid-cols-4 gap-2">
+          {MORE.map(({ href, ar: labelAr, en, icon: Icon }) => (
+            <a
+              key={href}
+              href={href}
+              className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-card px-1 py-3 text-center transition-colors duration-150 hover:bg-muted/60"
+            >
+              <span className="grid size-10 place-items-center rounded-xl bg-primary/12 text-primary">
+                <Icon className="size-5" />
+              </span>
+              <span className="text-[11px] leading-tight">{ar ? labelAr : en}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+
       {hadith ? (
         <section className="rounded-3xl border border-border bg-card p-4 shadow-card">
           <div className="flex items-center justify-between">
@@ -174,13 +203,16 @@ export default async function HomePage() {
           <p className="mt-2 line-clamp-4 text-[15px] leading-8">{dua.dua.text_ar}</p>
           <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
             <span className="line-clamp-1">{dua.dua.reference}</span>
-            <a
-              href="/duas"
-              className="inline-flex shrink-0 items-center gap-1 text-accent-ink underline decoration-accent/40 underline-offset-4"
-            >
-              {ar ? 'المزيد' : 'More'}
-              <ArrowLeft className="size-3 rtl:rotate-180" />
-            </a>
+            <span className="flex shrink-0 items-center gap-2">
+              <DuaShare text={`${dua.dua.text_ar}\n${dua.dua.reference}`} locale={locale} />
+              <a
+                href="/duas"
+                className="inline-flex items-center gap-1 text-accent-ink underline decoration-accent/40 underline-offset-4"
+              >
+                {ar ? 'المزيد' : 'More'}
+                <ArrowLeft className="size-3 rtl:rotate-180" />
+              </a>
+            </span>
           </div>
         </section>
       ) : null}
