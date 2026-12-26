@@ -2,6 +2,16 @@ apply plugin: 'com.android.application'
 
 android {
     signingConfigs {
+        // Fixed debug key (not a secret): every CI test build must carry the
+        // same signature, or Android refuses to install it over the previous
+        // test build and the phone silently keeps the old one.
+        debug {
+            storeFile file('../debug.p12')
+            storePassword 'android'
+            setKeyAlias('androiddebugkey')
+            keyPassword 'android'
+            storeType 'PKCS12'
+        }
         release {
             def ks = System.getenv('NAJA_KEYSTORE') ?: '../naja-release.jks'
             def pass = System.getenv('NAJA_KEYSTORE_PASSWORD') ?: ''
@@ -18,7 +28,7 @@ android {
         applicationId "app.naja"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 13
+        versionCode 14
         versionName "2.0.7"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -28,6 +38,9 @@ android {
         }
     }
     buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
         release {
             signingConfig signingConfigs.release
             minifyEnabled false
