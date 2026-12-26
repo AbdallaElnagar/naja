@@ -32,8 +32,8 @@ public class MainActivity extends BridgeActivity {
         // test notification was actually posted. Release builds never do this.
         boolean debuggable = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         if (debuggable) {
-            Toast.makeText(this, "naja test build v14: channels created", Toast.LENGTH_LONG).show();
-            Log.i("NajaTest", "test build v14 launched, channels created");
+            Toast.makeText(this, "naja test build v15: channels created", Toast.LENGTH_LONG).show();
+            Log.i("NajaTest", "test build v15 launched, channels created");
             if (Build.VERSION.SDK_INT >= 33
                     && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
                             != PackageManager.PERMISSION_GRANTED) {
@@ -56,16 +56,18 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void postTestWithProof() {
-        boolean posted = NotificationChannels.postTest(this, "adhan-3", "أذان الصلاة (تجربة)");
+        String adhanChannel = NotificationChannels.channelId(
+                "adhan", NotificationChannels.choice(this, "adhan"));
+        boolean posted = NotificationChannels.postTest(this, adhanChannel, "أذان الصلاة (تجربة)");
         boolean enabled = NotificationManagerCompat.from(this).areNotificationsEnabled();
         int importance = -1;
         NotificationManager manager =
                 (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (manager != null) {
-            NotificationChannel channel = manager.getNotificationChannel("adhan-3");
+            NotificationChannel channel = manager.getNotificationChannel(adhanChannel);
             if (channel != null) importance = channel.getImportance();
         }
-        String proof = "naja test v14: posted=" + posted
+        String proof = "naja test v15: posted=" + posted
                 + " enabled=" + enabled + " channelImportance=" + importance;
         Log.i("NajaTest", proof);
         Toast.makeText(this, proof, Toast.LENGTH_LONG).show();

@@ -173,35 +173,41 @@ export default async function LicensesPage() {
 
       <Card>
         <CardContent className="flex flex-col gap-2 pt-6 text-sm">
-          <h2 className="text-base font-semibold">تسجيل الأذان</h2>
+          <h2 className="text-base font-semibold">تسجيلات الأذان</h2>
           <p className="text-muted-foreground" dir="auto">
-            التسجيل: Adam-synagda — Wikimedia Commons — CC0 1.0 (ملك عام). الترخيص لا يشترط نسبة،
-            والنسبة مذكورة هنا للأمانة.
+            أربعة أصوات يختار منها المستخدم، كلها من Wikimedia Commons. النسخ في التطبيق
+            مضغوطة وموحّدة مستوى الصوت عن الأصل.
           </p>
           <dl className="mt-2 grid gap-2 text-muted-foreground sm:grid-cols-2">
             <div>
-              <dt className="text-foreground">المصدر</dt>
+              <dt className="text-foreground">أذان هادئ — Adam-synagda — CC0 1.0</dt>
               <dd>
-                <a
-                  className="text-accent-ink underline underline-offset-4"
-                  href="https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg"
-                  target="_blank"
-                  rel="noreferrer noopener"
-                >
-                  Wikimedia Commons
+                <a className="text-accent-ink underline underline-offset-4" href="https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg" target="_blank" rel="noreferrer noopener">
+                  Beautiful adhan — Wikimedia Commons
                 </a>
               </dd>
             </div>
             <div>
-              <dt className="text-foreground">الترخيص</dt>
+              <dt className="text-foreground">أذان الحرم المكي — Seyfula Islam — CC BY 3.0</dt>
               <dd>
-                <a
-                  className="text-accent-ink underline underline-offset-4"
-                  href="https://creativecommons.org/publicdomain/zero/1.0/"
-                  target="_blank"
-                  rel="noreferrer noopener"
-                >
-                  CC0 1.0
+                <a className="text-accent-ink underline underline-offset-4" href="https://commons.wikimedia.org/wiki/File:Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm" target="_blank" rel="noreferrer noopener">
+                  Adhan, Great Mosque of Mecca — Wikimedia Commons
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-foreground">أذان المسجد النبوي — ejaz215 — CC BY 3.0</dt>
+              <dd>
+                <a className="text-accent-ink underline underline-offset-4" href="https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg" target="_blank" rel="noreferrer noopener">
+                  Call to prayer from the Prophet&apos;s Mosque — Wikimedia Commons
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-foreground">أذان عاقب عزيز — Aaqib Azeez — CC0 1.0</dt>
+              <dd>
+                <a className="text-accent-ink underline underline-offset-4" href="https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3" target="_blank" rel="noreferrer noopener">
+                  The Adhan — Aaqib Azeez — Wikimedia Commons
                 </a>
               </dd>
             </div>
