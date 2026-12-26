@@ -20,6 +20,16 @@ export type PrayerPreferences = {
 export type PrayerPreferencesPatch = Partial<PrayerPreferences>;
 
 export async function getPrayerPreferences(): Promise<PrayerPreferences | null> {
+  // Account prefs are an enhancement: if auth/Supabase is unavailable the
+  // prayer page must still render with device settings, never error out.
+  try {
+    return await readPrayerPreferences();
+  } catch {
+    return null;
+  }
+}
+
+async function readPrayerPreferences(): Promise<PrayerPreferences | null> {
   const supabase = await createAuthClient();
   const { data: userData } = await supabase.auth.getUser();
   if (!userData.user) return null;
