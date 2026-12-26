@@ -44,6 +44,8 @@ const SHELL = [
   '/duas',
   '/tasbih',
   '/prayer-times',
+  '/mujawwad',
+  '/tajweed',
   '/qibla',
   '/bookmarks',
   '/account',
