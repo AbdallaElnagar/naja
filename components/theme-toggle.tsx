@@ -25,6 +25,8 @@ export function ThemeToggle({ label }: { label?: string }) {
     setTheme(next);
     document.documentElement.classList.toggle('dark', next === 'dark');
     window.localStorage.setItem('naja-theme', next);
+    document.cookie = `naja-theme=${next}; path=/; max-age=31536000; samesite=lax`;
+    document.documentElement.style.colorScheme = next;
   }
 
   return (
