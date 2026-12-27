@@ -23,6 +23,12 @@ export default async function TajweedIndexPage() {
         <Link href="/mujawwad" className="rounded-xl border border-border bg-card px-3 py-2 text-accent-ink">
           {ar ? 'المصحف المجود — سماع وتطبيق' : 'Mujawwad recitation'}
         </Link>
+        <Link href="/tajweed/matn/tuhfat-al-atfal" className="rounded-xl border border-border bg-card px-3 py-2 text-accent-ink">
+          {ar ? 'متن تحفة الأطفال والغلمان — كاملًا' : 'Tuhfat al-Atfal (full matn)'}
+        </Link>
+        <Link href="/tajweed/matn/al-jazariyya" className="rounded-xl border border-border bg-card px-3 py-2 text-accent-ink">
+          {ar ? 'متن المقدمة الجزرية — كاملًا' : 'Al-Jazariyya (full matn)'}
+        </Link>
       </div>
       <TajweedLessons />
       <p className="text-caption leading-6 text-muted-foreground">
