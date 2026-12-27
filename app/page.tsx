@@ -18,7 +18,9 @@ export const dynamic = 'force-dynamic';
 
 const SECTIONS = [
   { href: '/quran', ar: 'المصحف', en: 'Quran', icon: BookOpen },
-  { href: '/mujawwad', ar: 'استماع القرآن', en: 'Listen', icon: AudioLines },
+  { href: '/mujawwad', ar: 'المصحف المجود', en: 'Mujawwad', icon: AudioLines },
+  { href: '/tajweed', ar: 'تعليم التجويد', en: 'Tajweed', icon: GraduationCap },
+  { href: '/lessons', ar: 'دروس أمجد سمير', en: 'Amjad Samir', icon: Video },
   { href: '/azkar', ar: 'الأذكار', en: 'Azkar', icon: Sparkles },
   { href: '/tasbih', ar: 'المسبحة', en: 'Tasbih', icon: CircleDot },
   { href: '/qibla', ar: 'اتجاه القبلة', en: 'Qibla', icon: Compass },
@@ -43,10 +45,8 @@ const TONES = [
 ];
 
 const MORE = [
-  { href: '/tajweed', ar: 'تعليم التجويد', en: 'Tajweed', icon: GraduationCap },
   { href: '/quran/search', ar: 'بحث في القرآن', en: 'Search', icon: Search },
   { href: '/seerah', ar: 'السيرة', en: 'Seerah', icon: ScrollText },
-  { href: '/lessons', ar: 'دروس أمجد سمير', en: 'Amjad Samir', icon: Video },
   { href: '/quotes', ar: 'اقتباسات', en: 'Quotes', icon: Quote },
   { href: '/account', ar: 'حسابي', en: 'Account', icon: User },
   { href: '/licenses', ar: 'المصادر', en: 'Sources', icon: ShieldCheck },
