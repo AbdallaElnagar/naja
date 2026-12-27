@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { apiUrl } from '@/lib/api-url';
 import { Check, ChevronLeft, ChevronRight, ExternalLink, Info } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -75,7 +76,7 @@ export function AzkarList({ categories, labels }: { categories: AzkarCategoryVie
 
   React.useEffect(() => {
     let cancelled = false;
-    fetch('/api/me/azkar', { cache: 'no-store' })
+    fetch(apiUrl('/api/me/azkar'), { cache: 'no-store' })
       .then((response) => response.json())
       .then((data: { ok?: boolean; supported?: boolean; done?: string[] }) => {
         if (cancelled) return;
@@ -100,7 +101,7 @@ export function AzkarList({ categories, labels }: { categories: AzkarCategoryVie
   const persist = React.useCallback(
     (next: Set<string>, itemId: string, isDone: boolean) => {
       if (mode === 'account') {
-        fetch('/api/me/azkar', {
+        fetch(apiUrl('/api/me/azkar'), {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ itemId, done: isDone }),

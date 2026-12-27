@@ -16,7 +16,6 @@ import { getLocale } from '@/lib/i18n';
 
 // The locale comes from a cookie and the "of the day" picks change daily, so the
 // page is rendered per request; the data itself is read from memory snapshots.
-export const dynamic = 'force-dynamic';
 
 
 export default async function HomePage() {

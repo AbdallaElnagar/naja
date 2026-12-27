@@ -3,7 +3,6 @@ import { getLocale } from '@/lib/i18n';
 import { PageHeader } from '@/components/ui/page-header';
 import { MujawwadPlayer } from '@/components/quran/mujawwad-player';
 
-export const dynamic = 'force-dynamic';
 export const metadata = { title: 'المصحف المجود' };
 
 export default async function MujawwadPage() {

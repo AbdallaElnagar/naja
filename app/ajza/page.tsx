@@ -7,7 +7,6 @@ import { formatNumber } from '@/lib/numbers';
 import { divisions } from '@/lib/quran-divisions';
 
 export const metadata: Metadata = { title: 'أجزاء المصحف' };
-export const dynamic = 'force-dynamic';
 
 export default async function DivisionsPage() {
   const locale = await getLocale();

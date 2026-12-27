@@ -13,7 +13,6 @@ import { formatNumber, getLocale } from '@/lib/i18n';
 
 type Params = { n: string };
 
-export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<Params> }) {
   const { n } = await params;
@@ -24,6 +23,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }) 
   return { title: `المصحف — صفحة ${pageNumber}` };
 }
 
+export const dynamicParams = false;
+export function generateStaticParams() { return Array.from({length:604},(_,i)=>({n:String(i+1)})); }
 export default async function MushafPageRoute({ params }: { params: Promise<Params> }) {
   const { n } = await params;
   const pageNumber = Number(n);

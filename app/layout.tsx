@@ -78,7 +78,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Theme is rendered on the server from the cookie (dark by default), so a
   // navigation can never flash or settle on the wrong theme; the init script
   // and ThemeKeeper reconcile it with the device choice before/after paint.
-  const themeCookie = (await cookies()).get('naja-theme')?.value;
+  const themeCookie = process.env.NEXT_PUBLIC_NAJA_STATIC === '1' ? undefined : (await cookies()).get('naja-theme')?.value;
   const serverDark = themeCookie !== 'light';
   const t = dict(locale);
 

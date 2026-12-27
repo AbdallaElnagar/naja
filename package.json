@@ -1,6 +1,6 @@
 {
   "name": "naja",
-  "version": "2.2.1",
+  "version": "2.3.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -25,7 +25,8 @@
     "test:search": "node scripts/test-search.mjs",
     "test:arabic": "node --experimental-strip-types scripts/test-arabic.mjs",
     "import:prayer-methods": "node --experimental-strip-types scripts/import-prayer-methods.mjs",
-    "test:azkar": "node scripts/test-azkar.mjs"
+    "test:azkar": "node scripts/test-azkar.mjs",
+    "build:static": "node scripts/generate-search-index.mjs && node scripts/build-static.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.6.11",

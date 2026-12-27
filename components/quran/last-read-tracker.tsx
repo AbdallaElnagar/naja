@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { apiUrl } from '@/lib/api-url';
 
 export const LAST_READ_KEY = 'naja-last-read';
 
@@ -46,7 +47,7 @@ export function LastReadTracker({ surahId, surahName, page }: { surahId: number;
       const ayahId = Number(current.dataset.ayahId);
       if (!signedIn || !Number.isInteger(ayahId) || ayahId < 1 || lastSentAyahId === ayahId) return;
       lastSentAyahId = ayahId;
-      fetch('/api/me/last-read', {
+      fetch(apiUrl('/api/me/last-read'), {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ surahId, ayahId, page }),
@@ -56,7 +57,7 @@ export function LastReadTracker({ surahId, surahName, page }: { surahId: number;
       });
     }
 
-    fetch('/api/me/state', { cache: 'no-store' })
+    fetch(apiUrl('/api/me/state'), { cache: 'no-store' })
       .then((response) => response.json())
       .then((data: { signedIn?: boolean }) => {
         if (cancelled) return;

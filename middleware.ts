@@ -13,6 +13,28 @@ const PROTECTED_PREFIXES = ['/account', '/admin'];
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // The bundled native app runs on https://localhost and calls the site APIs
+  // for account sync only; everything else is local on the device.
+  if (pathname.startsWith('/api/')) {
+    const origin = request.headers.get('origin') ?? '';
+    const allowed = ['https://localhost', 'capacitor://localhost', 'http://localhost'].includes(origin);
+    if (request.method === 'OPTIONS') {
+      return new NextResponse(null, { status: 204, headers: allowed ? {
+        'Access-Control-Allow-Origin': origin,
+        'Access-Control-Allow-Credentials': 'true',
+        'Access-Control-Allow-Methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+      } : {} });
+    }
+    const res = NextResponse.next();
+    if (allowed) {
+      res.headers.set('Access-Control-Allow-Origin', origin);
+      res.headers.set('Access-Control-Allow-Credentials', 'true');
+      res.headers.set('Vary', 'Origin');
+    }
+    return res;
+  }
+
   const surahMatch = pathname.match(/^\/quran\/([^/]+)\/?$/);
   if (surahMatch && surahMatch[1] !== 'search') {
     const raw = decodeURIComponent(surahMatch[1]);
@@ -75,5 +97,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/quran/:path*', '/account/:path*', '/admin/:path*', '/auth/:path*'],
+  matcher: ['/quran/:path*', '/account/:path*', '/admin/:path*', '/auth/:path*', '/api/:path*'],
 };

@@ -9,7 +9,6 @@ import { SeerahResume } from '@/components/seerah/seerah-position';
 import { TextSearch } from '@/components/shared/text-search';
 
 export const metadata: Metadata = { title: 'السيرة النبوية' };
-export const dynamic = 'force-dynamic';
 
 export default async function SeerahPage() {
   const locale = await getLocale();

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import { ChevronLeft, ChevronRight, ListTree } from 'lucide-react';
 import { basmalaText, getSurah, listSurahs } from '@/lib/quran';
 import { LastReadTracker } from '@/components/quran/last-read-tracker';
@@ -7,6 +7,7 @@ import { MushafFlow } from '@/components/quran/mushaf-flow';
 import { MushafTaps } from '@/components/quran/mushaf-taps';
 import { FontScale } from '@/components/quran/font-scale';
 import { QuranAudio } from '@/components/quran/quran-audio';
+import { SurahViewRedirect } from '@/components/quran/surah-view-redirect';
 import { formatNumber, getLocale } from '@/lib/i18n';
 
 type Params = { surah: string };
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }) 
  * One surah, drawn exactly like a mushaf page: same font, same rosettes, same
  * thin header, no card around the text.
  */
-export default async function SurahPage({ params, searchParams }: { params: Promise<Params>; searchParams: Promise<{ view?: string }> }) {
+export default async function SurahPage({ params }: { params: Promise<Params> }) {
   const { surah: raw } = await params;
   const locale = await getLocale();
   const ar = locale === 'ar';
@@ -44,12 +45,12 @@ export default async function SurahPage({ params, searchParams }: { params: Prom
   const prev = all.find((s) => s.id === id - 1);
   const next = all.find((s) => s.id === id + 1);
   const first = surah.ayahs[0];
-  const { view } = await searchParams;
-  if (view !== 'scroll') redirect(`/quran/page/${first.page}#ayah-${first.ayah_number}`);
+
 
   return (
     <article className="-mt-5 flex flex-col pb-32 md:mt-0 md:pb-24">
       <h1 className="sr-only">{ar ? `سورة ${surah.name_ar}` : surah.name_en}</h1>
+      <SurahViewRedirect page={first.page} ayah={first.ayah_number} />
       <LastReadTracker surahId={surah.id} surahName={surah.name_ar} page={first.page} />
 
       <header className="sticky top-0 z-20 flex items-center justify-between gap-1 bg-background/90 py-1.5 text-[12px] backdrop-blur">

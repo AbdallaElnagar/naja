@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { apiUrl } from '@/lib/api-url';
 
 type BookmarkState = {
   signedIn: boolean | null;
@@ -28,7 +29,7 @@ export function BookmarksProvider({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     let cancelled = false;
-    fetch('/api/me/state', { cache: 'no-store' })
+    fetch(apiUrl('/api/me/state'), { cache: 'no-store' })
       .then((response) => response.json())
       .then((data: { signedIn?: boolean; bookmarks?: { entityType: string; entityId: string }[] }) => {
         if (cancelled) return;
@@ -58,7 +59,7 @@ export function BookmarksProvider({ children }: { children: React.ReactNode }) {
         return next;
       });
       try {
-        const response = await fetch('/api/me/bookmarks', {
+        const response = await fetch(apiUrl('/api/me/bookmarks'), {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ entityType, entityId, action: has ? 'remove' : 'add' }),

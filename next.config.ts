@@ -1,6 +1,8 @@
 import type { NextConfig } from 'next';
 
+const isStatic = process.env.NAJA_STATIC === '1';
 const nextConfig: NextConfig = {
+  ...(isStatic ? { output: 'export' as const, trailingSlash: true, images: { unoptimized: true } } : {}),
   reactStrictMode: true,
   compress: true,
   poweredByHeader: false,

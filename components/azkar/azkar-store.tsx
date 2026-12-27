@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { apiUrl } from '@/lib/api-url';
 
 type Mode = 'loading' | 'account' | 'device';
 type Store = {
@@ -38,7 +39,7 @@ export function AzkarStoreProvider({ children }: { children: React.ReactNode }) 
         return new Set<string>();
       }
     };
-    fetch('/api/me/azkar', { cache: 'no-store' })
+    fetch(apiUrl('/api/me/azkar'), { cache: 'no-store' })
       .then((response) => response.json())
       .then((data: { ok?: boolean; supported?: boolean; done?: string[] }) => {
         if (cancelled) return;
@@ -67,7 +68,7 @@ export function AzkarStoreProvider({ children }: { children: React.ReactNode }) 
         if (value) next.add(itemId);
         else next.delete(itemId);
         if (mode === 'account') {
-          fetch('/api/me/azkar', {
+          fetch(apiUrl('/api/me/azkar'), {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ itemId, done: value }),
@@ -95,7 +96,7 @@ export function AzkarStoreProvider({ children }: { children: React.ReactNode }) 
       }
       if (mode === 'account') {
         for (const id of ids) {
-          fetch('/api/me/azkar', {
+          fetch(apiUrl('/api/me/azkar'), {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ itemId: id, done: false }),

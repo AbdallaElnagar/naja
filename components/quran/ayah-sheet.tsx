@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { apiUrl } from '@/lib/api-url';
 import { Bookmark, BookOpenText, Check, Copy, Heart, Loader2, Play, Share2 } from 'lucide-react';
 import { Sheet } from '@/components/ui/sheet';
 import { formatNumber } from '@/lib/numbers';
@@ -102,7 +103,7 @@ export function AyahSheet({
     setNote(null);
     setFavorite(null);
     let cancelled = false;
-    fetch('/api/me/bookmarks', { cache: 'no-store' })
+    fetch(apiUrl('/api/me/bookmarks'), { cache: 'no-store' })
       .then(async (response) => {
         if (cancelled) return;
         if (response.status === 401) {
@@ -134,7 +135,7 @@ export function AyahSheet({
     setFavorite(next);
     if (signedIn) {
       try {
-        const response = await fetch('/api/me/bookmarks', {
+        const response = await fetch(apiUrl('/api/me/bookmarks'), {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ entityType: 'ayah', entityId: String(ayahId), action: next ? 'add' : 'remove' }),
@@ -174,7 +175,7 @@ export function AyahSheet({
       /* storage unavailable */
     }
     if (signedIn && ayahId != null) {
-      fetch('/api/me/last-read', {
+      fetch(apiUrl('/api/me/last-read'), {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ surahId, ayahId, page }),

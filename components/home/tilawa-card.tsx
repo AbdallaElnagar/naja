@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { apiUrl } from '@/lib/api-url';
 
 import * as React from 'react';
 import { ArrowLeft, BookOpen, ListTree } from 'lucide-react';
@@ -46,7 +47,7 @@ export function TilawaCard({ surahAyahCounts, locale }: { surahAyahCounts: Recor
       }
     };
 
-    fetch('/api/me/state', { cache: 'no-store' })
+    fetch(apiUrl('/api/me/state'), { cache: 'no-store' })
       .then((response) => response.json())
       .then((data: { signedIn?: boolean; lastRead?: LastRead | null }) => {
         if (cancelled) return;

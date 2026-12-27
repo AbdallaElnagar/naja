@@ -3,13 +3,10 @@ import type { CapacitorConfig } from '@capacitor/cli';
 const config: CapacitorConfig = {
   appId: 'app.naja',
   appName: 'نَجا',
-  // The app ships the live site; the native layer adds local prayer notifications
-  // with the adhan sound and keeps the existing home-screen widget.
-  webDir: 'public',
-  server: {
-    url: 'https://naja-ten.vercel.app/?v=2103',
-    cleartext: false,
-  },
+  // Bundled offline app: the whole UI and core data ship inside the APK
+  // (static export in out/). Internet is only for audio, radio, YouTube
+  // lessons and account sync.
+  webDir: 'out',
   android: {
     allowMixedContent: false,
   },

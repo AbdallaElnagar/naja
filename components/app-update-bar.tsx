@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { apiUrl } from '@/lib/api-url';
 
 import * as React from 'react';
 import { RefreshCw } from 'lucide-react';
@@ -42,7 +43,7 @@ export function AppUpdateBar({ labels }: { labels: { update: string; reload: str
         /* the browser: nothing to compare against */
       }
       try {
-        const response = await fetch('/api/version', { cache: 'no-store' });
+        const response = await fetch(apiUrl('/api/version'), { cache: 'no-store' });
         if (!response.ok) return;
         const data = (await response.json()) as { latest?: string | null };
         if (alive && typeof data.latest === 'string') setLatest(data.latest);

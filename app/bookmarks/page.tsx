@@ -13,7 +13,6 @@ import { removeBookmarkAction } from './actions';
 import { LocalBookmarks } from '@/components/reading/local-bookmarks';
 
 export const metadata: Metadata = { title: 'المحفوظات' };
-export const dynamic = 'force-dynamic';
 
 export default async function BookmarksPage() {
   const locale = await getLocale();
@@ -21,7 +20,7 @@ export default async function BookmarksPage() {
 
   // Bookmarks on the device are readable without an account, so the page never
   // bounces a reader to sign-in for them; the account list is added when signed in.
-  const user = authConfigured() ? await getCurrentUser() : null;
+  const user = process.env.NEXT_PUBLIC_NAJA_STATIC === '1' ? null : authConfigured() ? await getCurrentUser() : null;
   const bookmarks = user ? await listBookmarks() : [];
   const ayahBookmarks = bookmarks.filter((b) => b.entityType === 'ayah' && b.surahId && b.ayahNumber);
 

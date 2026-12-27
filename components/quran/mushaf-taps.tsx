@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { apiUrl } from '@/lib/api-url';
 
 type Saved = Record<number, boolean>;
 
@@ -23,7 +24,7 @@ export function MushafTaps({ children, labels }: { children: React.ReactNode; la
       } catch {
         /* no local favorites */
       }
-      fetch('/api/me/bookmarks', { cache: 'no-store' })
+      fetch(apiUrl('/api/me/bookmarks'), { cache: 'no-store' })
         .then((response) => (response.ok ? response.json() : null))
         .then((data: { bookmarks?: { entityType: string; entityId: string }[] } | null) => {
           if (cancelled) return;

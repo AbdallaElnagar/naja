@@ -1,5 +1,6 @@
 'use client';
 import { Skeleton } from '@/components/ui/skeleton';
+import { apiUrl } from '@/lib/api-url';
 import { readPlace, writePlace, readMethod, subscribePlace } from '@/lib/place-store';
 
 import * as React from 'react';
@@ -102,7 +103,7 @@ export function PrayerTimesClient({
   const persist = React.useCallback(
     (next: { method: string; madhab: 'shafi' | 'hanafi'; place: Place }) => {
       if (!account) return;
-      fetch('/api/me/prayer-preferences', {
+      fetch(apiUrl('/api/me/prayer-preferences'), {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -189,7 +190,7 @@ export function PrayerTimesClient({
     const controller = new AbortController();
     const handle = setTimeout(async () => {
       try {
-        const response = await fetch(`/api/cities?q=${encodeURIComponent(query)}`, { signal: controller.signal });
+        const response = await fetch(apiUrl(`/api/cities?q=${encodeURIComponent(query)}`), { signal: controller.signal });
         const data = (await response.json()) as { cities: City[] };
         setResults(data.cities);
       } catch {

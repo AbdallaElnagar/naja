@@ -4,6 +4,7 @@ import type { Locale } from './i18n-shared';
 export * from './i18n-shared';
 
 export async function getLocale(): Promise<Locale> {
+  if (process.env.NEXT_PUBLIC_NAJA_STATIC === '1') return 'ar';
   const store = await cookies();
   return store.get('naja-locale')?.value === 'en' ? 'en' : 'ar';
 }

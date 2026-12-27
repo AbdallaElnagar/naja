@@ -4,7 +4,6 @@ import { getCurrentUser } from '@/lib/supabase-auth';
 import { getLocale } from '@/lib/i18n';
 
 export const metadata = { title: 'الإشعارات' };
-export const dynamic = 'force-dynamic';
 
 export default async function NotificationsPage() {
   const locale = await getLocale();

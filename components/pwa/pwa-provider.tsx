@@ -28,6 +28,9 @@ export function PwaProvider({ labels }: { labels: { offline: string } }) {
 
   React.useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
+    // Bundled native app: assets are local already; a SW would only trap stale UI.
+    const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
+    if (cap?.isNativePlatform?.()) return;
 
     const storeReady = () => {
       try {

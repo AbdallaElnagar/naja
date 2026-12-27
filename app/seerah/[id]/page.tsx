@@ -8,7 +8,6 @@ import { SeerahPosition } from '@/components/seerah/seerah-position';
 import { ReadingProgress } from '@/components/seerah/reading-progress';
 import { BookmarkButton, RestoreScroll } from '@/components/reading/bookmark-button';
 
-export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -52,6 +51,8 @@ function paragraphs(text: string): string[] {
   return out;
 }
 
+export const dynamicParams = false;
+export function generateStaticParams() { return seerahBook().chapters.map(c=>({id:String(c.id)})); }
 export default async function SeerahChapterPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const chapter = seerahChapter(Number(id));

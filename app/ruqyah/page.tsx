@@ -5,7 +5,6 @@ import { getSurah } from '@/lib/quran';
 import { getLocale } from '@/lib/i18n';
 
 export const metadata: Metadata = { title: 'الرقية الشرعية' };
-export const dynamic = 'force-dynamic';
 
 /**
  * The ruqyah verses come from the same checked Quran snapshot as the mushaf;

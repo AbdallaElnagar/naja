@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { apiUrl } from '@/lib/api-url';
 import { Bell, BellOff, Loader2, Send, Smartphone } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -130,7 +131,7 @@ export function NotificationsClient({ signedIn, locale, labels }: { signedIn: bo
     setInApp(/\bwv\b|WebView|Instagram|FBAN|FBAV|Line\/|WhatsApp/i.test(ua));
 
     if (!signedIn) return;
-    fetch('/api/notifications/prefs')
+    fetch(apiUrl('/api/notifications/prefs'))
       .then((res) => res.json())
       .then((data: { prefs?: Prefs; devices?: number | null }) => {
         if (data.prefs) setPrefs(data.prefs);
@@ -148,7 +149,7 @@ export function NotificationsClient({ signedIn, locale, labels }: { signedIn: bo
 
   const save = async (patch: Partial<Prefs>) => {
     setPrefs((current) => (current ? { ...current, ...patch } : current));
-    await fetch('/api/notifications/prefs', {
+    await fetch(apiUrl('/api/notifications/prefs'), {
       method: 'PUT',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(patch),
@@ -183,7 +184,7 @@ export function NotificationsClient({ signedIn, locale, labels }: { signedIn: bo
       const registration = (await navigator.serviceWorker.getRegistration('/sw.js')) ?? (await navigator.serviceWorker.register('/sw.js'));
       await navigator.serviceWorker.ready;
 
-      const keyResponse = await fetch('/api/push/public-key');
+      const keyResponse = await fetch(apiUrl('/api/push/public-key'));
       const { key } = (await keyResponse.json()) as { key?: string };
       if (!key) throw new Error(`no VAPID key (${keyResponse.status})`);
 
@@ -198,14 +199,14 @@ export function NotificationsClient({ signedIn, locale, labels }: { signedIn: bo
       });
 
       const payload = subscription.toJSON() as { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
-      const response = await fetch('/api/push/subscribe', {
+      const response = await fetch(apiUrl('/api/push/subscribe'), {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ ...payload, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, label: navigator.platform }),
       });
       if (!response.ok) throw new Error(`subscribe route ${response.status}`);
 
-      const refreshed = await fetch('/api/notifications/prefs').then((res) => res.json()).catch(() => null);
+      const refreshed = await fetch(apiUrl('/api/notifications/prefs')).then((res) => res.json()).catch(() => null);
       if (refreshed?.devices != null) setDevices(Number(refreshed.devices) || 1);
       else setDevices((value) => Math.max(value, 1));
       await save({ enabled: true });
@@ -225,7 +226,7 @@ export function NotificationsClient({ signedIn, locale, labels }: { signedIn: bo
       const registration = await navigator.serviceWorker.getRegistration('/sw.js');
       const subscription = await registration?.pushManager.getSubscription();
       if (subscription) {
-        await fetch('/api/push/unsubscribe', {
+        await fetch(apiUrl('/api/push/unsubscribe'), {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ endpoint: subscription.endpoint }),
@@ -241,7 +242,7 @@ export function NotificationsClient({ signedIn, locale, labels }: { signedIn: bo
 
   const test = async () => {
     setTestState('sending');
-    const response = await fetch('/api/push/test', { method: 'POST' }).catch(() => null);
+    const response = await fetch(apiUrl('/api/push/test'), { method: 'POST' }).catch(() => null);
     if (!response?.ok) {
       setTestState('failed');
       return;

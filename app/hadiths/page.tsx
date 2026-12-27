@@ -8,7 +8,6 @@ import { hadithIndex, hadithLeaves, hadithRoots } from '@/lib/hadiths';
 import { HadithSearch } from '@/components/hadiths/hadith-search';
 
 export const metadata: Metadata = { title: 'الأحاديث' };
-export const dynamic = 'force-dynamic';
 
 export default async function HadithsPage() {
   const locale = await getLocale();

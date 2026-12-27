@@ -3,7 +3,6 @@ import { getLocale } from '@/lib/i18n';
 import { PageHeader } from '@/components/ui/page-header';
 import { TajweedLessons } from '@/components/tajweed/tajweed-lessons';
 
-export const dynamic = 'force-dynamic';
 export const metadata = { title: 'تعليم التجويد' };
 
 export default async function TajweedIndexPage() {

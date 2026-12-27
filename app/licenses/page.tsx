@@ -7,7 +7,6 @@ import { Card, CardContent } from '@/components/ui/card';
 
 export const metadata = { title: 'المصادر والتراخيص' };
 
-export const dynamic = 'force-dynamic';
 
 /** The Seerah book's own metadata, so what is shown is what ships. */
 function seerahMeta(): { book: string; author: string; rights: string; text_source: string; text_source_url: string; compared_with: string; compared_with_url: string; edition: string; verification: string } | null {

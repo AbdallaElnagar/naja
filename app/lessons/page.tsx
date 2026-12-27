@@ -3,7 +3,6 @@ import { PageHeader } from '@/components/ui/page-header';
 import { AmjadLessons } from '@/components/lessons/amjad-lessons';
 import { AMJAD_CHANNEL_URL, AMJAD_SITE_URL } from '@/lib/amjad-samir';
 
-export const dynamic = 'force-dynamic';
 export const metadata = { title: 'دروس الشيخ أمجد سمير' };
 
 export default async function LessonsPage() {

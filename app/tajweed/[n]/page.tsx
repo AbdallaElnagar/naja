@@ -6,7 +6,6 @@ import { tajweedWords, type TajweedCategory } from '@/lib/tajweed';
 import { getLocale } from '@/lib/i18n';
 import { formatNumber } from '@/lib/numbers';
 
-export const dynamic = 'force-dynamic';
 
 const COLOURS: Record<TajweedCategory, string> = {
   madd: 'text-[#c0392b]',
@@ -36,6 +35,8 @@ export async function generateMetadata({ params }: { params: Promise<{ n: string
   return { title: `مصحف التجويد — صفحة ${n}` };
 }
 
+export const dynamicParams = false;
+export function generateStaticParams() { return Array.from({length:604},(_,i)=>({n:String(i+1)})); }
 export default async function TajweedPage({ params }: { params: Promise<{ n: string }> }) {
   const { n } = await params;
   const pageNumber = Number(n);

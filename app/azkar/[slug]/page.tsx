@@ -6,7 +6,8 @@ import { dict, formatNumber, getLocale } from '@/lib/i18n';
 import { AzkarStoreProvider } from '@/components/azkar/azkar-store';
 import { AzkarReader } from '@/components/azkar/azkar-reader';
 
-export const dynamicParams = true;
+export const dynamicParams = false;
+export async function generateStaticParams(){ const azkar=await getAzkar(); return azkar.categories.map(c=>({slug:c.slug})); }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;

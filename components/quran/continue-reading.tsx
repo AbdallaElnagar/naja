@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { apiUrl } from '@/lib/api-url';
 
 import * as React from 'react';
 import { BookOpen } from 'lucide-react';
@@ -27,7 +28,7 @@ export function ContinueReading({ labels }: { labels: { continue: string; start:
     };
 
     // The account copy wins when there is one; otherwise the local copy, as before.
-    fetch('/api/me/state', { cache: 'no-store' })
+    fetch(apiUrl('/api/me/state'), { cache: 'no-store' })
       .then((response) => response.json())
       .then((data: { signedIn?: boolean; lastRead?: ServerLastRead | null }) => {
         if (cancelled) return;

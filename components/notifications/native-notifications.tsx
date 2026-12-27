@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { apiUrl } from '@/lib/api-url';
 import { Check, Loader2, Pause, Play, ShieldAlert, X } from 'lucide-react';
 import {
   CHANNELS,
@@ -200,7 +201,7 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
 
     void (async () => {
       try {
-        const status = (await fetch('/api/status', { cache: 'no-store' }).then((r) => r.json())) as { commit?: string };
+        const status = (await fetch(apiUrl('/api/status'), { cache: 'no-store' }).then((r) => r.json())) as { commit?: string };
         const { installedVersion } = await import('@/lib/native-notifications');
         const app = await installedVersion();
         setBuild({ web: status?.commit ? status.commit.slice(0, 7) : null, app });
