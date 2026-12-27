@@ -2,11 +2,12 @@
 
 import * as React from 'react';
 import { apiUrl } from '@/lib/api-url';
-import { Check, Loader2, Pause, Play, ShieldAlert, X } from 'lucide-react';
+import { Check, CircleHelp, Loader2, Pause, Play, ShieldAlert, X } from 'lucide-react';
 import {
   CHANNELS,
   DEFAULT_SETTINGS,
-  channelId,
+  batteryStateOf,
+  expectedChannelIds,
   normalizeSettings,
   cancelAll,
   channelState,
@@ -137,6 +138,14 @@ function SoundPicker({
   );
 }
 
+/** Tri-state diagnosis icon: unknown is a question mark, never a green check. */
+function StateIcon({ ok }: { ok: boolean | null }) {
+  if (ok === null) return <CircleHelp className="size-4 text-muted-foreground" aria-hidden />;
+  return ok
+    ? <Check className="size-4 text-primary" aria-hidden />
+    : <X className="size-4 text-destructive" aria-hidden />;
+}
+
 /** The whole notifications screen inside the app: native scheduling, nothing about browsers. */
 export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
   const ar = locale === 'ar';
@@ -146,7 +155,7 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
   const [status, setStatus] = React.useState<SystemStatus | null>(null);
   const [permission, setPermission] = React.useState<'unknown' | 'granted' | 'denied'>('unknown');
   const [channels, setChannels] = React.useState<
-    Record<string, { exists: boolean; highImportance: boolean; sound: string | null }> | null
+    Record<string, { exists: boolean; highImportance: boolean; importance: number; sound: string | null } | null> | null
   >(null);
   const [busy, setBusy] = React.useState(false);
   const [scheduled, setScheduled] = React.useState<number | null>(null);
@@ -162,26 +171,36 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
 
   const refreshStatus = React.useCallback(async (current: NativeSettings = settingsRef.current) => {
     // In parallel, each already time-bounded in the lib: one stuck native
-    // call must not leave every other diagnostic unknown forever.
+    // call must not leave every other diagnostic unknown forever. Each
+    // channel is isolated too — one failure used to blank all five rows.
     const nextFaults: Record<string, string> = {};
     const fail = (key: string) => (error: unknown) => {
       nextFaults[key] = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
       return null;
     };
-    const [nextStatus, found, granted] = await Promise.all([
+    const expected = expectedChannelIds(current);
+    const [nextStatus, entries, granted] = await Promise.all([
       systemStatus().catch(fail('status')),
       Promise.all(
-        (Object.keys(CHANNELS) as ChannelKey[]).map(async (key) => {
-          const state = await channelState(channelId(key, current));
-          return [key, { exists: state.exists, highImportance: state.highImportance, sound: state.sound ?? null }] as const;
+        Object.entries(expected).map(async ([key, id]) => {
+          try {
+            const state = await channelState(id);
+            return [key, {
+              exists: state.exists,
+              highImportance: state.highImportance,
+              importance: state.importance,
+              sound: state.sound ?? null,
+            }] as const;
+          } catch (error) {
+            fail(`channel:${key}`)(error);
+            return [key, null] as const;
+          }
         }),
-      )
-        .then((entries) => Object.fromEntries(entries))
-        .catch(fail('channels')),
+      ),
       permissionGranted().catch(fail('permission')),
     ]);
     setStatus(nextStatus);
-    setChannels(found);
+    setChannels(Object.fromEntries(entries));
     setPermission(granted === null ? 'unknown' : granted ? 'granted' : 'denied');
     setFaults(nextFaults);
   }, []);
@@ -212,13 +231,18 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
   }, []);
 
   React.useEffect(() => {
+    // Check the channels for the user's actual sound choices: refreshing
+    // with the defaults first reported the wrong ids as missing/present.
+    let current = DEFAULT_SETTINGS;
     try {
       const raw = window.localStorage.getItem(KEY);
-      if (raw) setSettings(normalizeSettings(JSON.parse(raw)));
+      if (raw) current = normalizeSettings(JSON.parse(raw));
     } catch {
       /* defaults are fine */
     }
-    void refreshStatus();
+    setSettings(current);
+    settingsRef.current = current;
+    void refreshStatus(current);
   }, [refreshStatus]);
 
   // Coming back from a settings screen is the moment the status changes.
@@ -247,12 +271,12 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
       if (!(await ensurePermission())) {
         setNote('denied');
         setBusy(false);
-        await refreshStatus();
+        await refreshStatus(next);
         return;
       }
       setScheduled(await scheduleAll(next));
       setBusy(false);
-      await refreshStatus();
+      await refreshStatus(next);
     } catch {
       setNote('error');
       setBusy(false);
@@ -276,11 +300,13 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
       setBusy(false);
       setBusyKey(null);
     }
-    await refreshStatus();
+    await refreshStatus(settings);
   };
 
-  const exactOk = status ? status.exactAlarms || !status.needsExactRequest : true;
-  const batteryOk = status ? status.batteryUnrestricted : true;
+  // Unknown is not OK: a failed/absent status used to render green checks.
+  const exactOk = status ? status.exactAlarms || !status.needsExactRequest : null;
+  const batteryState = batteryStateOf(status);
+  const batteryOk = batteryState === 'unknown' ? null : batteryState === 'exempt';
 
   const rows: { key: ChannelKey; on: boolean; toggle: (on: boolean) => void; times: { label: string; value: string; set: (v: string) => void }[] }[] = [
     {
@@ -330,12 +356,13 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
         </h2>
         <ul className="flex flex-col gap-2 text-sm">
           <li className="flex flex-wrap items-center gap-2">
-            {status?.notificationsEnabled !== false && permission !== 'denied' ? (
-              <Check className="size-4 text-primary" aria-hidden />
-            ) : (
-              <X className="size-4 text-destructive" aria-hidden />
-            )}
-            <span className="flex-1">{ar ? 'إذن الإشعارات' : 'Notification permission'}</span>
+            <StateIcon ok={status?.notificationsEnabled === false || permission === 'denied' ? false : permission === 'granted' && status ? true : null} />
+            <span className="flex-1">
+              {ar ? 'إذن الإشعارات' : 'Notification permission'}
+              {permission === 'unknown' && !status ? (
+                <span className="ms-1 text-xs text-muted-foreground">{ar ? '— لسه بنفحص' : '— checking'}</span>
+              ) : null}
+            </span>
             {status?.notificationsEnabled === false || permission === 'denied' ? (
               <button type="button" onClick={() => void openNotificationSettings()} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">
                 {ar ? 'افتح الإعدادات' : 'Open settings'}
@@ -343,48 +370,69 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
             ) : null}
           </li>
           <li className="flex flex-wrap items-center gap-2">
-            {exactOk ? <Check className="size-4 text-primary" aria-hidden /> : <X className="size-4 text-destructive" aria-hidden />}
-            <span className="flex-1">{ar ? 'المنبّه الدقيق' : 'Exact alarms'}</span>
-            {!exactOk ? (
+            <StateIcon ok={exactOk} />
+            <span className="flex-1">
+              {ar ? 'المنبّه الدقيق' : 'Exact alarms'}
+              {exactOk === null ? <span className="ms-1 text-xs text-muted-foreground">{ar ? '— غير معروف' : '— unknown'}</span> : null}
+            </span>
+            {exactOk === false ? (
               <button type="button" onClick={() => void openExactAlarmSettings()} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">
                 {ar ? 'اسمح' : 'Allow'}
               </button>
             ) : null}
           </li>
           <li className="flex flex-wrap items-center gap-2">
-            {batteryOk ? <Check className="size-4 text-primary" aria-hidden /> : <X className="size-4 text-destructive" aria-hidden />}
-            <span className="flex-1">{ar ? 'توفير البطارية' : 'Battery optimisation'}</span>
-            {!batteryOk ? (
-              <button type="button" onClick={() => void openBatterySettings()} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">
-                {ar ? 'اسمح' : 'Allow'}
+            <StateIcon ok={batteryOk} />
+            <span className="flex-1">
+              {ar ? 'استثناء توفير البطارية' : 'Battery optimisation exemption'}
+              <span className="ms-1 text-xs text-muted-foreground">
+                {batteryState === 'exempt'
+                  ? ar ? '— مستثنى، التنبيهات مش هتتأخر بسبب البطارية' : '— exempt'
+                  : batteryState === 'optimized'
+                    ? ar ? '— خاضع لتوفير البطارية، التنبيهات ممكن تتأخر' : '— optimised, alerts may be delayed'
+                    : ar ? '— غير معروف' : '— unknown'}
+              </span>
+            </span>
+            {batteryState === 'optimized' ? (
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await openBatterySettings();
+                  } catch {
+                    setNote('error');
+                  }
+                }}
+                className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground"
+              >
+                {ar ? 'استثنِ نَجا' : 'Exempt Naja'}
               </button>
             ) : null}
           </li>
-          {(Object.keys(CHANNELS) as ChannelKey[]).map((key) => {
+          {Object.entries(expectedChannelIds(settings)).map(([key, id]) => {
             const state = channels?.[key];
-            const ok = state?.exists && state.highImportance;
+            const ok = state == null ? null : state.exists && state.highImportance;
+            const label = key === 'adhan-lead'
+              ? ar ? 'تنبيه قبل الصلاة' : 'Before-prayer alert'
+              : ar ? CHANNELS[key as ChannelKey].nameAr : CHANNELS[key as ChannelKey].nameEn;
+            const lowImportance = Boolean(state?.exists && !state.highImportance);
             return (
               <li key={key} className="flex flex-wrap items-center gap-2">
-                {ok ? <Check className="size-4 text-primary" aria-hidden /> : <X className="size-4 text-destructive" aria-hidden />}
+                <StateIcon ok={ok} />
                 <span className="flex-1">
-                  {ar ? CHANNELS[key].nameAr : CHANNELS[key].nameEn}
+                  {label}
                   <span className="ms-1 text-xs text-muted-foreground">
-                    {!state
-                      ? ''
+                    {state == null
+                      ? ar ? '— لسه بنفحص' : '— checking'
                       : !state.exists
-                        ? ar
-                          ? '— مش موجودة'
-                          : '— missing'
-                        : !state.highImportance
-                          ? ar
-                            ? '— أولوية منخفضة'
-                            : '— low importance'
+                        ? ar ? '— مش موجودة' : '— missing'
+                        : lowImportance
+                          ? ar ? `— أولوية منخفضة (${state.importance})` : `— low importance (${state.importance})`
                           : state.sound
                             ? ''
-                            : ar
-                              ? '— بدون صوت'
-                              : '— no sound'}
+                            : ar ? '— بدون صوت' : '— no sound'}
                   </span>
+                  <span className="numerals-ltr block text-[11px] text-muted-foreground" dir="ltr">{id}</span>
                   {state && !state.exists ? (
                     <span className="mt-1 block text-xs text-muted-foreground">
                       {ar
@@ -392,15 +440,26 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
                         : 'Android drops alerts sent to a missing channel. Recreate it, then test.'}
                     </span>
                   ) : null}
+                  {lowImportance ? (
+                    <span className="mt-1 block text-xs text-muted-foreground">
+                      {ar
+                        ? 'الأولوية دي متظبطة من إعدادات النظام ومش هتتغير بإعادة الإنشاء — ارفعها من إعدادات القناة.'
+                        : 'Importance is set in system settings and recreate cannot change it — raise it there.'}
+                    </span>
+                  ) : null}
                 </span>
                 <button
                   type="button"
                   onClick={async () => {
+                    if (lowImportance) {
+                      await openNotificationSettings();
+                      return;
+                    }
                     setBusyKey(`recreate:${key}`);
                     setNote('working');
                     try {
                       await recreateChannels(settings);
-                      await refreshStatus();
+                      await refreshStatus(settings);
                       setNote('recreated');
                     } catch {
                       setNote('error');
@@ -410,7 +469,11 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
                   className="rounded-lg border border-border px-3 py-1.5 text-xs disabled:opacity-60"
                   disabled={busyKey !== null}
                 >
-                  {busyKey === `recreate:${key}` ? (ar ? 'بتتعمل…' : 'Working…') : ar ? 'أعد إنشاءها' : 'Recreate'}
+                  {busyKey === `recreate:${key}`
+                    ? ar ? 'بتتعمل…' : 'Working…'
+                    : lowImportance
+                      ? ar ? 'إعدادات القناة' : 'Channel settings'
+                      : ar ? 'أعد إنشاءها' : 'Recreate'}
                 </button>
               </li>
             );
@@ -435,11 +498,12 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
               `web: ${build.web ?? '?'} app: ${build.app ?? '?'}`,
               `permission: ${permission}`,
               `exactAlarms: ${status?.exactAlarms ?? '?'} needsRequest: ${status?.needsExactRequest ?? '?'}`,
-              `battery: ${status?.batteryUnrestricted ?? '?'} sdk: ${status?.sdk ?? '?'}`,
+              `battery: state=${batteryState} unrestricted=${status?.batteryUnrestricted ?? '?'} standbyBucket=${status?.standbyBucket ?? '?'} sdk: ${status?.sdk ?? '?'} device: ${status?.manufacturer ?? '?'} ${status?.model ?? ''}`,
+              `sounds: adhan=${settings.adhan.sound} lead=${settings.adhan.leadSound} azkar=${settings.azkar.sound} wird=${settings.wird.sound} sleep=${settings.sleep.sound} general=${settings.general.sound}`,
               ...(channels
-                ? (Object.keys(CHANNELS) as ChannelKey[]).map(
-                    (key) =>
-                      `${key} (${channelId(key, settings)}): exists=${channels[key]?.exists} importance=${channels[key]?.highImportance} sound=${channels[key]?.sound ?? 'none'}`,
+                ? Object.entries(expectedChannelIds(settings)).map(
+                    ([key, id]) =>
+                      `${key} (${id}): exists=${channels[key]?.exists ?? 'unknown'} importance=${channels[key]?.importance ?? 'unknown'} high=${channels[key]?.highImportance ?? 'unknown'} sound=${channels[key]?.sound ?? 'none'}`,
                   )
                 : ['channels: unknown']),
               `lastError: ${channelError() ?? 'none'}`,
@@ -473,7 +537,7 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
         <p aria-live="polite" className="mt-2 min-h-5 text-xs">
           {note === 'working' ? <span className="text-muted-foreground">{ar ? 'بيشتغل…' : 'Working…'}</span> : null}
           {note === 'recreated' ? <span className="text-accent-ink">{ar ? 'اتعملت القنوات من جديد — شوف الحالة فوق.' : 'Channels rebuilt — see the state above.'}</span> : null}
-          {note === 'tested' ? <span className="text-accent-ink">{ar ? 'التجربة اتبعتت — هتوصل بعد 3 ثواني.' : 'Test sent — it arrives in 3 seconds.'}</span> : null}
+          {note === 'tested' ? <span className="text-accent-ink">{ar ? 'التجربة اتبعتت دلوقتي.' : 'Test sent now.'}</span> : null}
           {note === 'denied' ? <span className="text-destructive">{ar ? 'لازم تسمح بالإشعارات من إعدادات النظام.' : 'Allow notifications in the system settings.'}</span> : null}
           {note === 'copied' ? <span className="text-accent-ink">{ar ? 'اتنسخ — ابعته زي ما هو.' : 'Copied.'}</span> : null}
           {note === 'error' ? (
@@ -591,7 +655,7 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
         <p className="text-xs text-destructive">{ar ? 'حصلت مشكلة — جرّب تاني.' : 'Something failed — try again.'}</p>
       ) : null}
       {note === 'tested' ? (
-        <p className="text-xs text-accent-ink">{ar ? 'التجربة اتبعتت — هتوصل بعد 3 ثواني.' : 'Test sent — it arrives in 3 seconds.'}</p>
+        <p className="text-xs text-accent-ink">{ar ? 'التجربة اتبعتت دلوقتي.' : 'Test sent now.'}</p>
       ) : null}
     </div>
   );

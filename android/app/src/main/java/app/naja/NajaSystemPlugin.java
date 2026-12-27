@@ -9,6 +9,12 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.PowerManager;
 import android.provider.Settings;
+import android.hardware.GeomagneticField;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
+import android.view.Surface;
 
 import androidx.core.app.NotificationManagerCompat;
 
@@ -25,7 +31,24 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  * button that opens the exact settings screen that fixes it.
  */
 @CapacitorPlugin(name = "NajaSystem")
-public class NajaSystemPlugin extends Plugin {
+public class NajaSystemPlugin extends Plugin implements SensorEventListener {
+
+    // Compass state. The qibla screen asks for headings; the WebView's own
+    // deviceorientation is unreliable on Android (the absolute event may
+    // never fire, the plain alpha is relative), so the heading comes from
+    // the rotation-vector sensor here, corrected to true north.
+    private SensorManager sensorManager;
+    private Sensor rotationSensor;
+    private Sensor accelerometer;
+    private Sensor magnetometer;
+    private boolean compassWanted;
+    private float declination;
+    private int compassAccuracy = SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM;
+    private final float[] gravityValues = new float[3];
+    private final float[] magneticValues = new float[3];
+    private boolean haveGravity;
+    private boolean haveMagnetic;
+    private long lastCompassNotify;
 
     @PluginMethod
     public void status(PluginCall call) {
@@ -40,8 +63,31 @@ public class NajaSystemPlugin extends Plugin {
         result.put("exactAlarms", exact);
         result.put("needsExactRequest", Build.VERSION.SDK_INT >= Build.VERSION_CODES.S);
 
+        // Battery state is three-valued: a missing PowerManager is "unknown",
+        // never silently "optimized" (or, in the UI, a green check). This is
+        // only the Android exemption; OEM autostart killers are not readable
+        // through any public API, so diagnostics must not claim more.
         PowerManager power = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
-        result.put("batteryUnrestricted", power != null && power.isIgnoringBatteryOptimizations(context.getPackageName()));
+        String batteryState = "unknown";
+        if (power != null) {
+            try {
+                batteryState = power.isIgnoringBatteryOptimizations(context.getPackageName())
+                        ? "exempt" : "optimized";
+            } catch (Exception ignored) {}
+        }
+        result.put("batteryState", batteryState);
+        result.put("batteryUnrestricted", "exempt".equals(batteryState));
+        int standbyBucket = -1;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            try {
+                android.app.usage.UsageStatsManager usage =
+                        (android.app.usage.UsageStatsManager) context.getSystemService(Context.USAGE_STATS_SERVICE);
+                if (usage != null) standbyBucket = usage.getAppStandbyBucket();
+            } catch (Exception ignored) {}
+        }
+        result.put("standbyBucket", standbyBucket);
+        result.put("manufacturer", Build.MANUFACTURER);
+        result.put("model", Build.MODEL);
 
         result.put("notificationsEnabled", NotificationManagerCompat.from(context).areNotificationsEnabled());
         result.put("sdk", Build.VERSION.SDK_INT);
@@ -76,6 +122,8 @@ public class NajaSystemPlugin extends Plugin {
         result.put("importance", channel == null ? -1 : channel.getImportance());
         result.put("sound", channel == null ? null : (channel.getSound() == null ? null : channel.getSound().toString()));
         result.put("highImportance", channel != null && channel.getImportance() >= NotificationManager.IMPORTANCE_HIGH);
+        result.put("enabled", channel != null && channel.getImportance() != NotificationManager.IMPORTANCE_NONE);
+        result.put("name", channel == null ? null : String.valueOf(channel.getName()));
         call.resolve(result);
     }
 
@@ -96,8 +144,16 @@ public class NajaSystemPlugin extends Plugin {
                 if (value != null) choices.put(key, value);
             }
         }
-        NotificationChannels.saveChoicesAndCreate(getContext(), choices);
-        call.resolve();
+        java.util.List<String> present =
+                NotificationChannels.saveChoicesAndCreate(getContext(), choices);
+        JSObject result = new JSObject();
+        com.getcapacitor.JSArray channels = new com.getcapacitor.JSArray();
+        for (String id : present) channels.put(id);
+        result.put("channels", channels);
+        com.getcapacitor.JSArray expected = new com.getcapacitor.JSArray();
+        for (String id : NotificationChannels.expectedIds(getContext())) expected.put(id);
+        result.put("expected", expected);
+        call.resolve(result);
     }
 
     /** Posts a test notification immediately on the named channel. */
@@ -111,7 +167,11 @@ public class NajaSystemPlugin extends Plugin {
         call.resolve(result);
     }
 
-    /** Deletes a channel so the next createChannel call can set its sound and importance again. */
+    /**
+     * Deletes a channel. Note Android resurrects a deleted id with its old
+     * settings on recreate, so this only repairs a truly missing channel;
+     * a user-lowered importance is theirs to raise in system settings.
+     */
     @PluginMethod
     public void resetChannel(PluginCall call) {
         String id = call.getString("id", "");
@@ -139,15 +199,23 @@ public class NajaSystemPlugin extends Plugin {
         Intent intent = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
         intent.setData(Uri.parse("package:" + getContext().getPackageName()));
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        JSObject result = new JSObject();
         try {
             getContext().startActivity(intent);
+            result.put("opened", "request");
         } catch (Exception missing) {
             // Some builds drop that screen; the app list is the next best thing.
-            Intent fallback = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
-            fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            getContext().startActivity(fallback);
+            try {
+                Intent fallback = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(fallback);
+                result.put("opened", "list");
+            } catch (Exception unavailable) {
+                call.reject("battery settings unavailable", unavailable);
+                return;
+            }
         }
-        call.resolve();
+        call.resolve(result);
     }
 
     /**
@@ -199,5 +267,145 @@ public class NajaSystemPlugin extends Plugin {
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         getContext().startActivity(intent);
         call.resolve();
+    }
+
+    /**
+     * Starts compass headings for the qibla screen: "compass" events with a
+     * true-north heading (magnetic azimuth + declination for the given
+     * place) and the sensor accuracy, so the screen can ask for calibration
+     * when the reading cannot be trusted. Resolves available=false on a
+     * device with no usable sensor instead of leaving the screen waiting.
+     */
+    @PluginMethod
+    public void startCompass(PluginCall call) {
+        double lat = call.getDouble("lat", 30.0444);
+        double lon = call.getDouble("lon", 31.2357);
+        if (Double.isNaN(lat) || Double.isInfinite(lat) || Double.isNaN(lon) || Double.isInfinite(lon)
+                || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+            lat = 30.0444;
+            lon = 31.2357;
+        }
+        declination = new GeomagneticField((float) lat, (float) lon, 0f,
+                System.currentTimeMillis()).getDeclination();
+        sensorManager = (SensorManager) getContext().getSystemService(Context.SENSOR_SERVICE);
+        JSObject result = new JSObject();
+        if (sensorManager == null) {
+            result.put("available", false);
+            result.put("sensor", "none");
+            call.resolve(result);
+            return;
+        }
+        rotationSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
+        accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+        magnetometer = sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD);
+        String sensor = rotationSensor != null ? "rotation-vector"
+                : (accelerometer != null && magnetometer != null) ? "accel-mag" : "none";
+        result.put("available", !"none".equals(sensor));
+        result.put("sensor", sensor);
+        compassWanted = !"none".equals(sensor);
+        if (compassWanted) registerCompassSensors();
+        call.resolve(result);
+    }
+
+    @PluginMethod
+    public void stopCompass(PluginCall call) {
+        compassWanted = false;
+        unregisterCompassSensors();
+        call.resolve();
+    }
+
+    private void registerCompassSensors() {
+        if (sensorManager == null) return;
+        unregisterCompassSensors();
+        if (rotationSensor != null) {
+            sensorManager.registerListener(this, rotationSensor, SensorManager.SENSOR_DELAY_UI);
+        } else {
+            if (accelerometer != null) {
+                sensorManager.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_UI);
+            }
+            if (magnetometer != null) {
+                sensorManager.registerListener(this, magnetometer, SensorManager.SENSOR_DELAY_UI);
+            }
+        }
+    }
+
+    private void unregisterCompassSensors() {
+        if (sensorManager != null) sensorManager.unregisterListener(this);
+        haveGravity = false;
+        haveMagnetic = false;
+    }
+
+    @Override
+    protected void handleOnPause() {
+        // No headings while backgrounded; the sensor would only drain battery.
+        unregisterCompassSensors();
+    }
+
+    @Override
+    protected void handleOnResume() {
+        if (compassWanted) registerCompassSensors();
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        compassWanted = false;
+        unregisterCompassSensors();
+    }
+
+    @Override
+    public void onAccuracyChanged(Sensor sensor, int accuracy) {
+        compassAccuracy = accuracy;
+    }
+
+    @Override
+    public void onSensorChanged(SensorEvent event) {
+        float[] rotation = new float[9];
+        if (event.sensor.getType() == Sensor.TYPE_ROTATION_VECTOR) {
+            SensorManager.getRotationMatrixFromVector(rotation, event.values);
+        } else {
+            if (event.sensor.getType() == Sensor.TYPE_ACCELEROMETER) {
+                System.arraycopy(event.values, 0, gravityValues, 0, 3);
+                haveGravity = true;
+            } else if (event.sensor.getType() == Sensor.TYPE_MAGNETIC_FIELD) {
+                System.arraycopy(event.values, 0, magneticValues, 0, 3);
+                haveMagnetic = true;
+            }
+            if (!haveGravity || !haveMagnetic
+                    || !SensorManager.getRotationMatrix(rotation, null, gravityValues, magneticValues)) {
+                return;
+            }
+        }
+        // The azimuth must describe the top of the screen as held, so remap
+        // for the current display rotation (landscape would otherwise be
+        // off by a quarter turn).
+        int displayRotation = Surface.ROTATION_0;
+        try {
+            displayRotation = getActivity().getWindowManager().getDefaultDisplay().getRotation();
+        } catch (Exception ignored) {}
+        int axisX = SensorManager.AXIS_X;
+        int axisY = SensorManager.AXIS_Y;
+        if (displayRotation == Surface.ROTATION_90) {
+            axisX = SensorManager.AXIS_Y;
+            axisY = SensorManager.AXIS_MINUS_X;
+        } else if (displayRotation == Surface.ROTATION_180) {
+            axisX = SensorManager.AXIS_MINUS_X;
+            axisY = SensorManager.AXIS_MINUS_Y;
+        } else if (displayRotation == Surface.ROTATION_270) {
+            axisX = SensorManager.AXIS_MINUS_Y;
+            axisY = SensorManager.AXIS_X;
+        }
+        float[] remapped = new float[9];
+        if (!SensorManager.remapCoordinateSystem(rotation, axisX, axisY, remapped)) return;
+        float[] orientation = new float[3];
+        SensorManager.getOrientation(remapped, orientation);
+        double heading = Math.toDegrees(orientation[0]) + declination;
+        heading = ((heading % 360) + 360) % 360;
+        long now = System.currentTimeMillis();
+        if (now - lastCompassNotify < 50) return;
+        lastCompassNotify = now;
+        JSObject data = new JSObject();
+        data.put("heading", heading);
+        data.put("accuracy", compassAccuracy);
+        notifyListeners("compass", data);
     }
 }

@@ -10,6 +10,7 @@ import { SiteNav } from '@/components/layout/site-nav';
 import { BottomTabs } from '@/components/layout/bottom-tabs';
 import { LocaleToggle } from '@/components/layout/locale-toggle';
 import { ReminderKeeper } from '@/components/native/reminder-keeper';
+import { BackButton } from '@/components/native/back-button';
 import { PwaProvider } from '@/components/pwa/pwa-provider';
 import { Logo } from '@/components/layout/logo';
 import { dict, direction, getLocale } from '@/lib/i18n';
@@ -136,6 +137,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </header>
         <ThemeKeeper />
         <ReminderKeeper />
+        <BackButton />
         <PwaProvider
           labels={{ offline: locale === 'ar' ? 'أنت بدون إنترنت' : 'You are offline' }}
         />

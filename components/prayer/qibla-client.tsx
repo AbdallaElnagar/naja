@@ -1,6 +1,8 @@
 'use client';
 import Link from 'next/link';
 import { readPlace, writePlace, subscribePlace } from '@/lib/place-store';
+import { smoothHeading, startNativeCompass, unwrapRotation } from '@/lib/compass';
+import { isNativeApp } from '@/lib/native-notifications';
 
 import * as React from 'react';
 import { Compass, Loader2, MapPin, Navigation } from 'lucide-react';
@@ -23,6 +25,13 @@ export function QiblaClient({ labels }: { labels: QiblaLabels }) {
   const [sensorState, setSensorState] = React.useState<'idle' | 'on' | 'unavailable'>('idle');
   const [error, setError] = React.useState<string | null>(null);
   const [locating, setLocating] = React.useState(false);
+  const [accuracy, setAccuracy] = React.useState<number | null>(null);
+  const stopCompassRef = React.useRef<(() => void) | null>(null);
+  const headingRef = React.useRef<number | null>(null);
+  // Cumulative dial/needle rotations, unwrapped across the 0/360 seam so
+  // the CSS transition never spins the long way round.
+  const dialRef = React.useRef(0);
+  const needleRef = React.useRef(0);
 
   React.useEffect(() => {
     const saved = readPlace();
@@ -46,45 +55,83 @@ export function QiblaClient({ labels }: { labels: QiblaLabels }) {
     };
   }, [place]);
 
-  function startCompass() {
+  // Stop the sensor when the screen goes away; a leaked listener keeps the
+  // magnetometer (and battery) busy behind every other screen.
+  React.useEffect(() => () => stopCompassRef.current?.(), []);
+
+  function applyHeading(measured: number) {
+    const next = smoothHeading(headingRef.current, measured);
+    headingRef.current = next;
+    setHeading(next);
+    setSensorState('on');
+  }
+
+  async function startCompass() {
+    if (stopCompassRef.current) return;
+    // On the web go straight to the orientation events, synchronously:
+    // iOS only grants requestPermission inside the tap handler.
+    if (!isNativeApp()) {
+      startWebCompass();
+      return;
+    }
+    // Native sensor first: in the Android WebView deviceorientation is
+    // unreliable and its plain alpha is relative, not north.
+    const stopNative = await startNativeCompass(place, (reading) => {
+      setAccuracy(reading.accuracy);
+      applyHeading(reading.heading);
+    });
+    if (stopNative) {
+      stopCompassRef.current = stopNative;
+      window.setTimeout(() => {
+        setSensorState((current) => (current === 'on' ? current : 'unavailable'));
+      }, 3000);
+      return;
+    }
+    startWebCompass();
+  }
+
+  function startWebCompass() {
+    if (!('DeviceOrientationEvent' in window)) {
+      setSensorState('unavailable');
+      return;
+    }
+    // Only absolute headings mean north: webkitCompassHeading on iOS, or an
+    // event flagged absolute. A relative alpha (the plain Android event)
+    // would point the dial at a made-up north, so it is ignored — the
+    // numeric bearing stays the honest fallback.
+    let sawAbsolute = false;
     const handler = (event: DeviceOrientationEvent & { webkitCompassHeading?: number }) => {
       const value =
         typeof event.webkitCompassHeading === 'number'
           ? event.webkitCompassHeading
-          : event.alpha !== null && event.alpha !== undefined
+          : event.absolute && event.alpha !== null && event.alpha !== undefined
             ? 360 - event.alpha
             : null;
       if (value !== null) {
-        setHeading(value);
-        setSensorState('on');
+        sawAbsolute = true;
+        applyHeading(((value % 360) + 360) % 360);
       }
     };
-
-    const requestPermission = (DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> })
-      .requestPermission;
-
-    if (typeof requestPermission === 'function') {
-      requestPermission()
-        .then((result) => {
-          if (result === 'granted') {
-            window.addEventListener('deviceorientationabsolute', handler as EventListener, true);
-            window.addEventListener('deviceorientation', handler as EventListener, true);
-          } else {
-            setSensorState('unavailable');
-          }
-        })
-        .catch(() => setSensorState('unavailable'));
-      return;
-    }
-
-    if ('DeviceOrientationEvent' in window) {
+    const listen = () => {
       window.addEventListener('deviceorientationabsolute', handler as EventListener, true);
       window.addEventListener('deviceorientation', handler as EventListener, true);
+      stopCompassRef.current = () => {
+        window.removeEventListener('deviceorientationabsolute', handler as EventListener, true);
+        window.removeEventListener('deviceorientation', handler as EventListener, true);
+        stopCompassRef.current = null;
+      };
       window.setTimeout(() => {
-        setSensorState((current) => (current === 'on' ? current : 'unavailable'));
-      }, 2500);
+        if (!sawAbsolute) setSensorState('unavailable');
+      }, 3000);
+    };
+    const requestPermission = (DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> })
+      .requestPermission;
+    if (typeof requestPermission === 'function') {
+      requestPermission()
+        .then((result) => (result === 'granted' ? listen() : setSensorState('unavailable')))
+        .catch(() => setSensorState('unavailable'));
     } else {
-      setSensorState('unavailable');
+      listen();
     }
   }
 
@@ -114,8 +161,11 @@ export function QiblaClient({ labels }: { labels: QiblaLabels }) {
     );
   }
 
-  const rotation = bearing === null ? 0 : bearing;
-  const needleRotation = bearing === null ? 0 : bearing - (heading ?? 0);
+  dialRef.current = unwrapRotation(dialRef.current, heading === null ? 0 : -heading);
+  needleRef.current = unwrapRotation(
+    needleRef.current,
+    bearing === null ? 0 : bearing - (heading ?? 0),
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -150,7 +200,7 @@ export function QiblaClient({ labels }: { labels: QiblaLabels }) {
             {/* physical compass: the dial rotates with the device, never mirrored for RTL */}
             <div
               className="absolute inset-0 transition-transform duration-200 ease-calm"
-              style={{ transform: `rotate(${heading === null ? 0 : -heading}deg)` }}
+              style={{ transform: `rotate(${dialRef.current}deg)` }}
             >
               {['ش', 'ق', 'ج', 'غ'].map((label, index) => {
                 const angle = index * 90;
@@ -169,7 +219,7 @@ export function QiblaClient({ labels }: { labels: QiblaLabels }) {
             </div>
             <div
               className="absolute inset-0 grid place-items-center transition-transform duration-200 ease-calm"
-              style={{ transform: `rotate(${needleRotation}deg)` }}
+              style={{ transform: `rotate(${needleRef.current}deg)` }}
             >
               <div className="flex flex-col items-center" style={{ transform: 'translateY(-4.5rem)' }}>
                 <span className="grid size-10 place-items-center rounded-full bg-primary text-primary-foreground">
@@ -194,7 +244,12 @@ export function QiblaClient({ labels }: { labels: QiblaLabels }) {
               <p className="max-w-md text-center text-xs text-muted-foreground">{labels.hint}</p>
             </div>
           ) : (
-            <p className="text-center text-xs text-muted-foreground">{labels.running}</p>
+            <div className="flex flex-col items-center gap-1">
+              <p className="text-center text-xs text-muted-foreground">{labels.running}</p>
+              {accuracy !== null && accuracy <= 1 ? (
+                <p className="max-w-md text-center text-xs text-muted-foreground">{labels.hint}</p>
+              ) : null}
+            </div>
           )}
           {sensorState === 'unavailable' ? (
             <p className="text-center text-xs text-destructive">{labels.unavailable}</p>

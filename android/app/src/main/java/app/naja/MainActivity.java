@@ -18,6 +18,11 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(NajaSystemPlugin.class);
+        // Channels first, before the bridge/WebView exists: creating them
+        // needs only the system service, and a bridge failure must not leave
+        // adhan/azkar/wird without channels. Idempotent; repeated below and
+        // on every resume.
+        try { NotificationChannels.createAll(this); } catch (Exception ignored) {}
         super.onCreate(savedInstanceState);
         // One-time purge per app version: a WebView service worker from a
         // previous release can keep serving its cached shell forever, so the
@@ -34,13 +39,20 @@ public class MainActivity extends BridgeActivity {
             } catch (Exception ignored) {}
             prefs.edit().putInt("cachePurgedFor", 17).apply();
         }
-        // Channels must exist before any alert is scheduled, and creating them
-        // must not wait on the web layer or the plugin bridge answering.
-        NotificationChannels.createAll(this);
+        try { NotificationChannels.createAll(this); } catch (Exception ignored) {}
         // A launcher can keep a stale widget binding after an app update and
         // show an empty box; opening the app redraws every widget kind.
         PrayerWidgetProvider.refreshAll(this);
         handleRoute(getIntent());
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        // Returning from system settings (where a channel may have been
+        // deleted) or a warm relaunch re-creates anything missing, without
+        // waiting for the web layer to ask.
+        try { NotificationChannels.createAll(this); } catch (Exception ignored) {}
     }
 
     @Override

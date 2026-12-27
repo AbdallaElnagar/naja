@@ -34,6 +34,28 @@ try {
   rmSync('.static-bak', { recursive: true, force: true });
 }
 
-// Trim web-only weight from the bundled app.
-rmSync('out/download', { recursive: true, force: true });
-rmSync('out/sw.template.js', { force: true });
+// Trim web-only weight from the bundled app. Everything below stays on the
+// website; it is only kept out of the APK, where nothing ever fetches it:
+//  - download/: the APK itself, for the site's download page.
+//  - sw.js / sw.template.js / library-version.json: the web service worker.
+//    The native app never registers it (pwa-provider returns early on
+//    Capacitor, notifications switch to the native screen), and a bundled
+//    copy could only trap stale UI.
+//  - .well-known/: App Links verification, served by the site only.
+//  - data/tajweed/, data/seerah/seerah.json, data/tafsir/saadi.json:
+//    read from disk at build time (lib/tajweed.ts, lib/seerah.ts, the
+//    licenses page) and baked into the prerendered pages. The client-side
+//    files that offline search/reading fetch — data/quran-search.json,
+//    data/hadiths/, data/seerah/search.json, data/tafsir/saadi/ — stay.
+for (const target of [
+  'out/download',
+  'out/sw.js',
+  'out/sw.template.js',
+  'out/library-version.json',
+  'out/.well-known',
+  'out/data/tajweed',
+  'out/data/seerah/seerah.json',
+  'out/data/tafsir/saadi.json',
+]) {
+  rmSync(target, { recursive: true, force: true });
+}

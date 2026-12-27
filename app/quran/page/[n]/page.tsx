@@ -95,7 +95,7 @@ export default async function MushafPageRoute({ params }: { params: Promise<Para
           totalPages={page.totalPages}
           labels={{ next: ar ? 'الصفحة التالية' : 'Next page', previous: ar ? 'الصفحة السابقة' : 'Previous page' }}
         >
-          <section className="mushaf-page-surface mx-0 flex h-[calc(100dvh-17.5rem)] min-h-[480px] flex-col justify-start rounded-xl px-3 py-3 sm:mx-2 sm:px-6 sm:py-4">
+          <section className="mushaf-page-surface mx-0 flex h-[calc(100dvh-17.5rem)] min-h-[480px] w-full max-w-full flex-col justify-start overflow-hidden rounded-xl px-4 py-3 sm:mx-2 sm:w-auto sm:px-6 sm:py-4">
             <MushafLines lines={(mushafLinesData as MushafWord[][][])[page.page - 1]} ayahs={page.ayahs} surahs={page.surahs} locale={locale} basmala={basmala} />
           </section>
         </PageTurn>

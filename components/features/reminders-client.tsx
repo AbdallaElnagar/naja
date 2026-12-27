@@ -51,12 +51,15 @@ export function RemindersClient({ locale }: { locale: 'ar' | 'en' }) {
 
   const scheduleNative = React.useCallback(async (list: Reminder[]) => {
     try {
-      const [{ isNativeApp, ensurePermission, normalizeSettings, channelId }, { LocalNotifications }] =
+      const [{ isNativeApp, ensureChannels, ensurePermission, normalizeSettings, channelId }, { LocalNotifications }] =
         await Promise.all([import('@/lib/native-notifications'), import('@capacitor/local-notifications')]);
       if (!isNativeApp()) return false;
       if (!(await ensurePermission())) return false;
       const raw = window.localStorage.getItem('naja-native-reminders');
       const settings = normalizeSettings(raw ? JSON.parse(raw) : null);
+      // The general channel must exist before scheduling onto it, or
+      // Android drops the reminder silently.
+      await ensureChannels(settings);
       const pending = await LocalNotifications.getPending();
       const ours = pending.notifications.filter((item) => item.id >= 3000 && item.id < 4000);
       if (ours.length) await LocalNotifications.cancel({ notifications: ours.map((item) => ({ id: item.id })) });

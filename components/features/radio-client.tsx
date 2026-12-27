@@ -7,15 +7,22 @@ import { Loader2, Pause, Play, Radio } from 'lucide-react';
  * Live Quran radio. Streams play directly from the stations' own servers
  * (Mp3Quran's qurango.net and mp3islam), verified reachable when added;
  * nothing is relayed or recorded by Naja.
+ *
+ * Cairo: the RadioJar address redirects to a plain-http node, which the
+ * app (cleartext off, mixed content off) and the https site both refuse,
+ * so it never played. The xecod relay of the same station stays on https
+ * end to end (verified 2026-12-27: 200 audio/mpeg, icy-name "Holy Quran
+ * Radio Cairo"); RadioJar stays as a last-resort fallback. Stations list
+ * their urls in the order they should be tried.
  */
 const STATIONS = [
-  { id: 'cairo-quran', ar: 'إذاعة القرآن الكريم من القاهرة', en: 'Holy Quran Radio Cairo', url: 'https://stream.radiojar.com/8s5u5tpdtwzuv?rj-ttl=5' },
-  { id: 'alafasi', ar: 'إذاعة مشاري راشد العفاسي', en: 'Mishary Alafasi', url: 'https://qurango.net/radio/mishary_alafasi' },
-  { id: 'mustafa', ar: 'إذاعة مصطفى إسماعيل', en: 'Mustafa Ismail', url: 'https://qurango.net/radio/mustafa_ismail' },
-  { id: 'hussary', ar: 'إذاعة محمود خليل الحصري', en: 'Mahmoud Khalil Al-Hussary', url: 'https://qurango.net/radio/mahmoud_khalil_alhussary' },
-  { id: 'abdulbasit', ar: 'إذاعة عبد الباسط عبد الصمد', en: 'Abdul Basit Abdul Samad', url: 'https://qurango.net/radio/abdulbasit_abdulsamad' },
-  { id: 'dosari', ar: 'إذاعة ياسر الدوسري', en: 'Yasser Al-Dosari', url: 'https://qurango.net/radio/yasser_aldosari' },
-  { id: 'sudais', ar: 'إذاعة عبد الرحمن السديس', en: 'Abdul Rahman Al-Sudais', url: 'https://radio.mp3islam.com/listen/sudais/radio.mp3' },
+  { id: 'cairo-quran', ar: 'إذاعة القرآن الكريم من القاهرة', en: 'Holy Quran Radio Cairo', urls: ['https://radio.xecod.com/station/quran-cairo', 'https://stream.radiojar.com/8s5u5tpdtwzuv?rj-ttl=5'] },
+  { id: 'alafasi', ar: 'إذاعة مشاري راشد العفاسي', en: 'Mishary Alafasi', urls: ['https://qurango.net/radio/mishary_alafasi'] },
+  { id: 'mustafa', ar: 'إذاعة مصطفى إسماعيل', en: 'Mustafa Ismail', urls: ['https://qurango.net/radio/mustafa_ismail'] },
+  { id: 'hussary', ar: 'إذاعة محمود خليل الحصري', en: 'Mahmoud Khalil Al-Hussary', urls: ['https://qurango.net/radio/mahmoud_khalil_alhussary'] },
+  { id: 'abdulbasit', ar: 'إذاعة عبد الباسط عبد الصمد', en: 'Abdul Basit Abdul Samad', urls: ['https://qurango.net/radio/abdulbasit_abdulsamad'] },
+  { id: 'dosari', ar: 'إذاعة ياسر الدوسري', en: 'Yasser Al-Dosari', urls: ['https://qurango.net/radio/yasser_aldosari'] },
+  { id: 'sudais', ar: 'إذاعة عبد الرحمن السديس', en: 'Abdul Rahman Al-Sudais', urls: ['https://radio.mp3islam.com/listen/sudais/radio.mp3'] },
 ];
 
 export function RadioClient({ locale }: { locale: 'ar' | 'en' }) {
@@ -25,31 +32,57 @@ export function RadioClient({ locale }: { locale: 'ar' | 'en' }) {
   const [loading, setLoading] = React.useState<string | null>(null);
   const [failed, setFailed] = React.useState<string | null>(null);
 
-  React.useEffect(() => () => audio.current?.pause(), []);
+  const attemptRef = React.useRef(0);
+
+  const stop = () => {
+    attemptRef.current += 1;
+    if (audio.current) {
+      audio.current.pause();
+      // Dropping the src ends the download; pause alone keeps a live
+      // stream buffering (and spending data) in the background.
+      audio.current.removeAttribute('src');
+      audio.current.load();
+      audio.current = null;
+    }
+  };
+
+  React.useEffect(() => stop, []);
 
   const toggle = async (station: (typeof STATIONS)[number]) => {
-    if (playing === station.id) {
-      audio.current?.pause();
+    if (playing === station.id || loading === station.id) {
+      stop();
       setPlaying(null);
+      setLoading(null);
       return;
     }
-    audio.current?.pause();
+    stop();
+    const attempt = attemptRef.current;
     setFailed(null);
+    setPlaying(null);
     setLoading(station.id);
-    audio.current = new Audio(station.url);
-    audio.current.addEventListener('error', () => {
-      setFailed(station.id);
-      setLoading(null);
-      setPlaying(null);
-    });
-    try {
-      await audio.current.play();
-      setPlaying(station.id);
-    } catch {
-      setFailed(station.id);
-    } finally {
-      setLoading(null);
+    for (const url of station.urls) {
+      if (attemptRef.current !== attempt) return;
+      const element = new Audio(url);
+      audio.current = element;
+      try {
+        await new Promise<void>((resolve, reject) => {
+          element.addEventListener('error', () => reject(new Error('stream error')), { once: true });
+          element.play().then(resolve, reject);
+        });
+        if (attemptRef.current !== attempt) return;
+        setPlaying(station.id);
+        setLoading(null);
+        return;
+      } catch {
+        element.pause();
+        element.removeAttribute('src');
+        // fall through to the station's next url, if it has one
+      }
     }
+    if (attemptRef.current !== attempt) return;
+    audio.current = null;
+    setFailed(station.id);
+    setLoading(null);
   };
 
   return (

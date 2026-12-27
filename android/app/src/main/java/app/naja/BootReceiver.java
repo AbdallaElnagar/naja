@@ -12,6 +12,9 @@ import android.content.Intent;
 public class BootReceiver extends BroadcastReceiver {
   @Override
   public void onReceive(Context context, Intent intent) {
+    // Channels too: after an update/reboot they must exist before any
+    // re-armed alarm fires, even if the app is never opened.
+    try { NotificationChannels.createAll(context); } catch (Exception ignored) {}
     PrayerWidgetProvider.refreshAll(context);
   }
 }

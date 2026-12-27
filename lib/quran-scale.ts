@@ -16,6 +16,7 @@ export function applyQuranScale(step: number) {
   if (!entry) return;
   document.documentElement.style.setProperty('--quran-font-size', entry.size);
   document.documentElement.style.setProperty('--quran-line-height', entry.lineHeight);
+  document.documentElement.style.setProperty('--quran-scale', String(STEP_PERCENT[step] / 100));
   try {
     window.localStorage.setItem(QURAN_SCALE_KEY, String(step));
   } catch {
@@ -50,6 +51,8 @@ export function applyQuranPercent(percent: number) {
   const clamped = Math.min(200, Math.max(70, percent));
   document.documentElement.style.setProperty('--quran-font-size', `${(32 * clamped) / 100}px`);
   document.documentElement.style.setProperty('--quran-line-height', `${(54 * clamped) / 100}px`);
+  // The 15-line mushaf page scales from this (then fits itself to the frame).
+  document.documentElement.style.setProperty('--quran-scale', String(clamped / 100));
   try {
     window.localStorage.setItem(QURAN_SCALE_KEY, String(clamped));
   } catch {

@@ -61,7 +61,16 @@ export function findSound(key: string, id: string | undefined): SoundOption {
   return options.find((option) => option.id === wanted) ?? options[0];
 }
 
+/** The catalog id a stored choice really means (legacy ids canonicalised). */
+export function canonicalSoundId(key: string, id: string | undefined): string {
+  return findSound(key, id).id;
+}
+
 /** One immutable Android channel per category+sound pair. */
 export function channelIdFor(key: string, soundId: string): string {
-  return `${key}-${soundId}-v1`;
+  // v2: Android resurrects a deleted channel with its old settings when the
+  // same id is recreated, and some v1 ids were never created at all (newer
+  // sound ids missing from the native catalog). Fresh ids are born with the
+  // right sound/importance; keep in sync with NotificationChannels.java.
+  return `${key}-${canonicalSoundId(key, soundId)}-v2`;
 }

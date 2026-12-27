@@ -19,7 +19,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { computePrayerTimes } from '@/lib/prayer';
 import { withTimeout } from '@/lib/native-timeout';
 import { readPlace as sharedPlace, readMethod as sharedMethod, readMadhab as sharedMadhab } from '@/lib/place-store';
-import { channelIdFor, findSound } from '@/lib/notification-sounds';
+import { canonicalSoundId, channelIdFor, findSound } from '@/lib/notification-sounds';
 
 export type ChannelKey = 'adhan' | 'azkar' | 'wird' | 'sleep' | 'general';
 
@@ -56,6 +56,18 @@ export function channelId(key: ChannelKey, settings: NativeSettings): string {
   return channelIdFor(key, settings[key].sound);
 }
 
+/** Every channel that must exist, including the before-prayer lead tone. */
+export function expectedChannelIds(settings: NativeSettings): Record<string, string> {
+  return {
+    adhan: channelId('adhan', settings),
+    'adhan-lead': channelIdFor('adhan-lead', settings.adhan.leadSound),
+    azkar: channelId('azkar', settings),
+    wird: channelId('wird', settings),
+    sleep: channelId('sleep', settings),
+    general: channelId('general', settings),
+  };
+}
+
 export type NativeSettings = {
   adhan: { enabled: boolean; leadMinutes: number; sound: string; leadSound: string };
   azkar: { enabled: boolean; morning: string; evening: string; sound: string };
@@ -79,13 +91,21 @@ export const DEFAULT_SETTINGS: NativeSettings = {
  */
 export function normalizeSettings(raw: unknown): NativeSettings {
   const stored = (raw ?? {}) as Partial<NativeSettings>;
-  return {
+  const merged: NativeSettings = {
     adhan: { ...DEFAULT_SETTINGS.adhan, ...stored.adhan },
     azkar: { ...DEFAULT_SETTINGS.azkar, ...stored.azkar },
     wird: { ...DEFAULT_SETTINGS.wird, ...stored.wird },
     sleep: { ...DEFAULT_SETTINGS.sleep, ...stored.sleep },
     general: { ...DEFAULT_SETTINGS.general, ...stored.general },
   };
+  // Canonicalise stored sound ids (legacy spoken tones, unknown ids) so the
+  // picker, the scheduled channel and the diagnostics all name the same id.
+  merged.adhan.sound = canonicalSoundId('adhan', merged.adhan.sound);
+  merged.adhan.leadSound = canonicalSoundId('general', merged.adhan.leadSound);
+  for (const key of ['azkar', 'wird', 'sleep', 'general'] as const) {
+    merged[key].sound = canonicalSoundId(key, merged[key].sound);
+  }
+  return merged;
 }
 
 type Place = { lat: number; lon: number; label?: string; timezone?: string };
@@ -113,11 +133,15 @@ type NajaSystemPlugin = {
       exactAlarms: boolean;
       needsExactRequest: boolean;
       batteryUnrestricted: boolean;
+      batteryState?: 'exempt' | 'optimized' | 'unknown';
+      standbyBucket?: number;
+      manufacturer?: string;
+      model?: string;
       notificationsEnabled: boolean;
       sdk: number;
     }>;
     openExactAlarmSettings: () => Promise<void>;
-    openBatterySettings: () => Promise<void>;
+    openBatterySettings: () => Promise<{ opened?: string } | void>;
     openNotificationSettings: () => Promise<void>;
     channel: (options: { id: string }) => Promise<{
       id: string;
@@ -125,6 +149,7 @@ type NajaSystemPlugin = {
       importance: number;
       sound: string | null;
       highImportance: boolean;
+      enabled?: boolean;
     }>;
     resetChannel: (options: { id: string }) => Promise<void>;
     refreshWidgets: () => Promise<{ refreshed: boolean }>;
@@ -132,7 +157,7 @@ type NajaSystemPlugin = {
       lat: number; lon: number; city: string; method: string; madhab: string;
     }) => Promise<{ saved: boolean }>;
     appVersion: () => Promise<{ name: string; code: number }>;
-    createChannels: (options?: { choices?: Record<string, string> }) => Promise<void>;
+    createChannels: (options?: { choices?: Record<string, string> }) => Promise<{ channels?: string[]; expected?: string[] } | void>;
     testNotification: (options: { id: string; title: string }) => Promise<{ posted: boolean }>;
 };
 
@@ -152,9 +177,23 @@ export type SystemStatus = {
   exactAlarms: boolean;
   needsExactRequest: boolean;
   batteryUnrestricted: boolean;
+  /** Absent on older app builds: then batteryUnrestricted is all we know. */
+  batteryState?: 'exempt' | 'optimized' | 'unknown';
+  standbyBucket?: number;
+  manufacturer?: string;
+  model?: string;
   notificationsEnabled: boolean;
   sdk: number;
 };
+
+/** Three-valued battery exemption; never guess from a missing field. */
+export function batteryStateOf(status: SystemStatus | null): 'exempt' | 'optimized' | 'unknown' {
+  if (!status) return 'unknown';
+  if (status.batteryState) return status.batteryState;
+  return typeof status.batteryUnrestricted === 'boolean'
+    ? status.batteryUnrestricted ? 'exempt' : 'optimized'
+    : 'unknown';
+}
 
 /** The version of the build installed on the phone, or null outside the app. */
 export async function installedVersion(): Promise<string | null> {
@@ -233,19 +272,24 @@ function readMethod(): string {
   }
 }
 
-/** Creates one channel with its own sound and importance. */
-async function createOne(
-  LocalNotifications: typeof import('@capacitor/local-notifications').LocalNotifications,
-  key: ChannelKey,
-  soundId: string,
-): Promise<void> {
-  const channel = CHANNELS[key];
-  const sound = findSound(key, soundId);
+const CHANNEL_SPECS: Record<string, { nameAr: string; descriptionAr: string; importance: 4 | 5 }> = {
+  adhan: { nameAr: CHANNELS.adhan.nameAr, descriptionAr: CHANNELS.adhan.descriptionAr, importance: 5 },
+  'adhan-lead': { nameAr: 'تنبيه قبل الصلاة', descriptionAr: 'قبل الصلاة بدقايق', importance: 4 },
+  azkar: { nameAr: CHANNELS.azkar.nameAr, descriptionAr: CHANNELS.azkar.descriptionAr, importance: 4 },
+  wird: { nameAr: CHANNELS.wird.nameAr, descriptionAr: CHANNELS.wird.descriptionAr, importance: 4 },
+  sleep: { nameAr: CHANNELS.sleep.nameAr, descriptionAr: CHANNELS.sleep.descriptionAr, importance: 4 },
+  general: { nameAr: CHANNELS.general.nameAr, descriptionAr: CHANNELS.general.descriptionAr, importance: 4 },
+};
+
+/** Creates one channel with its own sound and importance (plugin fallback). */
+async function createOne(key: string, soundId: string): Promise<void> {
+  const spec = CHANNEL_SPECS[key];
+  const sound = findSound(key === 'adhan' ? 'adhan' : 'general', soundId);
   const settings = {
     id: channelIdFor(key, sound.id),
-    name: channel.nameAr,
-    description: channel.descriptionAr,
-    importance: (key === 'adhan' ? 5 : 4) as 4 | 5,
+    name: spec.nameAr,
+    description: spec.descriptionAr,
+    importance: spec.importance,
     visibility: 1 as const,
     vibration: true,
   };
@@ -273,57 +317,83 @@ export function channelError(): string | null {
   return lastChannelError;
 }
 
-/**
- * Every channel is created with its own sound, before anything is scheduled.
- *
- * Creating a channel needs no notification permission, so this runs on every app
- * start whatever the user has switched on — otherwise a channel that was never
- * needed yet does not exist, and an alert scheduled onto it is dropped silently.
- */
-export async function ensureChannels(settings: NativeSettings = DEFAULT_SETTINGS): Promise<void> {
-  const choices: Record<string, string> = {
-    adhan: settings.adhan.sound,
-    'adhan-lead': settings.adhan.leadSound,
-    azkar: settings.azkar.sound,
-    wird: settings.wird.sound,
-    sleep: settings.sleep.sound,
-    general: settings.general.sound,
-  };
-  try {
-    // The native side validates the choices, remembers them, and creates
-    // exactly the channels those choices schedule onto.
-    await call(system().createChannels({ choices }), 'createChannels');
-    return;
-  } catch {
-    /* older app build without the native method: fall back to the plugin */
-  }
-  const LocalNotifications = localNotifications();
-  await Promise.all(
-    (Object.keys(CHANNELS) as ChannelKey[]).map(async (key) => {
-      const id = channelId(key, settings);
-      try {
-        const state = await call(channelState(id), 'channel');
-        if (state.exists && !state.highImportance) await call(resetChannel(id), 'resetChannel');
-      } catch {
-        /* createChannel below still runs */
-      }
-      await createOne(LocalNotifications, key, settings[key].sound);
-    }),
-  );
+function soundFor(key: string, settings: NativeSettings): string {
+  return key === 'adhan-lead' ? settings.adhan.leadSound : settings[key as ChannelKey].sound;
 }
 
-/** Deletes and recreates every channel, so a wrong-importance channel is rebuilt now. */
-export async function recreateChannels(settings: NativeSettings = DEFAULT_SETTINGS): Promise<void> {
+/**
+ * Every channel is created with its own sound, before anything is scheduled,
+ * and then verified to exist. A native call resolving is not proof: an
+ * unknown sound id used to be rejected silently, leaving adhan/azkar/wird
+ * missing while sleep/general existed. Anything still missing after the
+ * native pass is repaired through the LocalNotifications plugin, and what
+ * remains missing is reported via channelError() instead of hidden.
+ * Returns the ids verified present.
+ */
+export async function ensureChannels(settings: NativeSettings = DEFAULT_SETTINGS): Promise<string[]> {
+  const expected = expectedChannelIds(settings);
+  const choices: Record<string, string> = {
+    adhan: canonicalSoundId('adhan', settings.adhan.sound),
+    'adhan-lead': canonicalSoundId('general', settings.adhan.leadSound),
+    azkar: canonicalSoundId('azkar', settings.azkar.sound),
+    wird: canonicalSoundId('wird', settings.wird.sound),
+    sleep: canonicalSoundId('sleep', settings.sleep.sound),
+    general: canonicalSoundId('general', settings.general.sound),
+  };
+  let present = new Set<string>();
+  try {
+    const result = await call(system().createChannels({ choices }), 'createChannels');
+    if (result && Array.isArray(result.channels)) present = new Set(result.channels);
+  } catch (error) {
+    lastChannelError = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+  }
+  // Verify against the system itself (also covers older builds whose
+  // createChannels resolves with nothing).
+  const missing: string[] = [];
   await Promise.all(
-    (Object.keys(CHANNELS) as ChannelKey[]).map(async (key) => {
+    Object.entries(expected).map(async ([key, id]) => {
+      if (present.has(id)) return;
       try {
-        await call(resetChannel(channelId(key, settings)), 'resetChannel');
+        const state = await call(channelState(id), 'channel');
+        if (state.exists) present.add(id);
+        else missing.push(key);
+      } catch {
+        missing.push(key);
+      }
+    }),
+  );
+  for (const key of missing) {
+    try {
+      await createOne(key, soundFor(key, settings));
+      const state = await call(channelState(expected[key]), 'channel');
+      if (state.exists) present.add(expected[key]);
+    } catch (error) {
+      lastChannelError = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+    }
+  }
+  const stillMissing = Object.values(expected).filter((id) => !present.has(id));
+  if (stillMissing.length) {
+    lastChannelError = `channels still missing: ${stillMissing.join(', ')}`;
+  }
+  return [...present];
+}
+
+/**
+ * Deletes and recreates every channel (all six, lead included). Android
+ * resurrects a deleted id with its old settings, so this repairs missing
+ * channels; a user-lowered importance must be raised in system settings.
+ */
+export async function recreateChannels(settings: NativeSettings = DEFAULT_SETTINGS): Promise<string[]> {
+  await Promise.all(
+    Object.values(expectedChannelIds(settings)).map(async (id) => {
+      try {
+        await call(resetChannel(id), 'resetChannel');
       } catch {
         /* it may not exist */
       }
     }),
   );
-  await ensureChannels(settings);
+  return ensureChannels(settings);
 }
 
 export async function permissionGranted(): Promise<boolean> {
