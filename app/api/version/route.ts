@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
-import { readdirSync } from 'node:fs';
-import path from 'node:path';
+import { APP_VERSION } from '@/lib/version';
 
 /**
  * The newest build on the download page, read from the file name in
@@ -11,26 +10,6 @@ import path from 'node:path';
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
-function rank(version: string) {
-  return version.split('.').map((part) => Number.parseInt(part, 10) || 0);
-}
-
 export async function GET() {
-  let files: string[] = [];
-  try {
-    files = readdirSync(path.join(process.cwd(), 'public', 'download')).filter((name) => name.endsWith('.apk'));
-  } catch {
-    files = [];
-  }
-  const versions = files.map((name) => name.replace(/^naja-/, '').replace(/\.apk$/, ''));
-  versions.sort((a, b) => {
-    const [x, y] = [rank(a), rank(b)];
-    for (let i = 0; i < 3; i += 1) if (x[i] !== y[i]) return y[i] - x[i];
-    return 0;
-  });
-
-  return NextResponse.json(
-    { latest: versions[0] ?? null },
-    { headers: { 'cache-control': 'no-store' } },
-  );
+  return NextResponse.json({ latest: APP_VERSION }, { headers: { 'cache-control': 'no-store' } });
 }
