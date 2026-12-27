@@ -5,7 +5,7 @@
  * the app starts once and reports progress for. Downloaded recitations live in
  * their own cache and survive version changes.
  */
-const BUILD = 'my52pdcf';
+const BUILD = 'my5nsqbl';
 const VERSION = `naja-${BUILD}`;
 // Small, changes with every deploy: the 16 shell documents.
 const SHELL_CACHE = `naja-shell-${BUILD}`;
@@ -47,8 +47,6 @@ const SHELL = [
   '/mujawwad',
   '/tajweed',
   '/qibla',
-  '/bookmarks',
-  '/account',
   '/notifications',
   '/offline',
   '/manifest.webmanifest',
@@ -95,6 +93,13 @@ self.addEventListener('activate', (event) => {
       await self.clients.claim();
       const clients = await self.clients.matchAll({ type: 'window' });
       for (const client of clients) client.postMessage({ type: 'SW_ACTIVE', version: VERSION });
+      // An already-open page keeps running the previous deploy's HTML/JS until
+      // it navigates again; on a phone that can look like the update never
+      // shipped. Reload each window once onto this build. This runs only on
+      // activate, i.e. once per deploy, so it cannot loop.
+      for (const client of clients) {
+        try { await client.navigate(client.url); } catch { /* tab closed */ }
+      }
     })(),
   );
 });
@@ -201,8 +206,8 @@ self.addEventListener('fetch', (event) => {
     event.respondWith((async () => {
       try {
         const fresh = await Promise.race([
-          fetch(request),
-          new Promise((_, reject) => setTimeout(() => reject(new Error('slow')), 3500)),
+          fetch(request, { cache: 'no-store' }),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('slow')), 8000)),
         ]);
         if (fresh && fresh.ok) {
           const cache = await caches.open(PAGE_CACHE);

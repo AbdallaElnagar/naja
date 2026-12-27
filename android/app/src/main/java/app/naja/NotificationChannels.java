@@ -53,11 +53,12 @@ public final class NotificationChannels {
         SOUNDS.put("gong", "wird");
         SOUNDS.put("koshi", "sleep");
         SOUNDS.put("tuning", "general");
-        SOUNDS.put("subhanallah", "dhikr_subhanallah");
-        SOUNDS.put("alhamdulillah", "dhikr_alhamdulillah");
-        SOUNDS.put("allahuakbar", "dhikr_allahuakbar");
-        SOUNDS.put("astaghfirullah", "dhikr_astaghfirullah");
-        SOUNDS.put("salawat", "dhikr_salawat");
+        SOUNDS.put("melody-dawn", "melody_dawn");
+        SOUNDS.put("melody-breeze", "melody_breeze");
+        SOUNDS.put("melody-hijaz", "melody_hijaz");
+        SOUNDS.put("melody-oud", "melody_oud");
+        SOUNDS.put("melody-piano", "melody_piano");
+        SOUNDS.put("melody-evening", "melody_evening");
         SOUNDS.put("system", "");
         SOUNDS.put("silent", "");
     }
@@ -74,7 +75,14 @@ public final class NotificationChannels {
         }
         String saved = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .getString(category, fallback);
-        return SOUNDS.containsKey(saved) ? saved : fallback;
+        switch (saved) {
+            case "subhanallah": return "melody-dawn";
+            case "alhamdulillah": return "melody-breeze";
+            case "allahuakbar": return "melody-hijaz";
+            case "astaghfirullah": return "melody-oud";
+            case "salawat": return "melody-evening";
+            default: return SOUNDS.containsKey(saved) ? saved : fallback;
+        }
     }
 
     /** Remembers validated choices from the web layer, then creates their channels. */

@@ -29,11 +29,12 @@ export const ADHAN_SOUNDS: SoundOption[] = [
 ];
 
 export const TONE_SOUNDS: SoundOption[] = [
-  { id: 'subhanallah', nameAr: 'ذكر: سبحان الله', nameEn: 'Dhikr: Subhan Allah', raw: 'dhikr_subhanallah', preview: '/audio/dhikr-subhanallah.mp3' },
-  { id: 'alhamdulillah', nameAr: 'ذكر: الحمد لله', nameEn: 'Dhikr: Alhamdulillah', raw: 'dhikr_alhamdulillah', preview: '/audio/dhikr-alhamdulillah.mp3' },
-  { id: 'allahuakbar', nameAr: 'ذكر: الله أكبر', nameEn: 'Dhikr: Allahu Akbar', raw: 'dhikr_allahuakbar', preview: '/audio/dhikr-allahuakbar.mp3' },
-  { id: 'astaghfirullah', nameAr: 'ذكر: أستغفر الله', nameEn: 'Dhikr: Astaghfirullah', raw: 'dhikr_astaghfirullah', preview: '/audio/dhikr-astaghfirullah.mp3' },
-  { id: 'salawat', nameAr: 'ذكر: اللهم صل على محمد', nameEn: 'Dhikr: Salawat', raw: 'dhikr_salawat', preview: '/audio/dhikr-salawat.mp3' },
+  { id: 'melody-dawn', nameAr: 'لحن الفجر', nameEn: 'Dawn melody', raw: 'melody_dawn', preview: '/audio/melody-dawn.mp3' },
+  { id: 'melody-breeze', nameAr: 'نسيم الصباح', nameEn: 'Morning breeze', raw: 'melody_breeze', preview: '/audio/melody-breeze.mp3' },
+  { id: 'melody-hijaz', nameAr: 'مقام الحجاز', nameEn: 'Hijaz maqam', raw: 'melody_hijaz', preview: '/audio/melody-hijaz.mp3' },
+  { id: 'melody-oud', nameAr: 'عود هادئ', nameEn: 'Calm oud', raw: 'melody_oud', preview: '/audio/melody-oud.mp3' },
+  { id: 'melody-piano', nameAr: 'بيانو خفيف', nameEn: 'Light piano', raw: 'melody_piano', preview: '/audio/melody-piano.mp3' },
+  { id: 'melody-evening', nameAr: 'نغمة المساء', nameEn: 'Evening tone', raw: 'melody_evening', preview: '/audio/melody-evening.mp3' },
   { id: 'bell', nameAr: 'جرس', nameEn: 'Bell', raw: 'azkar', preview: '/audio/tone-bell.mp3' },
   { id: 'gong', nameAr: 'جونج', nameEn: 'Gong', raw: 'wird', preview: '/audio/tone-gong.mp3' },
   { id: 'koshi', nameAr: 'ناقوس هوائي هادئ', nameEn: 'Calm wind chime', raw: 'sleep', preview: '/audio/tone-koshi.mp3' },
@@ -46,9 +47,14 @@ export function soundOptionsFor(key: string): SoundOption[] {
   return key === 'adhan' ? ADHAN_SOUNDS : TONE_SOUNDS;
 }
 
+const LEGACY_SPOKEN: Record<string, string> = {
+  subhanallah: 'melody-dawn', alhamdulillah: 'melody-breeze',
+  allahuakbar: 'melody-hijaz', astaghfirullah: 'melody-oud', salawat: 'melody-evening',
+};
 export function findSound(key: string, id: string | undefined): SoundOption {
   const options = soundOptionsFor(key);
-  return options.find((option) => option.id === id) ?? options[0];
+  const wanted = id ? (LEGACY_SPOKEN[id] ?? id) : id;
+  return options.find((option) => option.id === wanted) ?? options[0];
 }
 
 /** One immutable Android channel per category+sound pair. */
