@@ -18,6 +18,7 @@ export function MatnReader({ matn }: { matn: TajweedMatn }) {
   const [query, setQuery] = React.useState('');
   const [playing, setPlaying] = React.useState<number | null>(null);
   const [playAll, setPlayAll] = React.useState(false);
+  const [voice, setVoice] = React.useState<'verses' | 'ghamdi' | 'anas'>('verses');
   const audioRef = React.useRef<HTMLAudioElement | null>(null);
   const total = matnVerseCount(matn);
   const src = (n: number) => `/audio/matn/${matn.slug}/${String(n).padStart(3, '0')}.mp3`;
@@ -70,6 +71,33 @@ export function MatnReader({ matn }: { matn: TajweedMatn }) {
           <Volume2 className="size-3.5" aria-hidden /> دوس على أي بيت تسمعه — الصوت محفوظ في التطبيق ويشتغل من غير نت
         </span>
       </div>
+      <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="الصوت">
+        <span className="text-caption text-muted-foreground">الصوت:</span>
+        {([['verses', 'بيت بيت (دوس على البيت)'], ['ghamdi', 'الشيخ سعد الغامدي'], ['anas', 'الشيخ أنس غريب']] as const).map(([id, label]) => (
+          <button key={id} type="button" role="radio" aria-checked={voice === id} onClick={() => { stop(); setVoice(id); }}
+            className={`rounded-full border px-3 py-1.5 text-caption ${voice === id ? 'border-primary/50 bg-primary/12 font-medium text-primary' : 'border-border bg-card'}`}>{label}</button>
+        ))}
+      </div>
+      {voice === 'ghamdi' ? (
+        matn.slug === 'tuhfat-al-atfal' ? (
+          <div className="overflow-hidden rounded-2xl border border-border">
+            <iframe title="تحفة الأطفال بصوت الشيخ سعد الغامدي" src="https://www.youtube-nocookie.com/embed/a6r7vD9JZHA" className="aspect-video w-full" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen loading="lazy" />
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-3">
+            <p className="text-caption text-muted-foreground">الجزرية بصوت الشيخ سعد الغامدي — استماع كامل على 4 أجزاء (إسلام هاوس، توزيع مجاني):</p>
+            {[1, 2, 3, 4].map((part) => (
+              <audio key={part} controls preload="none" className="w-full" src={`https://d1.islamhouse.com/data/ar/ih_sounds/chain/Reading_Matn_Of_Jazari_Introduction/ar_Jazari_Introduction_Gamdi/ar_0${part}_Jazari_Introduction_Gamdi.mp3`} />
+            ))}
+          </div>
+        )
+      ) : null}
+      {voice === 'anas' ? (
+        <p className="rounded-2xl border border-border bg-card p-3 text-caption text-muted-foreground">
+          بصوت الشيخ أنس أحمد غريب بيتًا بيتًا من أكاديمية المهتدي:{' '}
+          <a className="text-accent-ink underline" href={matn.slug === 'tuhfat-al-atfal' ? 'https://almohtady.com/tuhfat-al-atfal' : 'https://almohtady.com/mutun'} target="_blank" rel="noreferrer">استمع من المصدر</a>
+        </p>
+      ) : null}
       <label className="flex items-center gap-2 rounded-2xl border border-border bg-card px-3 py-2.5">
         <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         <input

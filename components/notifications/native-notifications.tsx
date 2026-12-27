@@ -646,6 +646,20 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
         </button>
       </div>
 
+      <section className="rounded-2xl border border-border/70 bg-card/60 p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-sm font-semibold">{ar ? 'اقتباسات دينية كل ساعتين' : 'Religious quotes every 2 hours'}</h2>
+            <p className="text-xs text-muted-foreground">{ar ? 'اقتباس مختلف يحثك على العبادة، من غير تكرار قريب' : 'A varied quote urging worship, without near repeats'}</p>
+          </div>
+          <Switch on={settings.quotes.enabled} onChange={(on) => void apply({ ...settings, quotes: { ...settings.quotes, enabled: on } })} label={ar ? 'اقتباسات دينية كل ساعتين' : 'Religious quotes'} />
+        </div>
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <p className="text-xs text-muted-foreground">{ar ? 'ساعات الهدوء 11 بالليل – 5 الفجر' : 'Quiet hours 11pm – 5am'}</p>
+          <Switch on={settings.quotes.quietHours} onChange={(on) => void apply({ ...settings, quotes: { ...settings.quotes, quietHours: on } })} label={ar ? 'ساعات الهدوء' : 'Quiet hours'} />
+        </div>
+      </section>
+
       {scheduled !== null ? (
         <p className="text-xs text-accent-ink">
           {ar ? `متجدول ${scheduled} تنبيه.` : `${scheduled} alerts scheduled.`}

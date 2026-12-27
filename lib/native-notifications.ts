@@ -20,6 +20,7 @@ import { computePrayerTimes } from '@/lib/prayer';
 import { withTimeout } from '@/lib/native-timeout';
 import { readPlace as sharedPlace, readMethod as sharedMethod, readMadhab as sharedMadhab } from '@/lib/place-store';
 import { canonicalSoundId, channelIdFor, findSound } from '@/lib/notification-sounds';
+import { QUOTE_NOTIFICATIONS } from '@/lib/quote-notifications';
 
 export type ChannelKey = 'adhan' | 'azkar' | 'wird' | 'sleep' | 'general';
 
@@ -74,6 +75,7 @@ export type NativeSettings = {
   wird: { enabled: boolean; time: string; sound: string };
   sleep: { enabled: boolean; time: string; sound: string };
   general: { enabled: boolean; time: string; sound: string };
+  quotes: { enabled: boolean; quietHours: boolean };
 };
 
 export const DEFAULT_SETTINGS: NativeSettings = {
@@ -82,6 +84,7 @@ export const DEFAULT_SETTINGS: NativeSettings = {
   wird: { enabled: false, time: '20:00', sound: 'gong' },
   sleep: { enabled: false, time: '22:30', sound: 'koshi' },
   general: { enabled: false, time: '12:00', sound: 'tuning' },
+  quotes: { enabled: true, quietHours: true },
 };
 
 /**
@@ -97,6 +100,7 @@ export function normalizeSettings(raw: unknown): NativeSettings {
     wird: { ...DEFAULT_SETTINGS.wird, ...stored.wird },
     sleep: { ...DEFAULT_SETTINGS.sleep, ...stored.sleep },
     general: { ...DEFAULT_SETTINGS.general, ...stored.general },
+    quotes: { ...DEFAULT_SETTINGS.quotes, ...stored.quotes },
   };
   // Canonicalise stored sound ids (legacy spoken tones, unknown ids) so the
   // picker, the scheduled channel and the diagnostics all name the same id.
@@ -530,6 +534,34 @@ export async function scheduleAll(settings: NativeSettings): Promise<number> {
       schedule: { on: parseTime(settings.general.time, [12, 0]), allowWhileIdle: true },
       smallIcon: 'ic_stat_naja',
     });
+  }
+
+  if (settings.quotes.enabled && QUOTE_NOTIFICATIONS.length) {
+    // Every two hours, next seven days, deterministic rotation (no repeats
+    // until the whole list cycles). Quiet hours 23:00-05:00 are skipped
+    // unless the user turned that protection off.
+    const startDay = Math.floor(now / 86400000);
+    let slot = 0;
+    for (let day = 0; day < 7; day += 1) {
+      for (let hour = 0; hour < 24; hour += 2) {
+        if (settings.quotes.quietHours && (hour >= 23 || hour < 5)) continue;
+        const when = new Date();
+        when.setDate(when.getDate() + day);
+        when.setHours(hour, 0, 0, 0);
+        if (when.getTime() <= now) continue;
+        const index = ((startDay + day) * 9 + slot) % QUOTE_NOTIFICATIONS.length;
+        slot += 1;
+        items.push({
+          id: 2100 + day * 12 + hour / 2,
+          title: 'اقتباس ديني — نَجا',
+          body: QUOTE_NOTIFICATIONS[index],
+          channelId: channelId('general', settings),
+          schedule: { at: when, allowWhileIdle: true },
+          smallIcon: 'ic_stat_naja',
+          extra: { route: '/quotes' },
+        });
+      }
+    }
   }
 
   if (items.length) await withTimeout(LocalNotifications.schedule({ notifications: items }), 15000, 'schedule');
