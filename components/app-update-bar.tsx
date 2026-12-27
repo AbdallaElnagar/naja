@@ -1,5 +1,4 @@
 'use client';
-import Link from 'next/link';
 import { apiUrl } from '@/lib/api-url';
 
 import * as React from 'react';
@@ -66,9 +65,11 @@ export function AppUpdateBar({ labels }: { labels: { update: string; reload: str
       <RefreshCw className="size-3.5 text-primary" aria-hidden />
       <span className="font-medium text-foreground">{labels.update}</span>
       {inApp ? (
-        <Link href="/download" className="ms-auto rounded-xl bg-primary px-2.5 py-1 font-medium text-primary-foreground">
+        // The static Android bundle has no /download route (build-static
+        // swaps it out); the update lives on the site, so link there.
+        <a href={apiUrl('/download')} className="ms-auto rounded-xl bg-primary px-2.5 py-1 font-medium text-primary-foreground">
           {labels.open}
-        </Link>
+        </a>
       ) : (
         <button
           type="button"

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { AudioLines, BellPlus, Bookmark, BookMarked, BookOpen, CalendarDays, CircleDot, Clock, Compass, GraduationCap, HandHeart, Heart, LayoutGrid, Quote, Radio, Repeat, ScrollText, Search, Shield, ShieldCheck, Sparkles, User, Video, type LucideIcon } from 'lucide-react';
+import { AudioLines, BellPlus, Bookmark, BookMarked, BookOpen, CalendarDays, CircleDot, Clock, Compass, GraduationCap, HandHeart, LayoutGrid, Quote, Radio, Repeat, ScrollText, Search, Shield, ShieldCheck, Sparkles, User, Video, type LucideIcon } from 'lucide-react';
 
 export type SectionCard = { href: string; ar: string; en: string; icon: LucideIcon };
 
@@ -16,7 +16,6 @@ export const SECTIONS: SectionCard[] = [
   { href: '/calendar', ar: 'التقويم الهجري', en: 'Hijri calendar', icon: CalendarDays },
   { href: '/prayer-times', ar: 'الأذان والمواقيت', en: 'Adhan & times', icon: Clock },
   { href: '/ruqyah', ar: 'الرقية الشرعية', en: 'Ruqyah', icon: Shield },
-  { href: '/bookmarks', ar: 'المفضلة', en: 'Favorites', icon: Heart },
   { href: '/bookmarks', ar: 'العلامات', en: 'Bookmarks', icon: Bookmark },
   { href: '/khatma', ar: 'الختمة', en: 'Khatma', icon: Repeat },
   { href: '/widget', ar: 'الويدجت', en: 'Widget', icon: LayoutGrid },

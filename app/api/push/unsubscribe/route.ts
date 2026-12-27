@@ -1,10 +1,13 @@
 import { NextResponse } from 'next/server';
+import { checkOrigin } from '@/lib/api-guard';
 import { createAuthClient } from '@/lib/supabase-auth';
 import { serviceClient } from '@/lib/supabase-server';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
+  const badOrigin = checkOrigin(request);
+  if (badOrigin) return badOrigin;
   const auth = await createAuthClient();
   const { data: userData } = await auth.auth.getUser();
   const user = userData.user;

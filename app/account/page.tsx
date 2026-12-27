@@ -12,6 +12,7 @@ import { authConfigured, getCurrentProfile, getCurrentRoles, getCurrentUser } fr
 import { isStaff } from '@/lib/admin';
 import { AUTH_ERROR_KEYS, isAuthErrorCode } from '@/lib/auth-errors';
 import { signOutAction, updateProfileAction } from '../auth/actions';
+import { DeleteAccount } from '@/components/account/delete-account';
 
 export const metadata: Metadata = { title: 'حسابي' };
 export const dynamic = 'force-dynamic';
@@ -157,6 +158,21 @@ export default async function AccountPage({
           {t['account.signOut']}
         </Button>
       </form>
+
+      <DeleteAccount
+        labels={{
+          title: t['account.deleteTitle'],
+          hint: t['account.deleteHint'],
+          warning: t['account.deleteWarning'],
+          localNote: t['account.deleteLocalNote'],
+          confirmLabel: t['account.deleteConfirmLabel'],
+          confirmWord: t['account.deleteConfirmWord'],
+          confirmButton: t['account.deleteConfirmButton'],
+          cancel: t['account.deleteCancel'],
+          deleting: t['account.deleting'],
+          error: t['account.deleteError'],
+        }}
+      />
 
     </div>
   );

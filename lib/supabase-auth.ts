@@ -30,6 +30,16 @@ export async function createAuthClient(): Promise<SupabaseClient> {
   const { url, key } = authEnv();
   const store = await cookies();
   return createServerClient(url, key, {
+    // Auth is server-only (no browser Supabase client anywhere), so the
+    // session cookie never needs to be readable from JS. SameSite=Lax, not
+    // Strict: the email-confirmation callback is a cross-site top-level GET
+    // and must still carry the PKCE verifier cookie. Secure everywhere except
+    // local http dev. Keep in sync with middleware.ts.
+    cookieOptions: {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+    },
     cookies: {
       getAll: () => store.getAll(),
       setAll: (list) => {

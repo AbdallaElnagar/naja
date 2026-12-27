@@ -45,6 +45,8 @@ export default async function SettingsPage() {
         clearAllHint: 'يمسح كل حاجة محفوظة على الجهاز فقط',
         clearConfirm: 'متأكد؟ اضغط تاني',
         clearConfirmHint: 'هيت مسح المحفوظات المحلية والكاش. الحساب على السيرفر مايتأثرش.',
+        deleteAccount: 'حذف الحساب نهائيًا',
+        deleteAccountHint: 'حذف حسابك وبياناتك على السيرفر',
       }
     : {
         appearance: 'Appearance',
@@ -80,6 +82,8 @@ export default async function SettingsPage() {
         clearAllHint: 'Clears everything stored on this device',
         clearConfirm: 'Sure? Tap again',
         clearConfirmHint: 'Local storage and caches are cleared. Your server account stays.',
+        deleteAccount: 'Delete account permanently',
+        deleteAccountHint: 'Delete your account and server data',
       };
 
   return (

@@ -1,7 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { DEFAULT_SETTINGS, ensureChannels, isNativeApp, normalizeSettings, permissionGranted, refreshWidgets, scheduleAll } from '@/lib/native-notifications';
+import { DEFAULT_SETTINGS, ensureChannels, isNativeApp, normalizeSettings, permissionGranted, refreshWidgets, scheduleAll, syncWidgetPrefs } from '@/lib/native-notifications';
+import { subscribePlace } from '@/lib/place-store';
 
 const KEY = 'naja-native-reminders';
 
@@ -14,14 +15,28 @@ const KEY = 'naja-native-reminders';
 export function ReminderKeeper() {
   React.useEffect(() => {
     if (!isNativeApp()) return;
+    // Mirror the web place/method/madhab into the native prefs the widgets
+    // read — on open, and again whenever any screen changes them (city pick,
+    // GPS fix, method or madhab switch). Saving redraws the widgets, which
+    // also repairs a stale launcher binding after an update.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const syncWidgets = () => {
+      void syncWidgetPrefs().catch(async () => {
+        // Older app build without saveWidgetPrefs: at least redraw.
+        try {
+          await refreshWidgets();
+        } catch {
+          /* no widget, or no bridge: nothing to repair */
+        }
+      });
+    };
+    syncWidgets();
+    const unsubscribe = subscribePlace(() => {
+      // One settings change can write place, method and madhab back to back.
+      clearTimeout(timer);
+      timer = setTimeout(syncWidgets, 300);
+    });
     void (async () => {
-      // A launcher keeps the old widget binding after an update; redrawing here
-      // is what turns the empty box back into the prayer times.
-      try {
-        await refreshWidgets();
-      } catch {
-        /* no widget, or no bridge: nothing to repair */
-      }
       // The channels come first and do not depend on permission: a channel that
       // was never created cannot receive an alert, and Android drops it silently.
       let settings = DEFAULT_SETTINGS;
@@ -43,6 +58,10 @@ export function ReminderKeeper() {
         /* the notifications screen still lets the user retry by hand */
       }
     })();
+    return () => {
+      unsubscribe();
+      clearTimeout(timer);
+    };
   }, []);
 
   return null;

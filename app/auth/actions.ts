@@ -11,11 +11,20 @@ function safeNext(value: FormDataEntryValue | null): string {
   return /^\/(?![/\\])/.test(raw) && !/[\\\u0000-\u001f]/.test(raw) && !/%(2f|5c)/i.test(raw) ? raw : '/account';
 }
 
+/**
+ * Base for the email-confirmation link. The Host header is caller-controlled,
+ * so it is only honoured for the production host (and localhost in dev);
+ * anything else falls back to production instead of sending a confirmation
+ * link that lands on an attacker's domain.
+ */
 async function origin(): Promise<string> {
   const h = await headers();
-  const host = h.get('x-forwarded-host') ?? h.get('host') ?? 'localhost:3000';
-  const proto = h.get('x-forwarded-proto') ?? (host.startsWith('localhost') ? 'http' : 'https');
-  return `${proto}://${host}`;
+  const host = (h.get('x-forwarded-host') ?? h.get('host') ?? '').split(',')[0].trim().toLowerCase();
+  if (host === 'naja-ten.vercel.app') return 'https://naja-ten.vercel.app';
+  if (process.env.NODE_ENV !== 'production' && /^(localhost|127\.0\.0\.1)(:\d{1,5})?$/.test(host)) {
+    return `http://${host}`;
+  }
+  return 'https://naja-ten.vercel.app';
 }
 
 function back(path: string, code: AuthErrorCode): never {

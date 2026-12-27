@@ -146,18 +146,32 @@ export function AzkarList({ categories, labels }: { categories: AzkarCategoryVie
   );
 
   const reset = React.useCallback(() => {
+    // Only the category on screen starts over; other categories finished
+    // today stay finished, locally and on the account.
+    if (!current) return;
+    const categoryIds = entries
+      .filter((entry) => entry.category === current.category)
+      .map((entry) => entry.item.id);
+    const clearing = new Set(categoryIds);
     setDone((previous) => {
-      for (const id of previous) persist(new Set(), id, false);
-      try {
-        window.localStorage.removeItem(STORAGE_PREFIX + date);
-      } catch {
-        /* ignore */
+      const next = new Set([...previous].filter((id) => !clearing.has(id)));
+      if (mode === 'account') {
+        for (const id of categoryIds) {
+          if (previous.has(id)) persist(next, id, false);
+        }
+      } else {
+        try {
+          if (next.size) window.localStorage.setItem(STORAGE_PREFIX + date, JSON.stringify([...next]));
+          else window.localStorage.removeItem(STORAGE_PREFIX + date);
+        } catch {
+          /* ignore */
+        }
       }
-      return new Set();
+      return next;
     });
-    setIndex(0);
+    setIndex(entries.findIndex((entry) => entry.category === current.category));
     setCount(0);
-  }, [date, persist]);
+  }, [current, date, entries, mode, persist]);
 
   if (!current) return null;
 
@@ -264,7 +278,7 @@ export function AzkarList({ categories, labels }: { categories: AzkarCategoryVie
         ) : null}
       </div>
 
-      {done.size > 0 ? (
+      {entries.some((entry) => entry.category === current.category && done.has(entry.item.id)) ? (
         <button type="button" onClick={reset} className="self-start text-xs text-muted-foreground hover:text-foreground">
           {labels.reset}
         </button>

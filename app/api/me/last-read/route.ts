@@ -1,10 +1,13 @@
 import { NextResponse } from 'next/server';
+import { checkOrigin } from '@/lib/api-guard';
 import { authConfigured, getCurrentUser } from '@/lib/supabase-auth';
 import { setLastRead } from '@/lib/user-state';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
+  const badOrigin = checkOrigin(request);
+  if (badOrigin) return badOrigin;
   if (!authConfigured()) return NextResponse.json({ ok: false }, { status: 401 });
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ ok: false }, { status: 401 });

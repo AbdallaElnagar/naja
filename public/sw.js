@@ -7,7 +7,7 @@
  */
 const BUILD = 'my5rtbd1';
 const VERSION = `naja-${BUILD}`;
-// Small, changes with every deploy: the 16 shell documents.
+// Small, changes with every deploy: the shell documents.
 const SHELL_CACHE = `naja-shell-${BUILD}`;
 // Pages read at runtime; rebuilt per deploy and cheap to throw away.
 const PAGE_CACHE = `naja-pages-${BUILD}`;
@@ -47,7 +47,6 @@ const SHELL = [
   '/mujawwad',
   '/tajweed',
   '/qibla',
-  '/notifications',
   '/offline',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
@@ -187,7 +186,10 @@ self.addEventListener('fetch', (event) => {
 
   // Signed-in areas redirect to the sign-in page; a service worker cannot hand a
   // followed redirect back to the browser, so these go straight to the network.
+  // /notifications shows one account's prefs and devices, so it is never stored
+  // either: a cached copy would outlive sign-out on a shared device.
   if (
+    url.pathname === '/notifications' || url.pathname.startsWith('/notifications/') ||
     url.pathname === '/bookmarks' || url.pathname.startsWith('/bookmarks/') ||
     url.pathname === '/account' || url.pathname.startsWith('/account/') ||
     url.pathname === '/admin' || url.pathname.startsWith('/admin/') ||
@@ -292,6 +294,17 @@ self.addEventListener('message', (event) => {
 });
 
 /* ---- Web Push ---- */
+/** Push payloads are server-sent, but never let one navigate off-origin. */
+function safePushUrl(raw) {
+  try {
+    const url = new URL(typeof raw === 'string' && raw.length <= 2048 ? raw : '/', self.location.origin);
+    if (url.origin !== self.location.origin) return '/';
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return '/';
+  }
+}
+
 self.addEventListener('push', (event) => {
   let data = {};
   try {
@@ -303,6 +316,7 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     (async () => {
       const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      data = { ...data, url: safePushUrl(data.url) };
       for (const client of open) client.postMessage({ type: 'naja-push', payload: data });
       await self.registration.showNotification(title, {
         body: data.body || '',
@@ -311,7 +325,7 @@ self.addEventListener('push', (event) => {
         badge: '/icons/icon-192.png',
         dir: 'rtl',
         lang: 'ar',
-        data: { url: data.url || '/' },
+        data: { url: data.url },
       });
     })(),
   );
@@ -319,7 +333,7 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const target = (event.notification.data && event.notification.data.url) || '/';
+  const target = safePushUrl(event.notification.data && event.notification.data.url);
   event.waitUntil(
     (async () => {
       const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });

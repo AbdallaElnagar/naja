@@ -1,6 +1,6 @@
 {
   "name": "naja",
-  "version": "2.3.4",
+  "version": "2.4.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -29,12 +29,12 @@
     "build:static": "node scripts/generate-search-index.mjs && node scripts/build-static.mjs"
   },
   "dependencies": {
-    "@capacitor/android": "^7.6.11",
-    "@capacitor/cli": "^7.6.11",
-    "@capacitor/core": "^7.6.11",
-    "@capacitor/local-notifications": "^7.0.7",
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/cli": "^8.7.2",
+    "@capacitor/core": "^8.7.2",
+    "@capacitor/local-notifications": "^8.3.2",
     "@supabase/ssr": "^0.7.0",
-    "@supabase/supabase-js": "^2.120.1",
+    "@supabase/supabase-js": "^2.121.0",
     "adhan": "^4.4.6",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

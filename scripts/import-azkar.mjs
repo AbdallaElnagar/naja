@@ -224,6 +224,9 @@ const snapshot = {
   counts: { categories: counts.categories, items: counts.items, skipped: report.skipped.length },
   categories: azkarCategories.map((category) => ({
     id: String(category.id),
+    // Same slug the database rows and the app's grouping use; a bare numeric
+    // id left the offline snapshot ungrouped (see lib/azkar.ts).
+    slug: `hadeethenc-${category.id}`,
     title: category.title,
     items: accepted
       .filter((entry) => entry.categoryId === category.id)

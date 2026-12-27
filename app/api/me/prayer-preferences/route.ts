@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { checkOrigin } from '@/lib/api-guard';
 import { authConfigured, getCurrentUser } from '@/lib/supabase-auth';
 import { getPrayerPreferences, savePrayerPreferences } from '@/lib/prayer-prefs';
 import { PRAYER_METHODS } from '@/lib/prayer-methods.generated';
@@ -15,6 +16,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const badOrigin = checkOrigin(request);
+  if (badOrigin) return badOrigin;
   if (!authConfigured()) return NextResponse.json({ ok: false }, { status: 401 });
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ ok: false }, { status: 401 });

@@ -261,6 +261,19 @@ export function SettingsClient({ labels, version, notificationSummary }: { label
           <ChevronLeft className="size-4 text-muted-foreground" />
         </Row>
 
+        <Link href="/delete-account" className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start">
+          <span className="flex min-w-0 items-center gap-3">
+            <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-muted/60 text-red-400">
+              <Trash2 className="size-4" />
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-medium text-red-400">{labels.deleteAccount}</span>
+              <span className="block truncate text-xs text-muted-foreground">{labels.deleteAccountHint}</span>
+            </span>
+          </span>
+          <ChevronLeft className="size-4 shrink-0 text-muted-foreground" />
+        </Link>
+
         <Row
           icon={<Trash2 className="size-4" />}
           title={confirming === 1 ? labels.clearConfirm : labels.clearAll}

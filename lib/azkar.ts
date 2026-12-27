@@ -69,17 +69,90 @@ function snapshot(): AzkarSnapshot {
   return cached;
 }
 
+/**
+ * The daily wird (morning / evening / sleep) is bundled from the verified
+ * Hisn al-Muslim files in content/, the same way lib/duas.ts bundles its
+ * chapters. The HadeethEnc snapshot and the database do not reliably carry
+ * these three categories, but the app groups them first and notifications
+ * deep-link to /azkar/azkar-morning|evening|sleep — so they must exist in
+ * every build, including the offline Android static export.
+ */
+const WIRD = [
+  { slug: 'azkar-morning', title: 'أذكار الصباح', file: 'morning-azkar.verified.json', chapter: 28, url: 'https://hisnalmuslem.com/أذكار-الصباح/' },
+  { slug: 'azkar-evening', title: 'أذكار المساء', file: 'evening-azkar.verified.json', chapter: 29, url: 'https://hisnalmuslem.com/أذكار-المساء/' },
+  { slug: 'azkar-sleep', title: 'أذكار النوم', file: 'sleep-azkar.verified.json', chapter: 30, url: 'https://hisnalmuslem.com/أذكار-النوم/' },
+] as const;
+
+type VerifiedRow = { order: number; text: string; count: number; takhrij: string };
+
+let cachedWird: AzkarCategory[] | null = null;
+
+function wirdCategories(): AzkarCategory[] {
+  if (cachedWird) return cachedWird;
+  cachedWird = WIRD.map((wird) => {
+    const rows = JSON.parse(
+      readFileSync(path.join(process.cwd(), 'content', wird.file), 'utf8'),
+    ) as VerifiedRow[];
+    return {
+      id: wird.slug,
+      slug: wird.slug,
+      title: wird.title,
+      items: [...rows]
+        .sort((a, b) => a.order - b.order)
+        .map((row) => ({
+          id: `${wird.slug}-${row.order}`,
+          text_ar: row.text,
+          reference: row.takhrij,
+          grade: '',
+          grade_enum: null,
+          attribution: `حصن المسلم — الباب ${wird.chapter}: ${wird.title}`,
+          explanation: '',
+          repeat_count: row.count,
+          source_url: wird.url,
+        })),
+    };
+  });
+  return cachedWird;
+}
+
+/**
+ * Snapshot categories carry only the publisher's numeric id (301, 465, …);
+ * the database and the app's grouping use hadeethenc-<id> slugs. Normalise
+ * here so both sources group and link identically.
+ */
+function normalizeSlug(category: AzkarCategory): AzkarCategory {
+  const raw = category.slug ?? category.id;
+  const slug = /^\d+$/.test(String(raw)) ? `hadeethenc-${raw}` : String(raw);
+  return { ...category, slug };
+}
+
+/** Adds any wird category the base source lacks; an existing one wins. */
+function withWird(base: AzkarSnapshot): AzkarSnapshot {
+  const existing = base.categories.map(normalizeSlug);
+  const present = new Set(existing.map((category) => category.slug));
+  const missing = wirdCategories().filter((category) => !present.has(category.slug));
+  const categories = [...missing, ...existing];
+  return {
+    ...base,
+    counts: {
+      ...base.counts,
+      categories: categories.length,
+      items: categories.reduce((sum, category) => sum + category.items.length, 0),
+    },
+    categories,
+  };
+}
+
 export async function getAzkar(): Promise<AzkarSnapshot> {
   if (dataSource() !== 'postgres') {
     const local = snapshot();
-    return {
+    return withWird({
       ...local,
       categories: local.categories.map((category) => ({
         ...category,
-        slug: category.slug ?? category.id,
         items: dedupe(category.items),
       })),
-    };
+    });
   }
 
   const client = serviceClient();
@@ -136,7 +209,7 @@ export async function getAzkar(): Promise<AzkarSnapshot> {
     .eq('key', 'hadeethenc')
     .maybeSingle();
 
-  return {
+  return withWird({
     generated_at: new Date().toISOString(),
     source: {
       key: 'hadeethenc',
@@ -153,7 +226,7 @@ export async function getAzkar(): Promise<AzkarSnapshot> {
       skipped: 0,
     },
     categories,
-  };
+  });
 }
 
 export type FlatAzkarItem = { item: AzkarItem; category: AzkarCategory };

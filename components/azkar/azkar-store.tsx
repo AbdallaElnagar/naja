@@ -88,12 +88,22 @@ export function AzkarStoreProvider({ children }: { children: React.ReactNode }) 
 
   const reset = React.useCallback(
     (ids: string[]) => {
-      setDoneState(new Set());
-      try {
-        window.localStorage.removeItem(PREFIX + date);
-      } catch {
-        /* ignore */
-      }
+      // Only this category starts over: other categories finished today stay
+      // finished, on the device exactly as on the account. Clearing the
+      // whole day locally wiped every category's progress.
+      const clearing = new Set(ids);
+      setDoneState((previous) => {
+        const next = new Set([...previous].filter((id) => !clearing.has(id)));
+        if (mode !== 'account') {
+          try {
+            if (next.size) window.localStorage.setItem(PREFIX + date, JSON.stringify([...next]));
+            else window.localStorage.removeItem(PREFIX + date);
+          } catch {
+            /* ignore */
+          }
+        }
+        return next;
+      });
       if (mode === 'account') {
         for (const id of ids) {
           fetch(apiUrl('/api/me/azkar'), {

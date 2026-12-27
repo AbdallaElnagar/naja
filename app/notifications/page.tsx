@@ -45,7 +45,7 @@ export default async function NotificationsPage() {
           adhan: ar ? 'الأذان لكل صلاة' : 'Adhan for each prayer',
           time: ar ? 'الوقت' : 'Time',
           lead: ar ? 'قبل الأذان بـ' : 'Minutes before adhan',
-          quiet: ar ? 'سكوت من 11 بالليل لـ5 الصبح' : 'Quiet 11pm-5am',
+          quiet: ar ? 'سكوت من 11 بالليل لـ5 الصبح (ما عدا أذان الفجر)' : 'Quiet 11pm-5am (except Fajr adhan)',
           devices: ar ? 'الأجهزة المشتركة' : 'Devices',
           test: ar ? 'جرّب إشعار' : 'Send a test',
           testing: ar ? 'بيتبعت…' : 'Sending…',

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { checkOrigin, rateLimit } from '@/lib/api-guard';
 import { createAuthClient } from '@/lib/supabase-auth';
 import { serviceClient } from '@/lib/supabase-server';
 
@@ -12,10 +13,15 @@ type Body = {
 };
 
 export async function POST(request: Request) {
+  const badOrigin = checkOrigin(request);
+  if (badOrigin) return badOrigin;
   const auth = await createAuthClient();
   const { data: userData } = await auth.auth.getUser();
   const user = userData.user;
   if (!user) return NextResponse.json({ error: 'unauthenticated' }, { status: 401 });
+
+  const limited = rateLimit(`push-subscribe:${user.id}`, 10, 60 * 60 * 1000);
+  if (limited) return limited;
 
   const body = (await request.json().catch(() => null)) as Body | null;
   const endpoint = body?.endpoint;
@@ -29,6 +35,14 @@ export async function POST(request: Request) {
   const supabase = serviceClient();
   const { data: existing } = await supabase.from('push_subscriptions').select('user_id').eq('endpoint', endpoint).maybeSingle();
   if (existing && existing.user_id !== user.id) return NextResponse.json({ error: 'endpoint_in_use' }, { status: 409 });
+  if (!existing) {
+    // Cap devices per account: every subscription is a push the cron sends.
+    const { count } = await supabase
+      .from('push_subscriptions')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', user.id);
+    if ((count ?? 0) >= 10) return NextResponse.json({ error: 'too_many_devices' }, { status: 429 });
+  }
   const { error } = await supabase.from('push_subscriptions').upsert(
     {
       user_id: user.id,

@@ -31,6 +31,31 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- App Links for the screens widgets and shared links point at.
+                 Scoped to those paths so auth callbacks and other site links
+                 keep opening in the browser. MainActivity reads the path. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="naja-ten.vercel.app"
+                    android:pathPrefix="/prayer-times" />
+                <data android:scheme="https" android:host="naja-ten.vercel.app"
+                    android:pathPrefix="/qibla" />
+                <data android:scheme="https" android:host="naja-ten.vercel.app"
+                    android:pathPrefix="/azkar" />
+                <data android:scheme="https" android:host="naja-ten.vercel.app"
+                    android:pathPrefix="/tasbih" />
+                <data android:scheme="https" android:host="naja-ten.vercel.app"
+                    android:pathPrefix="/hadiths" />
+                <data android:scheme="https" android:host="naja-ten.vercel.app"
+                    android:pathPrefix="/quran" />
+                <data android:scheme="https" android:host="naja-ten.vercel.app"
+                    android:pathPrefix="/quotes" />
+                <data android:scheme="https" android:host="naja-ten.vercel.app"
+                    android:pathPrefix="/calendar" />
+            </intent-filter>
+
         </activity>
 
         <provider

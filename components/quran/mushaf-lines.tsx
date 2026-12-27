@@ -15,6 +15,35 @@ export function MushafLines({ lines, ayahs, surahs, locale, basmala }: {
   const surahById = new Map(surahs.map((s) => [s.id, s]));
   const [picked, setPicked] = React.useState<Ayah | null>(null);
   const seenSurahStart = new Set<number>();
+  // #ayah-N anchors: the first word of each ayah carries the id, so links
+  // from bookmarks/search/continue-reading land on the ayah. A page holding
+  // several short surahs repeats ayah numbers; only the first occurrence of
+  // a number gets the id (ids stay unique, fragment finds the first anyway).
+  const anchored = new Set<number>();
+  const startedAyahs = new Set<string>();
+
+  React.useEffect(() => {
+    const reveal = () => {
+      const match = /^#ayah-(\d+)$/.exec(window.location.hash);
+      if (!match) return;
+      const all = document.querySelectorAll<HTMLElement>(`[data-ayah="${match[1]}"]`);
+      if (!all.length) return;
+      // Short-surah pages repeat ayah numbers; flash only the first surah's.
+      const words = [...all].filter((word) => word.dataset.surahId === all[0].dataset.surahId);
+      // Native fragment scrolling fires before fonts/layout settle and the
+      // page surface is fixed-height, so scroll explicitly and flash the
+      // whole ayah, not just its first word.
+      words[0].scrollIntoView({ block: 'center' });
+      words.forEach((word) => word.classList.add('is-flash'));
+      window.setTimeout(() => words.forEach((word) => word.classList.remove('is-flash')), 2500);
+    };
+    const frame = requestAnimationFrame(reveal);
+    window.addEventListener('hashchange', reveal);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('hashchange', reveal);
+    };
+  }, []);
 
   return (
     <div className="mushaf-lines" dir="rtl">
@@ -33,9 +62,14 @@ export function MushafLines({ lines, ayahs, surahs, locale, basmala }: {
             <div className="mushaf-line">
               {line.map((w, wi) => {
                 const ayah = byKey.get(`${w[0]}:${w[1]}`);
-                if (!w[2]) return <span key={wi} className="ayah-mark mushaf-line-mark" aria-label={String(w[1])}>{'\u06DD'}{w[1]}</span>;
+                if (!w[2]) return <span key={wi} data-ayah={w[1]} data-surah-id={w[0]} className="ayah-mark mushaf-line-mark" aria-label={String(w[1])}>{'\u06DD'}{w[1]}</span>;
+                const ayahKey = `${w[0]}:${w[1]}`;
+                const isFirstWord = !startedAyahs.has(ayahKey);
+                if (isFirstWord) startedAyahs.add(ayahKey);
+                const anchorId = isFirstWord && !anchored.has(w[1]) ? `ayah-${w[1]}` : undefined;
+                if (anchorId) anchored.add(w[1]);
                 return (
-                  <span key={wi} role="button" tabIndex={0} className="mushaf-line-word"
+                  <span key={wi} id={anchorId} data-ayah={w[1]} data-surah-id={w[0]} role="button" tabIndex={0} className="mushaf-line-word"
                     aria-label={ar ? `أدوات الآية ${w[1]}` : `Ayah ${w[1]} tools`}
                     onClick={() => ayah && setPicked(ayah)}
                     onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && ayah) { e.preventDefault(); setPicked(ayah); } }}>{w[2]}</span>

@@ -20,15 +20,13 @@ import java.util.Map;
  * The countdown is drawn by us, not by Chronometer, because Chronometer
  * formats its digits in the device locale and this app is always Latin digits.
  *
- * Taps open the matching page of the site. With the App Links assetlinks file
- * the site already publishes, a verified install opens the app itself at that
- * route; otherwise the browser opens the same page. Either way the user lands
- * on the right screen, and no new intent-filter hijacks links in other apps.
+ * Taps open the app itself at the matching route: an explicit intent to
+ * {@link MainActivity} carrying the route as an extra. A VIEW intent to the
+ * site depended on App Links verification against the installed signing key,
+ * and when that failed the tap landed in the browser instead of the app.
  */
 public final class WidgetRenderer {
   public enum Kind { AUTO, NEXT, TIMES, DHIKR, HIJRI_QIBLA, HADITH, AYAH, QUOTE }
-
-  private static final String SITE = "https://naja-ten.vercel.app";
 
   private static final int[] ROW = {R.id.row_fajr, R.id.row_sunrise, R.id.row_dhuhr, R.id.row_asr, R.id.row_maghrib, R.id.row_isha};
   private static final int[] NAME = {R.id.name_fajr, R.id.name_sunrise, R.id.name_dhuhr, R.id.name_asr, R.id.name_maghrib, R.id.name_isha};
@@ -194,8 +192,12 @@ public final class WidgetRenderer {
   }
 
   private static PendingIntent open(Context context, String route) {
-    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(SITE + route));
-    // Distinct request code per route so the PendingIntents never merge.
+    Intent intent = new Intent(context, MainActivity.class);
+    intent.putExtra(MainActivity.EXTRA_ROUTE, route);
+    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+    // PendingIntent identity ignores extras, so the data URI (and the request
+    // code) keep each route's PendingIntent distinct instead of merging.
+    intent.setData(Uri.parse("naja://widget" + route));
     return PendingIntent.getActivity(context, route.hashCode(), intent,
         PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
   }

@@ -57,7 +57,7 @@ function parseTime(value: string) {
   return (Number(h) || 0) * 60 + (Number(m) || 0);
 }
 
-/** Inside the 23:00-05:00 window where nothing should arrive unasked. */
+/** Inside the 23:00-05:00 window where nothing should arrive unasked (Fajr adhan excepted). */
 function inQuietWindow(minutes: number) {
   return minutes >= 23 * 60 || minutes < 5 * 60;
 }
@@ -128,7 +128,11 @@ export function dueFor(user: UserRow, now: Date): Due[] {
       }
 
       const delta = now.getTime() - entry.time.getTime();
-      if (delta >= 0 && delta < WINDOW_MS && !(prefs.quiet_hours && inQuietWindow(local.minutes))) {
+      // Fajr adhan is exempt from quiet hours: it almost always falls inside
+      // the 23:00-05:00 window, and waking for Fajr is the point of the
+      // alert. The pre-adhan lead reminder above stays quiet.
+      const quiet = prefs.quiet_hours && inQuietWindow(local.minutes) && key !== 'fajr';
+      if (delta >= 0 && delta < WINDOW_MS && !quiet) {
         out.push({
           kind: 'adhan',
           dedupe: `adhan:${key}:${local.day}`,

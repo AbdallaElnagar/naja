@@ -1,20 +1,11 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { PageHeader } from '@/components/ui/page-header';
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import { Github, Linkedin } from 'lucide-react';
 import { getLocale } from '@/lib/i18n';
+import { APP_VERSION } from '@/lib/version';
 
 export const metadata: Metadata = { title: 'عن التطبيق' };
-
-function version(): string {
-  try {
-    return (JSON.parse(readFileSync(path.join(process.cwd(), 'package.json'), 'utf8')) as { version?: string }).version ?? '';
-  } catch {
-    return '';
-  }
-}
 
 /** Exactly what the owner supplied, nothing added. */
 const DEVELOPER = {
@@ -41,7 +32,7 @@ export default async function AboutPage() {
         <dl className="mt-3 grid gap-2 text-xs text-muted-foreground">
           <div className="flex items-center justify-between gap-3">
             <dt>{ar ? 'الإصدار' : 'Version'}</dt>
-            <dd className="numerals-ltr">{version()}</dd>
+            <dd className="numerals-ltr">{APP_VERSION}</dd>
           </div>
           <div className="flex items-center justify-between gap-3">
             <dt>{ar ? 'النوع' : 'Type'}</dt>

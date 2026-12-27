@@ -1,7 +1,7 @@
 'use client';
 import { Skeleton } from '@/components/ui/skeleton';
 import { apiUrl } from '@/lib/api-url';
-import { readPlace, writePlace, readMethod, subscribePlace } from '@/lib/place-store';
+import { readPlace, writePlace, readMethod, writeMethod, readMadhab, writeMadhab } from '@/lib/place-store';
 
 import * as React from 'react';
 import { Compass, Loader2, MapPin, Search } from 'lucide-react';
@@ -91,11 +91,20 @@ export function PrayerTimesClient({
 
   // The account wins when there is one; a signed-out visitor keeps the local copy.
   React.useEffect(() => {
-    if (account) return;
+    if (account) {
+      // Mirror the account settings into the local store every other screen
+      // (and, through it, the home-screen widgets) reads, or they keep
+      // showing whatever city was picked on this device before sign-in.
+      writeMethod(account.method);
+      writeMadhab(account.madhab);
+      if (account.place) writePlace({ ...account.place, source: 'city' });
+      return;
+    }
     const saved = readPlace();
     if (saved) setPlace({ lat: saved.lat, lon: saved.lon, label: saved.label ?? '', timezone: saved.timezone });
     const savedMethod = readMethod();
     if (savedMethod && PRAYER_METHODS.some((m) => m.key === savedMethod)) setMethod(savedMethod);
+    setMadhab(readMadhab());
   }, [account]);
 
   // Always send the complete state: the row is one record, and a partial write
@@ -419,7 +428,7 @@ export function PrayerTimesClient({
                 value={method}
                 onChange={(event) => {
                   setMethod(event.target.value);
-                  window.localStorage.setItem('naja-method', event.target.value);
+                  writeMethod(event.target.value);
                   persist({ method: event.target.value, madhab, place });
                 }}
                 className="h-10 rounded-xl border border-border bg-background px-3 text-sm outline-none focus-visible:border-ring"
@@ -438,6 +447,7 @@ export function PrayerTimesClient({
                 onChange={(event) => {
                   const next = event.target.value as 'shafi' | 'hanafi';
                   setMadhab(next);
+                  writeMadhab(next);
                   persist({ method, madhab: next, place });
                 }}
                 className="h-10 rounded-xl border border-border bg-background px-3 text-sm outline-none focus-visible:border-ring"

@@ -163,6 +163,35 @@ public class NajaSystemPlugin extends Plugin {
         call.resolve(result);
     }
 
+    /**
+     * Mirrors the web layer's place / method / madhab into {@link Prefs}, the
+     * only settings the widgets and the next-prayer alarm can read. Without
+     * this they forever compute for the Cairo defaults. Saving also redraws
+     * every widget and re-arms the alarms for the new place.
+     */
+    @PluginMethod
+    public void saveWidgetPrefs(PluginCall call) {
+        Context context = getContext();
+        double lat = call.getDouble("lat", Prefs.lat(context));
+        double lon = call.getDouble("lon", Prefs.lon(context));
+        if (Double.isNaN(lat) || Double.isInfinite(lat) || Double.isNaN(lon) || Double.isInfinite(lon)
+                || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+            call.reject("invalid coordinates");
+            return;
+        }
+        String city = call.getString("city", Prefs.city(context));
+        String method = call.getString("method", Prefs.method(context));
+        String madhab = call.getString("madhab", Prefs.madhab(context));
+        Prefs.save(context, lat, lon,
+            city == null || city.isEmpty() ? Prefs.city(context) : city,
+            method == null || method.isEmpty() ? Prefs.method(context) : method,
+            madhab == null || madhab.isEmpty() ? Prefs.madhab(context) : madhab);
+        PrayerWidgetProvider.refreshAll(context);
+        JSObject result = new JSObject();
+        result.put("saved", true);
+        call.resolve(result);
+    }
+
     @PluginMethod
     public void openNotificationSettings(PluginCall call) {
         Intent intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);

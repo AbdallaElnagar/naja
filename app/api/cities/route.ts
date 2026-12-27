@@ -39,6 +39,8 @@ function load() {
 /** Manual location search. Data: GeoNames cities15000 + alternate names, CC BY 4.0. */
 export async function GET(request: Request) {
   const q = new URL(request.url).searchParams.get('q')?.trim() ?? '';
+  // No city name is anywhere near this long; a huge q is only a scan to burn.
+  if (q.length > 64) return NextResponse.json({ source: null, cities: [], error: 'query_too_long' }, { status: 400 });
   const { cities, source } = load();
   if (q.length < 2) return NextResponse.json({ source, cities: [] });
 

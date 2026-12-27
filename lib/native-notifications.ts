@@ -18,7 +18,7 @@ import { registerPlugin } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { computePrayerTimes } from '@/lib/prayer';
 import { withTimeout } from '@/lib/native-timeout';
-import { readPlace as sharedPlace } from '@/lib/place-store';
+import { readPlace as sharedPlace, readMethod as sharedMethod, readMadhab as sharedMadhab } from '@/lib/place-store';
 import { channelIdFor, findSound } from '@/lib/notification-sounds';
 
 export type ChannelKey = 'adhan' | 'azkar' | 'wird' | 'sleep' | 'general';
@@ -128,6 +128,9 @@ type NajaSystemPlugin = {
     }>;
     resetChannel: (options: { id: string }) => Promise<void>;
     refreshWidgets: () => Promise<{ refreshed: boolean }>;
+    saveWidgetPrefs: (options: {
+      lat: number; lon: number; city: string; method: string; madhab: string;
+    }) => Promise<{ saved: boolean }>;
     appVersion: () => Promise<{ name: string; code: number }>;
     createChannels: (options?: { choices?: Record<string, string> }) => Promise<void>;
     testNotification: (options: { id: string; title: string }) => Promise<{ posted: boolean }>;
@@ -182,6 +185,28 @@ export async function openNotificationSettings(): Promise<void> {
 /** Asks the native side to redraw the home-screen widget. */
 export async function refreshWidgets(): Promise<void> {
   await call(system().refreshWidgets(), 'refreshWidgets');
+}
+
+/**
+ * Mirrors the web place / method / madhab into the native prefs the widgets
+ * (and the next-prayer alarm) read. Nothing called the native save before,
+ * so the widgets forever computed for the Cairo defaults whatever city the
+ * user picked in the app. The native side redraws the widgets on save.
+ */
+export async function syncWidgetPrefs(): Promise<void> {
+  if (!isNativeApp()) return;
+  const place = sharedPlace();
+  await call(
+    system().saveWidgetPrefs({
+      lat: place?.lat ?? 30.0444,
+      lon: place?.lon ?? 31.2357,
+      // A GPS fix has no city name; never mirror a blank label.
+      city: place?.label ?? (place ? 'موقعي الحالي' : 'القاهرة'),
+      method: sharedMethod(),
+      madhab: sharedMadhab(),
+    }),
+    'saveWidgetPrefs',
+  );
 }
 
 /** What the phone really holds for a channel: exists, and how loud the system treats it. */
@@ -325,14 +350,26 @@ function parseTime(value: string, fallback: [number, number]): { hour: number; m
   return at(Math.min(23, Number(match[1])), Math.min(59, Number(match[2])));
 }
 
+/**
+ * Custom reminders (components/features/reminders-client.tsx) own ids
+ * 3000-3899 and schedule themselves; scheduleAll must never wipe them.
+ */
+export const CUSTOM_REMINDER_ID_MIN = 3000;
+export const CUSTOM_REMINDER_ID_MAX = 3899;
+
+function isCustomReminderId(id: number): boolean {
+  return id >= CUSTOM_REMINDER_ID_MIN && id <= CUSTOM_REMINDER_ID_MAX;
+}
+
 /** Schedules everything that is switched on: the next seven days of prayers and one daily repeat per reminder. */
 export async function scheduleAll(settings: NativeSettings): Promise<number> {
   const LocalNotifications = localNotifications();
   await ensureChannels(settings);
-  await cancelAll();
+  await cancelAll({ preserveCustomReminders: true });
 
   const place = readPlace();
   const method = readMethod();
+  const madhab = sharedMadhab();
   const now = Date.now();
   const items: Parameters<typeof LocalNotifications.schedule>[0]['notifications'] = [];
 
@@ -341,7 +378,7 @@ export async function scheduleAll(settings: NativeSettings): Promise<number> {
       const date = new Date();
       date.setDate(date.getDate() + day);
       date.setHours(12, 0, 0, 0);
-      const times = computePrayerTimes({ latitude: place.lat, longitude: place.lon, method, madhab: 'shafi', date });
+      const times = computePrayerTimes({ latitude: place.lat, longitude: place.lon, method, madhab, date });
 
       for (const prayer of PRAYERS) {
         const entry = times.list.find((item) => item.key === prayer.key);
@@ -458,12 +495,21 @@ export async function testChannel(key: ChannelKey, settings: NativeSettings = DE
   }), CALL_TIMEOUT_MS, 'testSchedule');
 }
 
-export async function cancelAll(): Promise<void> {
+/**
+ * Cancels pending notifications. By default everything goes (the explicit
+ * "stop all" action); scheduleAll passes preserveCustomReminders so a
+ * reschedule of prayers/azkar leaves the user's custom reminders (ids
+ * 3000-3899, owned by reminders-client) untouched.
+ */
+export async function cancelAll(options?: { preserveCustomReminders?: boolean }): Promise<void> {
   const LocalNotifications = localNotifications();
   const pending = await withTimeout(LocalNotifications.getPending(), CALL_TIMEOUT_MS, 'getPending');
-  if (pending.notifications.length) {
+  const targets = pending.notifications.filter(
+    (item) => !(options?.preserveCustomReminders && isCustomReminderId(item.id)),
+  );
+  if (targets.length) {
     await withTimeout(
-      LocalNotifications.cancel({ notifications: pending.notifications.map((item) => ({ id: item.id })) }),
+      LocalNotifications.cancel({ notifications: targets.map((item) => ({ id: item.id })) }),
       CALL_TIMEOUT_MS,
       'cancel',
     );

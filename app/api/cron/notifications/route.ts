@@ -9,9 +9,14 @@ export const maxDuration = 60;
 
 function secretEq(a:string|undefined,b:string|undefined){if(!a||!b)return false;const x=Buffer.from(a),y=Buffer.from(b);return x.length===y.length&&timingSafeEqual(x,y)}
 async function authorized(request: Request) {
-  const bearer = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
-  if (secretEq(bearer, process.env.CRON_SECRET)) return true;
+  const match = /^Bearer\s+(\S{1,512})$/.exec(request.headers.get('authorization') ?? '');
+  const bearer = match?.[1];
   if (!bearer) return false;
+  if (secretEq(bearer, process.env.CRON_SECRET)) return true;
+  // The stored cron_key is 64 hex chars (migration 0020). Anything else is
+  // not worth a database lookup: unauthenticated callers must not be able to
+  // turn every guess into a service-role query.
+  if (!/^[0-9a-f]{64}$/i.test(bearer)) return false;
   const supabase = serviceClient();
   const { data } = await supabase.from('app_secrets').select('value').eq('key', 'cron_key').maybeSingle();
   return secretEq(bearer, data?.value as string|undefined);

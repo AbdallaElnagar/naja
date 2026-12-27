@@ -228,7 +228,8 @@ html {
   -webkit-text-stroke: 0.34px currentColor;
 }
 .mushaf-line { display: flex; flex-direction: row; justify-content: space-between; align-items: baseline; white-space: nowrap; line-height: 1.8; width: 100%; }
-.mushaf-line-word { cursor: pointer; }
+.mushaf-line-word { cursor: pointer; scroll-margin-top: 6rem; border-radius: 6px; transition: background-color 160ms ease; }
+.mushaf-line-word:target, .mushaf-line-word.is-flash { background-color: hsl(var(--accent) / 0.20); }
 .mushaf-line-mark { font-size: 1.12em; padding-inline: 0.05em; }
 .mushaf-lines .mushaf-surah-band { font-size: 0.8em; margin: 0.15em 0; }
 .mushaf-lines .mushaf-basmala { font-size: 0.95em; margin: 0.1em 0; }

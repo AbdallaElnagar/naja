@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { checkOrigin } from '@/lib/api-guard';
 import { createAuthClient } from '@/lib/supabase-auth';
 import { serviceClient } from '@/lib/supabase-server';
 
@@ -34,6 +35,8 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
+  const badOrigin = checkOrigin(request);
+  if (badOrigin) return badOrigin;
   const auth = await createAuthClient();
   const { data: userData } = await auth.auth.getUser();
   const user = userData.user;

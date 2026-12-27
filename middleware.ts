@@ -59,6 +59,13 @@ export async function middleware(request: NextRequest) {
   const pending: { name: string; value: string; options?: Record<string, unknown> }[] = [];
 
   const supabase = createServerClient(url, key, {
+    // Server-only auth: session cookie is httpOnly. Keep in sync with
+    // lib/supabase-auth.ts (which middleware cannot import: next/headers).
+    cookieOptions: {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+    },
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (cookiesToSet) => {

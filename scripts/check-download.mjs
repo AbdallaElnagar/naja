@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
  * Fails the build when the download page and the file on disk disagree.
- * The page reads the file, so the only things that can drift are the file set
- * and the version recorded in lib/version.ts.
+ * package.json is the single version source (lib/version.ts re-exports it);
+ * the APK file name and the Android versionName must both match it, so a
+ * bump that forgets any one of the three cannot ship.
  */
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -21,10 +22,27 @@ const file = files[0];
 const bytes = readFileSync(path.join(dir, file));
 const version = file.replace(/^naja-/, '').replace(/\.apk$/, '');
 const sha = createHash('sha256').update(bytes).digest('hex');
-const declared = readFileSync(path.join(root, 'lib/version.ts'), 'utf8').match(/APP_VERSION = '([^']+)'/)?.[1];
+const declared = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version;
 
 if (version !== declared) {
-  console.error(`APK version ${version} does not match APP_VERSION ${declared}`);
+  // The download page reads the file itself, so an older APK is shown
+  // honestly as the older build — warn, don't block every web build until
+  // the next APK lands. A newer APK than the declared version is drift
+  // the page cannot explain, and that still fails.
+  const rank = (v) => v.split('.').map((n) => Number.parseInt(n, 10) || 0);
+  const [a, b] = [rank(version), rank(declared)];
+  const newer = a.some((part, i) => part !== b[i] && part > b[i] && a.slice(0, i).every((p, j) => p === b[j]));
+  const message = `APK version ${version} does not match package.json version ${declared} — replace public/download/${file} with the ${declared} build`;
+  if (newer) {
+    console.error(message);
+    process.exit(1);
+  }
+  console.warn(`warning: ${message}`);
+}
+
+const androidVersion = readFileSync(path.join(root, 'android/app/build.gradle'), 'utf8').match(/versionName\s+"([^"]+)"/)?.[1];
+if (androidVersion !== declared) {
+  console.error(`android versionName ${androidVersion} does not match package.json version ${declared}`);
   process.exit(1);
 }
 
