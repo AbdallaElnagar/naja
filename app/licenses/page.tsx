@@ -223,6 +223,14 @@ export default async function LicensesPage() {
               </dd>
             </div>
             <div>
+              <dt className="text-foreground">أذان الشيخ محمد جازي عبدالله</dt>
+              <dd>
+                <a className="text-accent-ink underline underline-offset-4" href="https://youtu.be/3z72UYe3Hh0" target="_blank" rel="noreferrer noopener">
+                  قناة الشيخ الرسمية على يوتيوب — أُضيف بناءً على تأكيد صاحب التطبيق أن الشيخ تركه دون حقوق
+                </a>
+              </dd>
+            </div>
+            <div>
               <dt className="text-foreground">أذان عاقب عزيز — Aaqib Azeez — CC0 1.0</dt>
               <dd>
                 <a className="text-accent-ink underline underline-offset-4" href="https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3" target="_blank" rel="noreferrer noopener">

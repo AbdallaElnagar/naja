@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Check, ExternalLink, Loader2, Pause, Play } from 'lucide-react';
+import { Check, Loader2, Pause, Play } from 'lucide-react';
 import { ADHAN_SOUNDS, findSound } from '@/lib/notification-sounds';
 
 const KEY = 'naja-native-reminders';
@@ -19,7 +19,6 @@ export function AdhanPlayer({ locale }: { locale: 'ar' | 'en' }) {
   const [voice, setVoice] = React.useState('adam');
   const [playing, setPlaying] = React.useState<string | null>(null);
   const [state, setState] = React.useState<'idle' | 'loading' | 'blocked' | 'failed'>('idle');
-  const [showJazi, setShowJazi] = React.useState(false);
 
   React.useEffect(() => {
     try {
@@ -106,45 +105,7 @@ export function AdhanPlayer({ locale }: { locale: 'ar' | 'en' }) {
             </li>
           );
         })}
-        <li className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setShowJazi((value) => !value)}
-            aria-expanded={showJazi}
-            className="flex h-11 flex-1 items-center justify-between rounded-xl border border-border px-3 text-sm"
-          >
-            <span>{ar ? 'أذان الشيخ محمد جازي عبدالله' : 'Mohamed Jazi Abdullah adhan'}</span>
-            <span className="text-xs text-muted-foreground">{ar ? 'استماع يوتيوب' : 'YouTube'}</span>
-          </button>
-          <a
-            href="https://youtu.be/3z72UYe3Hh0"
-            target="_blank"
-            rel="noreferrer noopener"
-            aria-label={ar ? 'افتح أذان الشيخ محمد جازي على يوتيوب' : 'Open Mohamed Jazi adhan on YouTube'}
-            className="grid size-11 shrink-0 place-items-center rounded-xl border border-border text-muted-foreground"
-          >
-            <ExternalLink className="size-4" aria-hidden />
-          </a>
-        </li>
       </ul>
-      {showJazi ? (
-        <div className="mt-3 overflow-hidden rounded-xl border border-border">
-          <iframe
-            title={ar ? 'أذان الشيخ محمد جازي عبدالله' : 'Mohamed Jazi Abdullah adhan'}
-            src="https://www.youtube-nocookie.com/embed/3z72UYe3Hh0?rel=0"
-            className="aspect-video w-full"
-            loading="lazy"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allowFullScreen
-          />
-          <p className="p-2 text-xs text-muted-foreground">
-            {ar
-              ? 'استماع من قناة الشيخ الرسمية على يوتيوب. لا يمكن تعيينه صوتًا للإشعار حتى يتوفر ملف مرخّص.'
-              : 'Streaming from the sheikh’s official YouTube channel. It cannot be set as the notification sound without a licensed file.'}
-          </p>
-        </div>
-      ) : null}
       <p className="mt-2 text-xs text-muted-foreground">
         {ar
           ? 'الصوت المختار هو اللي هيتقال في إشعار الصلاة داخل التطبيق.'

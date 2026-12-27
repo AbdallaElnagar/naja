@@ -24,6 +24,7 @@ export const ADHAN_SOUNDS: SoundOption[] = [
   { id: 'makkah', nameAr: 'أذان الحرم المكي', nameEn: 'Makkah Haram adhan', raw: 'adhan_makkah', preview: '/audio/adhan-makkah.mp3' },
   { id: 'madinah', nameAr: 'أذان المسجد النبوي', nameEn: "Prophet's Mosque adhan", raw: 'adhan_madinah', preview: '/audio/adhan-madinah.mp3' },
   { id: 'tobar', nameAr: 'أذان الشيخ نصر الدين طوبار', nameEn: 'Nasr El-Din Tobar adhan', raw: 'adhan_tobar', preview: '/audio/adhan-tobar.mp3' },
+  { id: 'jazi', nameAr: 'أذان الشيخ محمد جازي عبدالله', nameEn: 'Mohamed Jazi Abdullah adhan', raw: 'adhan_jazi', preview: '/audio/adhan-jazi.mp3' },
   { id: 'aaqib', nameAr: 'أذان عاقب عزيز', nameEn: 'Aaqib Azeez adhan', raw: 'adhan_aaqib', preview: '/audio/adhan-aaqib.mp3' },
   { id: 'bell', nameAr: 'نغمة قصيرة بس', nameEn: 'Short tone only', raw: 'azkar', preview: '/audio/tone-bell.mp3' },
   { id: 'silent', nameAr: 'صامت (اهتزاز بس)', nameEn: 'Silent (vibration only)', raw: null, preview: null },
