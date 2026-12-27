@@ -5,7 +5,7 @@
   android:layout_height="match_parent"
   android:background="@drawable/widget_bg"
   android:orientation="vertical"
-  android:padding="16dp"
+  android:padding="12dp"
   android:gravity="center_vertical">
 
   <LinearLayout
@@ -26,7 +26,7 @@
       android:text="@string/widget_hijri_title"
       android:textColor="@color/naja_gold_soft"
       android:textSize="12sp"
-      android:textStyle="bold" />
+      android:textStyle="bold"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
   </LinearLayout>
 
   <TextView
@@ -39,7 +39,7 @@
     android:text="17 رجب 1448 هـ"
     android:textColor="@color/naja_ink"
     android:textSize="22sp"
-    android:textStyle="bold" />
+    android:textStyle="bold"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
 
   <TextView
     android:id="@+id/gregorian_date"
@@ -50,7 +50,7 @@
     android:maxLines="1"
     android:text="الأحد، 27 ديسمبر 2026"
     android:textColor="@color/naja_dim"
-    android:textSize="12sp" />
+    android:textSize="12sp"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
 
   <View
     android:layout_width="match_parent"
@@ -81,7 +81,7 @@
         android:maxLines="1"
         android:text="@string/widget_qibla_title"
         android:textColor="@color/naja_dim"
-        android:textSize="11sp" />
+        android:textSize="11sp"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
       <TextView
         android:id="@+id/qibla_bearing"
         android:layout_width="match_parent"
@@ -90,7 +90,7 @@
         android:text="136° · جنوب شرق"
         android:textColor="@color/naja_gold_soft"
         android:textSize="17sp"
-        android:textStyle="bold" />
+        android:textStyle="bold"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
     </LinearLayout>
     <TextView
       android:id="@+id/widget_city"
@@ -99,7 +99,7 @@
       android:maxLines="1"
       android:text="القاهرة"
       android:textColor="@color/naja_dim"
-      android:textSize="12sp" />
+      android:textSize="12sp"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
   </LinearLayout>
 
   <TextView
@@ -110,5 +110,5 @@
     android:maxLines="1"
     android:text="الصلاة الجاية · المغرب · 17:03"
     android:textColor="@color/naja_mint"
-    android:textSize="12sp" />
+    android:textSize="12sp"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
 </LinearLayout>

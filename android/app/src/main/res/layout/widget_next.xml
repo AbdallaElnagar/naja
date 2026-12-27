@@ -29,7 +29,7 @@
       android:text="القاهرة"
       android:textColor="@color/naja_ink"
       android:textSize="11sp"
-      android:textStyle="bold" />
+      android:textStyle="bold"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
     <TextView
       android:id="@+id/widget_hijri"
       android:layout_width="wrap_content"
@@ -37,7 +37,7 @@
       android:maxLines="1"
       android:text="17 رجب 1448 هـ"
       android:textColor="@color/naja_gold_soft"
-      android:textSize="11sp" />
+      android:textSize="11sp"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
   </LinearLayout>
   <LinearLayout
     android:layout_width="match_parent"
@@ -55,7 +55,7 @@
       android:text="المغرب"
       android:textColor="@color/naja_ink"
       android:textSize="26sp"
-      android:textStyle="bold" />
+      android:textStyle="bold"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
     <TextView
       android:id="@+id/countdown"
       android:layout_width="wrap_content"
@@ -66,7 +66,7 @@
       android:text="1:24"
       android:textColor="@color/naja_gold_soft"
       android:textSize="22sp"
-      android:textStyle="bold" />
+      android:textStyle="bold"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
   </LinearLayout>
 
   <TextView
@@ -77,5 +77,5 @@
     android:maxLines="1"
     android:text="الصلاة الجاية · 17:03"
     android:textColor="@color/naja_dim"
-    android:textSize="11sp" />
+    android:textSize="11sp"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
 </LinearLayout>

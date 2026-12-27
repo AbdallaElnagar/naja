@@ -231,6 +231,18 @@ export default async function LicensesPage() {
               </dd>
             </div>
             <div>
+              <dt className="text-foreground">صوت تحفة الأطفال والجزرية</dt>
+              <dd>قراءة صوتية مولّدة آليًا لأبيات المتنين التراثيين في الملك العام، مضمّنة في التطبيق للاستماع من غير نت.</dd>
+            </div>
+            <div>
+              <dt className="text-foreground">السيرة النبوية — أحمد عامر</dt>
+              <dd>
+                <a className="text-accent-ink underline underline-offset-4" href="https://anchor.fm/s/b9963fd4/podcast/rss" target="_blank" rel="noreferrer noopener">
+                  البودكاست الرسمي — الحلقات تُبث وتُنزَّل من مصدرها على جهاز المستخدم ولا تُستضاف في التطبيق
+                </a>
+              </dd>
+            </div>
+            <div>
               <dt className="text-foreground">أذان عاقب عزيز — Aaqib Azeez — CC0 1.0</dt>
               <dd>
                 <a className="text-accent-ink underline underline-offset-4" href="https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3" target="_blank" rel="noreferrer noopener">

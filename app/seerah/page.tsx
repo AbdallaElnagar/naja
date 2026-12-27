@@ -7,6 +7,7 @@ import { formatNumber } from '@/lib/numbers';
 import { seerahBook } from '@/lib/seerah';
 import { SeerahResume } from '@/components/seerah/seerah-position';
 import { TextSearch } from '@/components/shared/text-search';
+import { SeerahAudio } from '@/components/seerah/seerah-audio';
 
 export const metadata: Metadata = { title: 'السيرة النبوية' };
 
@@ -22,6 +23,8 @@ export default async function SeerahPage() {
       <p className="text-xs leading-6 text-muted-foreground">
         {book.author} — {formatNumber(book.chapters.length)} {ar ? 'فصلاً' : 'chapters'}
       </p>
+
+      <SeerahAudio />
 
       <SeerahResume label={ar ? 'كمّل من حيث وقفت' : 'Continue reading'} />
 
