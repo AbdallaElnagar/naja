@@ -10,7 +10,6 @@
   android:maxResizeHeight="400dp"
   android:updatePeriodMillis="1800000"
   android:initialLayout="@layout/widget_hijri_qibla"
-  android:previewLayout="@layout/widget_hijri_qibla"
   android:previewImage="@drawable/widget_preview_hijri_qibla"
   android:description="@string/widget_hijri_qibla_desc"
   android:resizeMode="horizontal|vertical"

@@ -10,7 +10,6 @@
   android:maxResizeHeight="400dp"
   android:updatePeriodMillis="1800000"
   android:initialLayout="@layout/widget_times"
-  android:previewLayout="@layout/widget_times"
   android:previewImage="@drawable/widget_preview_prayer"
   android:description="@string/widget_times_desc"
   android:resizeMode="horizontal|vertical"

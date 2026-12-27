@@ -28,7 +28,7 @@
       android:text="القاهرة"
       android:textColor="@color/naja_ink"
       android:textSize="12sp"
-      android:textStyle="bold"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
+      android:textStyle="bold"/>
     <TextView
       android:id="@+id/widget_hijri"
       android:layout_width="wrap_content"
@@ -36,7 +36,7 @@
       android:maxLines="1"
       android:text="17 رجب 1448 هـ"
       android:textColor="@color/naja_gold_soft"
-      android:textSize="11sp"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
+      android:textSize="11sp"/>
   </LinearLayout>
   <LinearLayout
     android:layout_width="match_parent"
@@ -54,7 +54,7 @@
       android:text="المغرب"
       android:textColor="@color/naja_ink"
       android:textSize="22sp"
-      android:textStyle="bold"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
+      android:textStyle="bold"/>
     <TextView
       android:id="@+id/countdown"
       android:layout_width="wrap_content"
@@ -65,7 +65,7 @@
       android:text="1:24"
       android:textColor="@color/naja_gold_soft"
       android:textSize="19sp"
-      android:textStyle="bold"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
+      android:textStyle="bold"/>
   </LinearLayout>
 
   <TextView
@@ -76,8 +76,8 @@
     android:maxLines="1"
     android:text="الصلاة الجاية · 17:03"
     android:textColor="@color/naja_dim"
-    android:textSize="11sp"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
-  <View
+    android:textSize="11sp"/>
+  <LinearLayout
     android:layout_width="match_parent"
     android:layout_height="1dp"
     android:layout_marginTop="10dp"
@@ -89,28 +89,28 @@
     android:layout_marginTop="6dp"
     android:orientation="vertical">
     <LinearLayout android:id="@+id/row_fajr" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingLeft="8dp" android:paddingRight="8dp" android:paddingTop="4dp" android:paddingBottom="4dp">
-      <TextView android:id="@+id/name_fajr" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="الفجر" android:textColor="@color/naja_ink" android:textSize="14sp"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
-      <TextView android:id="@+id/time_fajr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="05:12" android:textColor="@color/naja_ink" android:textSize="14sp"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
+      <TextView android:id="@+id/name_fajr" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="الفجر" android:textColor="@color/naja_ink" android:textSize="14sp"/>
+      <TextView android:id="@+id/time_fajr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="05:12" android:textColor="@color/naja_ink" android:textSize="14sp"/>
     </LinearLayout>
     <LinearLayout android:id="@+id/row_sunrise" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingLeft="8dp" android:paddingRight="8dp" android:paddingTop="4dp" android:paddingBottom="4dp">
-      <TextView android:id="@+id/name_sunrise" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="الشروق" android:textColor="@color/naja_dim" android:textSize="14sp"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
-      <TextView android:id="@+id/time_sunrise" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="06:41" android:textColor="@color/naja_dim" android:textSize="14sp"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
+      <TextView android:id="@+id/name_sunrise" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="الشروق" android:textColor="@color/naja_dim" android:textSize="14sp"/>
+      <TextView android:id="@+id/time_sunrise" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="06:41" android:textColor="@color/naja_dim" android:textSize="14sp"/>
     </LinearLayout>
     <LinearLayout android:id="@+id/row_dhuhr" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingLeft="8dp" android:paddingRight="8dp" android:paddingTop="4dp" android:paddingBottom="4dp">
-      <TextView android:id="@+id/name_dhuhr" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="الظهر" android:textColor="@color/naja_ink" android:textSize="14sp"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
-      <TextView android:id="@+id/time_dhuhr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="11:58" android:textColor="@color/naja_ink" android:textSize="14sp"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
+      <TextView android:id="@+id/name_dhuhr" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="الظهر" android:textColor="@color/naja_ink" android:textSize="14sp"/>
+      <TextView android:id="@+id/time_dhuhr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="11:58" android:textColor="@color/naja_ink" android:textSize="14sp"/>
     </LinearLayout>
     <LinearLayout android:id="@+id/row_asr" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingLeft="8dp" android:paddingRight="8dp" android:paddingTop="4dp" android:paddingBottom="4dp">
-      <TextView android:id="@+id/name_asr" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="العصر" android:textColor="@color/naja_ink" android:textSize="14sp"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
-      <TextView android:id="@+id/time_asr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="14:47" android:textColor="@color/naja_ink" android:textSize="14sp"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
+      <TextView android:id="@+id/name_asr" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="العصر" android:textColor="@color/naja_ink" android:textSize="14sp"/>
+      <TextView android:id="@+id/time_asr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="14:47" android:textColor="@color/naja_ink" android:textSize="14sp"/>
     </LinearLayout>
     <LinearLayout android:id="@+id/row_maghrib" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingLeft="8dp" android:paddingRight="8dp" android:paddingTop="4dp" android:paddingBottom="4dp">
-      <TextView android:id="@+id/name_maghrib" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="المغرب" android:textColor="@color/naja_ink" android:textSize="14sp"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
-      <TextView android:id="@+id/time_maghrib" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="17:03" android:textColor="@color/naja_ink" android:textSize="14sp"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
+      <TextView android:id="@+id/name_maghrib" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="المغرب" android:textColor="@color/naja_ink" android:textSize="14sp"/>
+      <TextView android:id="@+id/time_maghrib" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="17:03" android:textColor="@color/naja_ink" android:textSize="14sp"/>
     </LinearLayout>
     <LinearLayout android:id="@+id/row_isha" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingLeft="8dp" android:paddingRight="8dp" android:paddingTop="4dp" android:paddingBottom="4dp">
-      <TextView android:id="@+id/name_isha" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="العشاء" android:textColor="@color/naja_ink" android:textSize="14sp"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
-      <TextView android:id="@+id/time_isha" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="18:25" android:textColor="@color/naja_ink" android:textSize="14sp"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
+      <TextView android:id="@+id/name_isha" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="العشاء" android:textColor="@color/naja_ink" android:textSize="14sp"/>
+      <TextView android:id="@+id/time_isha" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="18:25" android:textColor="@color/naja_ink" android:textSize="14sp"/>
     </LinearLayout>
   </LinearLayout>
   <TextView
@@ -125,5 +125,5 @@
     android:text="@string/widget_qibla_shortcut"
     android:textColor="@color/naja_gold_soft"
     android:textSize="12sp"
-    android:textStyle="bold"  android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="22sp" android:autoSizeStepGranularity="1sp"/>
+    android:textStyle="bold"/>
 </LinearLayout>
