@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 
 import * as React from 'react';
 import { Check, ChevronDown, X } from 'lucide-react';
@@ -73,9 +74,9 @@ export function TajweedLessons() {
                   </p>
                   <p className="text-caption text-muted-foreground">
                     {lesson.example.ref} — {lesson.example.note}{' '}
-                    <a href={`/quran/${lesson.example.surah}#ayah-${lesson.example.ayah}`} className="text-accent-ink underline">
+                    <Link href={`/quran/${lesson.example.surah}#ayah-${lesson.example.ayah}`} className="text-accent-ink underline">
                       افتح الآية واسمعها
-                    </a>
+                    </Link>
                   </p>
                 </div>
                 <p>

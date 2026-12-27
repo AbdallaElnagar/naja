@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { PageHeader } from '@/components/ui/page-header';
 import { Card, CardContent } from '@/components/ui/card';
@@ -18,7 +19,7 @@ export default async function DivisionsPage() {
       <h2 className="text-body font-medium">{title}</h2>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {items.map((item) => (
-          <a key={item.number} href={`/quran/page/${item.page}`} className="block">
+          <Link key={item.number} href={`/quran/page/${item.page}`} className="block">
             <Card className="h-full min-h-[76px] transition-colors duration-150 hover:border-primary/40">
               <CardContent className="flex h-full flex-col justify-between gap-1 pt-4">
                 <span className="text-body font-medium">
@@ -29,7 +30,7 @@ export default async function DivisionsPage() {
                 </span>
               </CardContent>
             </Card>
-          </a>
+          </Link>
         ))}
       </div>
     </section>

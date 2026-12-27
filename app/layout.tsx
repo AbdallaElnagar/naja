@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
@@ -113,23 +114,23 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </a>
         <header className="sticky top-0 z-40 border-b border-border/60 bg-background/82 backdrop-blur-xl">
           <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-2 px-4">
-            <a href="/" className="flex shrink-0 items-center gap-2.5">
+            <Link href="/" className="flex shrink-0 items-center gap-2.5">
               <Logo size={38} className="text-primary" />
               <span className="font-quran text-xl font-semibold leading-none">نَجا</span>
-            </a>
+            </Link>
             <div className="flex min-w-0 items-center gap-1">
               <div className="hidden md:block">
                 <SiteNav items={items} locale={locale} />
               </div>
               <LocaleToggle locale={locale} label={t['nav.switchLanguage']} />
               <ThemeToggle label={t['nav.toggleTheme']} />
-              <a
+              <Link
                 href="/settings"
                 aria-label={locale === 'ar' ? 'الإعدادات' : 'Settings'}
                 className="grid size-10 shrink-0 place-items-center rounded-2xl border border-border bg-card text-muted-foreground transition-colors hover:text-primary"
               >
                 <Settings className="size-4" />
-              </a>
+              </Link>
             </div>
           </div>
         </header>

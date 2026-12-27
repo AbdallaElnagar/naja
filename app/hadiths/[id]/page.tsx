@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PageHeader } from '@/components/ui/page-header';
@@ -66,14 +67,14 @@ export default async function HadithCategoryPage({
       {children.length > 0 ? (
         <div className="flex flex-wrap gap-2">
           {children.map((child) => (
-            <a
+            <Link
               key={child.id}
               href={`/hadiths/${child.id}`}
               className="rounded-full border border-border bg-card px-3 py-1.5 text-xs hover:border-primary/40"
             >
               {child.title}
               <span className="numerals-ltr ms-2 text-muted-foreground">({formatNumber(child.branch)})</span>
-            </a>
+            </Link>
           ))}
         </div>
       ) : null}
@@ -118,12 +119,12 @@ export default async function HadithCategoryPage({
           {pages > 1 ? (
             <nav className="flex items-center justify-between gap-3 text-xs" aria-label={ar ? 'التنقل بين الصفحات' : 'Pages'}>
               {current > 1 ? (
-                <a
+                <Link
                   href={`/hadiths/${category.id}?page=${current - 1}`}
                   className="rounded-full border border-border bg-card px-3 py-1.5"
                 >
                   {ar ? 'السابق' : 'Previous'}
-                </a>
+                </Link>
               ) : (
                 <span />
               )}
@@ -131,12 +132,12 @@ export default async function HadithCategoryPage({
                 {formatNumber(from + 1)}–{formatNumber(from + shown.length)} / {formatNumber(rows.length)}
               </span>
               {current < pages ? (
-                <a
+                <Link
                   href={`/hadiths/${category.id}?page=${current + 1}`}
                   className="rounded-full border border-border bg-card px-3 py-1.5"
                 >
                   {ar ? 'التالي' : 'Next'}
-                </a>
+                </Link>
               ) : (
                 <span />
               )}

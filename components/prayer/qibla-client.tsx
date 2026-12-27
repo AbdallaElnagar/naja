@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { readPlace, writePlace, subscribePlace } from '@/lib/place-store';
 
 import * as React from 'react';
@@ -129,12 +130,12 @@ export function QiblaClient({ labels }: { labels: QiblaLabels }) {
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <a
+              <Link
                 href="/prayer-times"
                 className="text-xs text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground"
               >
                 {labels.changeCity}
-              </a>
+              </Link>
               <Button variant="outline" size="sm" onClick={useMyLocation} disabled={locating}>
                 {locating ? <Loader2 className="animate-spin" /> : <Navigation />}
                 {labels.useLocation}

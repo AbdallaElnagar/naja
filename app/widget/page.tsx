@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { PageHeader } from '@/components/ui/page-header';
 import { getLocale } from '@/lib/i18n';
@@ -53,9 +54,9 @@ export default async function WidgetPage() {
             ? 'الويدجت جزء من تطبيق أندرويد؛ من المتصفح مفيش ويدجت يضاف للشاشة الرئيسية.'
             : 'The widget is part of the Android app; a browser cannot add one.'}
         </p>
-        <a href="/download" className="mt-3 inline-flex h-11 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground">
+        <Link href="/download" className="mt-3 inline-flex h-11 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground">
           {ar ? 'تنزيل التطبيق' : 'Download the app'}
-        </a>
+        </Link>
       </section>
     </div>
   );

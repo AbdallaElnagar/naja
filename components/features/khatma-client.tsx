@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 
 import * as React from 'react';
 import { BookOpen, Check, RotateCcw } from 'lucide-react';
@@ -107,13 +108,13 @@ export function KhatmaClient({ locale }: { locale: 'ar' | 'en' }) {
               <span className="numerals-ltr font-semibold">{toPage}</span>
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <a
+              <Link
                 href={`/quran/page/${fromPage}`}
                 className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground"
               >
                 <BookOpen className="size-4" aria-hidden />
                 {ar ? 'افتح ورد النهاردة' : "Open today's wird"}
-              </a>
+              </Link>
               <button
                 type="button"
                 disabled={doneToday}

@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 
 import * as React from 'react';
 import { RefreshCw } from 'lucide-react';
@@ -64,9 +65,9 @@ export function AppUpdateBar({ labels }: { labels: { update: string; reload: str
       <RefreshCw className="size-3.5 text-primary" aria-hidden />
       <span className="font-medium text-foreground">{labels.update}</span>
       {inApp ? (
-        <a href="/download" className="ms-auto rounded-xl bg-primary px-2.5 py-1 font-medium text-primary-foreground">
+        <Link href="/download" className="ms-auto rounded-xl bg-primary px-2.5 py-1 font-medium text-primary-foreground">
           {labels.open}
-        </a>
+        </Link>
       ) : (
         <button
           type="button"

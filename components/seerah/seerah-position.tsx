@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 
 import * as React from 'react';
 
@@ -30,12 +31,12 @@ export function SeerahResume({ label }: { label: string }) {
   }, []);
   if (!stored) return null;
   return (
-    <a
+    <Link
       href={`/seerah/${stored.id}`}
       className="flex items-center justify-between gap-3 rounded-2xl border border-primary/40 bg-primary/10 px-4 py-3 text-sm"
     >
       <span className="text-muted-foreground">{label}</span>
       <span className="font-medium text-foreground">{stored.title}</span>
-    </a>
+    </Link>
   );
 }

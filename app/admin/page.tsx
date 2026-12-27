@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { PageHeader } from '@/components/ui/page-header';
 import { redirect } from 'next/navigation';
@@ -66,9 +67,9 @@ export default async function AdminPage() {
             <span className="text-sm font-medium">{t['admin.queueTitle']}</span>
             <span className="text-xs text-muted-foreground">{t['admin.queueHint']}</span>
           </div>
-          <a href="/admin/review">
+          <Link href="/admin/review">
             <Button variant="default">{t['admin.openQueue']}</Button>
-          </a>
+          </Link>
         </CardContent>
       </Card>
 

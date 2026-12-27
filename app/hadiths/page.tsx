@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { PageHeader } from '@/components/ui/page-header';
 import { Card, CardContent } from '@/components/ui/card';
@@ -36,17 +37,17 @@ export default async function HadithsPage() {
         }}
       />
 
-      <a
+      <Link
         href="/seerah"
         className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-sm"
       >
         <span className="text-muted-foreground">{ar ? 'السيرة النبوية كاملة' : 'The full Seerah'}</span>
         <span className="font-medium">الفصول في سيرة الرسول — ابن كثير</span>
-      </a>
+      </Link>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {roots.map((category, index) => (
-          <a
+          <Link
             key={category.id}
             href={`/hadiths/${category.id}`}
             className={`block ${roots.length % 2 === 1 && index === roots.length - 1 ? 'col-span-2' : ''}`}
@@ -57,7 +58,7 @@ export default async function HadithsPage() {
                 <span className="numerals-ltr text-caption text-muted-foreground">{formatNumber(category.branch)}</span>
               </CardContent>
             </Card>
-          </a>
+          </Link>
         ))}
       </div>
 
@@ -67,14 +68,14 @@ export default async function HadithsPage() {
           .sort((a, b) => b.branch - a.branch)
           .slice(0, 12)
           .map((leaf) => (
-            <a
+            <Link
               key={leaf.id}
               href={`/hadiths/${leaf.id}`}
               className="rounded-full border border-border bg-card px-3 py-1.5 text-xs hover:border-primary/40"
             >
               {leaf.title}
               <span className="numerals-ltr ms-2 text-muted-foreground">({formatNumber(leaf.branch)})</span>
-            </a>
+            </Link>
           ))}
       </div>
     </div>

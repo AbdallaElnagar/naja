@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { PageHeader } from '@/components/ui/page-header';
 import { readFileSync } from 'node:fs';
@@ -53,17 +54,17 @@ export default async function AboutPage() {
           <div className="flex items-center justify-between gap-3">
             <dt>{ar ? 'المصادر' : 'Sources'}</dt>
             <dd>
-              <a href="/licenses" className="text-accent-ink underline underline-offset-4">
+              <Link href="/licenses" className="text-accent-ink underline underline-offset-4">
                 {ar ? 'صفحة المصادر والتراخيص' : 'Sources and licences'}
-              </a>
+              </Link>
             </dd>
           </div>
           <div className="flex items-center justify-between gap-3">
             <dt>{ar ? 'الخصوصية' : 'Privacy'}</dt>
             <dd>
-              <a href="/privacy" className="text-accent-ink underline underline-offset-4">
+              <Link href="/privacy" className="text-accent-ink underline underline-offset-4">
                 {ar ? 'سياسة الخصوصية' : 'Privacy policy'}
-              </a>
+              </Link>
             </dd>
           </div>
         </dl>
@@ -77,7 +78,7 @@ export default async function AboutPage() {
             <p className="text-xs text-muted-foreground">{ar ? 'مطوّر التطبيق' : 'Developer of NAJA'}</p>
           </div>
           <div className="flex shrink-0 items-center gap-1">
-            <a
+            <Link
               href={DEVELOPER.github}
               target="_blank"
               rel="noreferrer noopener"
@@ -85,8 +86,8 @@ export default async function AboutPage() {
               className="grid size-9 place-items-center rounded-xl border border-border text-muted-foreground"
             >
               <Github className="size-4" />
-            </a>
-            <a
+            </Link>
+            <Link
               href={DEVELOPER.linkedin}
               target="_blank"
               rel="noreferrer noopener"
@@ -94,7 +95,7 @@ export default async function AboutPage() {
               className="grid size-9 place-items-center rounded-xl border border-border text-muted-foreground"
             >
               <Linkedin className="size-4" />
-            </a>
+            </Link>
           </div>
         </div>
       </section>

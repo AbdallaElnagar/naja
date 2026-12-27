@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 
 import * as React from 'react';
 import { Loader2, Search } from 'lucide-react';
@@ -119,12 +120,12 @@ export function HadithSearch({
                 <li key={row.i} className="rounded-2xl border border-border bg-card p-3">
                   <div className="flex flex-col gap-1">
                     {category && titles[category] ? (
-                      <a
+                      <Link
                         href={`/hadiths/${category}`}
                         className="w-fit text-body font-medium text-accent-ink hover:underline"
                       >
                         {titles[category]}
-                      </a>
+                      </Link>
                     ) : null}
                     <p className="line-clamp-2 text-caption leading-7 text-muted-foreground" dir="auto">
                       <Highlight text={row.t} term={term} />

@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 
 import * as React from 'react';
 import { BookOpen, Check, Circle, Hand, RotateCcw, Sparkles } from 'lucide-react';
@@ -104,9 +105,9 @@ export function DailyHabits({ locale }: { locale: 'ar' | 'en' }) {
           );
           if (habit.key === 'tasbih') {
             return (
-              <a key={habit.key} href="/tasbih" className={className} aria-label={locale === 'ar' ? 'افتح المسبحة' : 'Open tasbih'}>
+              <Link key={habit.key} href="/tasbih" className={className} aria-label={locale === 'ar' ? 'افتح المسبحة' : 'Open tasbih'}>
                 {body}
-              </a>
+              </Link>
             );
           }
           return (

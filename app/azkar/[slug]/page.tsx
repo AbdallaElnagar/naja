@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getAzkar } from '@/lib/azkar';
@@ -27,9 +28,9 @@ export default async function AzkarCategoryPage({ params }: { params: Promise<{ 
     <AzkarStoreProvider>
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-2">
-          <a href="/azkar" className="text-xs text-muted-foreground hover:text-foreground">
+          <Link href="/azkar" className="text-xs text-muted-foreground hover:text-foreground">
             {ar ? 'كل الأقسام' : 'All categories'}
-          </a>
+          </Link>
           <span className="numerals-ltr text-xs text-muted-foreground">
             {formatNumber(category.items.length, locale)} {ar ? 'ذكر' : 'items'}
           </span>

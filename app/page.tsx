@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { ArrowLeft, Ellipsis, HandHeart, Search, Sparkles } from 'lucide-react';
 import { SectionGrid, SECTIONS } from '@/components/home/sections';
 import { PrayerHero } from '@/components/home/prayer-hero';
@@ -7,7 +8,7 @@ import { OccasionsBanner } from '@/components/home/occasions-banner';
 import { DailyHabits } from '@/components/home/daily-habits';
 import { TilawaCard } from '@/components/home/tilawa-card';
 import { DuaShare } from '@/components/home/dua-share';
-import { ayahAt, getSource, listSurahs } from '@/lib/quran';
+import { ayahAt, listSurahs } from '@/lib/quran';
 import { azkarAt, getAzkar } from '@/lib/azkar';
 import { duaAt, getDuas } from '@/lib/duas';
 import { dayIndex } from '@/lib/daily';
@@ -22,15 +23,14 @@ export default async function HomePage() {
   const locale = await getLocale();
   const ar = locale === 'ar';
 
-  const surahs = await listSurahs();
-  const azkar = await getAzkar();
-  const duas = await getDuas();
-  const source = await getSource();
-
-  const verse = await ayahAt(dayIndex(6236));
-  const hadith = await azkarAt(dayIndex(azkar.counts.items) * 2);
-  const dhikr = await azkarAt(dayIndex(azkar.counts.items) * 2 + 1);
-  const dua = await duaAt(dayIndex(duas.counts.items) * 3);
+  const [surahs, azkar, duas, verse] = await Promise.all([
+    listSurahs(), getAzkar(), getDuas(), ayahAt(dayIndex(6236)),
+  ]);
+  const [hadith, dhikr, dua] = await Promise.all([
+    azkarAt(dayIndex(azkar.counts.items) * 2),
+    azkarAt(dayIndex(azkar.counts.items) * 2 + 1),
+    duaAt(dayIndex(duas.counts.items) * 3),
+  ]);
 
   const surahAyahCounts: Record<string, number> = {};
   for (const surah of surahs) surahAyahCounts[String(surah.id)] = surah.ayah_count;
@@ -41,13 +41,13 @@ export default async function HomePage() {
         <div className="flex flex-col gap-1.5">
           <h1 className="font-quran text-2xl font-semibold leading-[1.6]">{ar ? 'يومك مع نَجا' : 'Your day with Naja'}</h1>
         </div>
-        <a
+        <Link
           href="/quran/search"
           aria-label={ar ? 'بحث في القرآن' : 'Search the Quran'}
           className="grid size-10 shrink-0 place-items-center rounded-2xl border border-border bg-card text-muted-foreground"
         >
           <Search className="size-4" />
-        </a>
+        </Link>
       </header>
 
       <AppUpdateBar
@@ -77,13 +77,13 @@ export default async function HomePage() {
           </div>
           <p className="quran-text mt-3 !text-[22px] !leading-[40px]">{verse.ayah.text_uthmani}</p>
           <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
-            <a
+            <Link
               href={`/quran/page/${verse.ayah.page}#ayah-${verse.ayah.ayah_number}`}
               className="inline-flex items-center gap-1 text-accent-ink underline decoration-accent/40 underline-offset-4"
             >
               {ar ? 'اقرأ في المصحف' : 'Read in the Quran'}
               <ArrowLeft className="size-3 rtl:rotate-180" />
-            </a>
+            </Link>
             <span className="numerals-ltr tabular-nums">
               {ar ? `الآية ${verse.ayah.ayah_number}` : `Ayah ${verse.ayah.ayah_number}`}
             </span>
@@ -125,13 +125,13 @@ export default async function HomePage() {
           <p className="mt-2 line-clamp-4 text-[15px] leading-8">{dhikr.item.text_ar}</p>
           <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">
             <span className="line-clamp-1">{dhikr.item.reference}</span>
-            <a
+            <Link
               href={`/azkar/${dhikr.category.slug}`}
               className="inline-flex shrink-0 items-center gap-1 text-accent-ink underline decoration-accent/40 underline-offset-4"
             >
               {ar ? 'المزيد' : 'More'}
               <ArrowLeft className="size-3 rtl:rotate-180" />
-            </a>
+            </Link>
           </div>
         </section>
       ) : null}
@@ -151,22 +151,22 @@ export default async function HomePage() {
             <span className="line-clamp-1">{dua.dua.reference}</span>
             <span className="flex shrink-0 items-center gap-2">
               <DuaShare text={`${dua.dua.text_ar}\n${dua.dua.reference}`} locale={locale} />
-              <a
+              <Link
                 href="/duas"
                 className="inline-flex items-center gap-1 text-accent-ink underline decoration-accent/40 underline-offset-4"
               >
                 {ar ? 'المزيد' : 'More'}
                 <ArrowLeft className="size-3 rtl:rotate-180" />
-              </a>
+              </Link>
             </span>
           </div>
         </section>
       ) : null}
 
       <p className="flex items-center justify-center gap-2 px-1 pt-1 text-center text-xs leading-5 text-muted-foreground">
-        <a href="/licenses" className="underline underline-offset-4">
+        <Link href="/licenses" className="underline underline-offset-4">
           {ar ? 'المصادر والتراخيص' : 'Sources and licences'}
-        </a>
+        </Link>
       </p>
     </div>
   );

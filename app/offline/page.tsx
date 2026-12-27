@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { dict, getLocale } from '@/lib/i18n';
 import { PageHeader } from '@/components/ui/page-header';
 
@@ -15,9 +16,9 @@ export default async function OfflinePage() {
           ? 'الصفحة دي مش محفوظة على جهازك بعد. الصفحات اللي فتحتها قبل كده — والقرآن والأذكار لو نزّلتها — بتشتغل عادي بدون نت.'
           : 'This page is not stored on your device yet. Pages you opened before — and the Quran and azkar once downloaded — keep working offline.'}
       </p>
-      <a href="/" className="rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground">
+      <Link href="/" className="rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground">
         {t['common.backHome']}
-      </a>
+      </Link>
     </div>
   );
 }

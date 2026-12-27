@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { PageHeader } from '@/components/ui/page-header';
 import { getLocale } from '@/lib/i18n';
@@ -46,13 +47,13 @@ export default async function QuotesPage({ searchParams }: { searchParams: Promi
       {pages > 1 ? (
         <nav className="flex items-center justify-between gap-3 text-caption" aria-label={ar ? 'الصفحات' : 'Pages'}>
           {current > 1 ? (
-            <a href={`/quotes?page=${current - 1}`} className="rounded-full border border-border px-3 py-1.5">{ar ? 'السابق' : 'Previous'}</a>
+            <Link href={`/quotes?page=${current - 1}`} className="rounded-full border border-border px-3 py-1.5">{ar ? 'السابق' : 'Previous'}</Link>
           ) : <span />}
           <span className="numerals-ltr text-muted-foreground">
             {formatNumber(from + 1)}–{formatNumber(from + shown.length)} / {formatNumber(all.length)}
           </span>
           {current < pages ? (
-            <a href={`/quotes?page=${current + 1}`} className="rounded-full border border-border px-3 py-1.5">{ar ? 'التالي' : 'Next'}</a>
+            <Link href={`/quotes?page=${current + 1}`} className="rounded-full border border-border px-3 py-1.5">{ar ? 'التالي' : 'Next'}</Link>
           ) : <span />}
         </nav>
       ) : null}

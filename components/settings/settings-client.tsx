@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 
 import * as React from 'react';
 import {
@@ -185,7 +186,7 @@ export function SettingsClient({ labels, version, notificationSummary }: { label
       </Section>
 
       <Section title={labels.notifications}>
-        <a href="/prayer-times" className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start">
+        <Link href="/prayer-times" className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start">
           <span className="flex min-w-0 items-center gap-3">
             <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-muted/60 text-accent-ink">
               <Clock className="size-4" />
@@ -196,8 +197,8 @@ export function SettingsClient({ labels, version, notificationSummary }: { label
             </span>
           </span>
           <ChevronLeft className="size-4 shrink-0 text-muted-foreground" />
-        </a>
-        <a href="/notifications" className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start">
+        </Link>
+        <Link href="/notifications" className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start">
           <span className="flex min-w-0 items-center gap-3">
             <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-muted/60 text-accent-ink">
               <Bell className="size-4" />
@@ -208,33 +209,33 @@ export function SettingsClient({ labels, version, notificationSummary }: { label
             </span>
           </span>
           <ChevronLeft className="size-4 shrink-0 text-muted-foreground" />
-        </a>
+        </Link>
       </Section>
 
       <Section title={labels.aboutApp}>
-        <a href="/about" className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start">
+        <Link href="/about" className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start">
           <span className="flex min-w-0 items-center gap-3">
             <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-muted/60 text-accent-ink"><Info className="size-4" /></span>
             <span className="text-sm font-medium">{labels.appInfo}</span>
           </span>
           <ChevronLeft className="size-4 shrink-0 text-muted-foreground" />
-        </a>
+        </Link>
 
-        <a href="/licenses" className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start">
+        <Link href="/licenses" className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start">
           <span className="flex min-w-0 items-center gap-3">
             <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-muted/60 text-accent-ink"><FileText className="size-4" /></span>
             <span className="text-sm font-medium">{labels.sources}</span>
           </span>
           <ChevronLeft className="size-4 shrink-0 text-muted-foreground" />
-        </a>
+        </Link>
 
-        <a href="/privacy" className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start">
+        <Link href="/privacy" className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start">
           <span className="flex min-w-0 items-center gap-3">
             <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-muted/60 text-accent-ink"><Lock className="size-4" /></span>
             <span className="text-sm font-medium">{labels.privacy}</span>
           </span>
           <ChevronLeft className="size-4 shrink-0 text-muted-foreground" />
-        </a>
+        </Link>
 
         <Row icon={<Star className="size-4" />} title={labels.rate} hint={labels.rateHint}>
           <span className="text-xs text-muted-foreground">{labels.soon}</span>
@@ -252,7 +253,7 @@ export function SettingsClient({ labels, version, notificationSummary }: { label
         </a>
 
         <Row icon={<User className="size-4" />} title={labels.developer} hint={labels.developerHint}>
-          <a href="/about#developer" className="text-xs text-accent-ink underline underline-offset-4">{labels.open}</a>
+          <Link href="/about#developer" className="text-xs text-accent-ink underline underline-offset-4">{labels.open}</Link>
         </Row>
 
         <Row icon={<Share2 className="size-4" />} title={labels.share} onClick={share}>

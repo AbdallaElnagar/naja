@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 
 import * as React from 'react';
 import { ArrowLeft, BookOpen, ListTree } from 'lucide-react';
@@ -68,13 +69,13 @@ export function TilawaCard({ surahAyahCounts, locale }: { surahAyahCounts: Recor
   const total = last ? surahAyahCounts[String(last.surahId)] ?? null : null;
 
   const marksChip = marks > 0 ? (
-    <a
+    <Link
       href="/bookmarks"
       className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-eyebrow text-muted-foreground hover:text-foreground"
     >
       {ar ? 'علاماتك' : 'Bookmarks'}
       <span className="numerals-ltr">({marks})</span>
-    </a>
+    </Link>
   ) : null;
 
   const seerahNewer = seerah && (!last || seerah.at > 0);
@@ -82,17 +83,17 @@ export function TilawaCard({ surahAyahCounts, locale }: { surahAyahCounts: Recor
     return (
       <section className="flex flex-col gap-2 rounded-3xl border border-border bg-card p-4 shadow-card">
         <div className="flex items-start justify-between gap-3">
-          <a href={`/seerah/${seerah.id}`} className="flex min-w-0 flex-col gap-1">
+          <Link href={`/seerah/${seerah.id}`} className="flex min-w-0 flex-col gap-1">
             <span className="text-body font-semibold">{ar ? 'كمّل قراءة' : 'Continue reading'}</span>
             <span className="truncate text-caption text-muted-foreground">{seerah.title}</span>
-          </a>
-          <a
+          </Link>
+          <Link
             href={`/seerah/${seerah.id}`}
             className="inline-flex h-9 shrink-0 items-center gap-2 rounded-2xl bg-primary px-3 text-caption font-medium text-primary-foreground"
           >
             <BookOpen className="size-4" />
             {ar ? 'السيرة' : 'Seerah'}
-          </a>
+          </Link>
         </div>
         {marksChip}
       </section>
@@ -109,10 +110,10 @@ export function TilawaCard({ surahAyahCounts, locale }: { surahAyahCounts: Recor
           </span>
           {marksChip}
         </div>
-        <a href="/seerah" className="inline-flex h-10 items-center gap-2 rounded-2xl bg-primary px-4 text-sm font-medium text-primary-foreground">
+        <Link href="/seerah" className="inline-flex h-10 items-center gap-2 rounded-2xl bg-primary px-4 text-sm font-medium text-primary-foreground">
           <BookOpen className="size-4" />
           {ar ? 'السيرة' : 'Seerah'}
-        </a>
+        </Link>
       </section>
     );
   }
@@ -145,17 +146,17 @@ export function TilawaCard({ surahAyahCounts, locale }: { surahAyahCounts: Recor
       </div>
 
       <div className="mt-3 flex items-center justify-between gap-2">
-        <a href="/quran" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground">
+        <Link href="/quran" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground">
           <ListTree className="size-3.5" />
           {ar ? 'فهرس السور' : 'Surah index'}
-        </a>
-        <a
+        </Link>
+        <Link
           href={last.page ? `/quran/page/${last.page}#ayah-${last.ayahNumber}` : `/quran/${last.surahId}#ayah-${last.ayahNumber}`}
           className="inline-flex h-9 items-center gap-1.5 rounded-2xl bg-primary px-4 text-xs font-medium text-primary-foreground"
         >
           {ar ? 'أكمل' : 'Resume'}
           <ArrowLeft className="size-3.5 rtl:rotate-180" />
-        </a>
+        </Link>
       </div>
     </section>
   );

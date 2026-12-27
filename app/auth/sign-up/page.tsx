@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { PageHeader } from '@/components/ui/page-header';
 import { Button } from '@/components/ui/button';
@@ -75,9 +76,9 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
         </CardContent>
       </Card>
 
-      <a href="/auth/sign-in" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
+      <Link href="/auth/sign-in" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
         {t['auth.toSignIn']}
-      </a>
+      </Link>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { PageHeader } from '@/components/ui/page-header';
 import { Search } from 'lucide-react';
@@ -21,9 +22,9 @@ export default async function QuranSearchPage({ searchParams }: { searchParams: 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <a href="/quran" className="text-xs text-muted-foreground hover:text-foreground">
+        <Link href="/quran" className="text-xs text-muted-foreground hover:text-foreground">
           {t['quran.backToIndex']}
-        </a>
+        </Link>
         <PageHeader title={t['search.title']} />
       </div>
 
@@ -84,12 +85,12 @@ export default async function QuranSearchPage({ searchParams }: { searchParams: 
                     </span>
                   </div>
                   <p className="quran-text !text-[22px] !leading-[42px]">{hit.textUthmani}</p>
-                  <a
+                  <Link
                     href={`/quran/page/${hit.page}#ayah-${hit.ayahNumber}`}
                     className="self-start text-sm text-accent-ink underline decoration-accent/50 underline-offset-4"
                   >
                     {t['search.open']}
-                  </a>
+                  </Link>
                 </CardContent>
               </Card>
             </li>

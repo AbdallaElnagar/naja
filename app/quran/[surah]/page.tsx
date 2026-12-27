@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { ChevronLeft, ChevronRight, ListTree } from 'lucide-react';
 import { basmalaText, getSurah, listSurahs } from '@/lib/quran';
@@ -52,14 +53,14 @@ export default async function SurahPage({ params, searchParams }: { params: Prom
       <LastReadTracker surahId={surah.id} surahName={surah.name_ar} page={first.page} />
 
       <header className="sticky top-0 z-20 flex items-center justify-between gap-1 bg-background/90 py-1.5 text-[12px] backdrop-blur">
-        <a
+        <Link
           href={prev ? `/quran/${prev.id}?view=scroll` : '/quran/page/1'}
           aria-label={prev ? (ar ? prev.name_ar : prev.name_en) : ar ? 'فهرس السور' : 'Surah index'}
           className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground"
         >
           <ChevronRight className="size-5 rtl:hidden" aria-hidden />
           <ChevronLeft className="hidden size-5 rtl:block" aria-hidden />
-        </a>
+        </Link>
         <p className="min-w-0 truncate text-center leading-tight">
           <span className="font-quran text-[15px] font-semibold">{ar ? surah.name_ar : surah.name_en}</span>
           <span className="text-muted-foreground">
@@ -78,13 +79,13 @@ export default async function SurahPage({ params, searchParams }: { params: Prom
               text: 'Aa',
             }}
           />
-          <a
+          <Link
             href={`/quran/page/${first.page}`}
             aria-label={ar ? 'عرض الصفحة' : 'Surah index'}
             className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground"
           >
             <ListTree className="size-5" aria-hidden />
-          </a>
+          </Link>
         </div>
       </header>
 
@@ -122,20 +123,20 @@ export default async function SurahPage({ params, searchParams }: { params: Prom
 
       <nav className="flex items-center justify-between gap-2 px-3 py-4 pb-24 text-xs text-muted-foreground md:pb-4">
         {prev ? (
-          <a href={`/quran/${prev.id}?view=scroll`} className="inline-flex items-center gap-1 rounded-xl px-2 py-1">
+          <Link href={`/quran/${prev.id}?view=scroll`} className="inline-flex items-center gap-1 rounded-xl px-2 py-1">
             <ChevronRight className="size-4 rtl:hidden" aria-hidden />
             <ChevronLeft className="hidden size-4 rtl:block" aria-hidden />
             {ar ? prev.name_ar : prev.name_en}
-          </a>
+          </Link>
         ) : (
           <span />
         )}
         {next ? (
-          <a href={`/quran/${next.id}?view=scroll`} className="inline-flex items-center gap-1 rounded-xl px-2 py-1">
+          <Link href={`/quran/${next.id}?view=scroll`} className="inline-flex items-center gap-1 rounded-xl px-2 py-1">
             {ar ? next.name_ar : next.name_en}
             <ChevronLeft className="size-4 rtl:hidden" aria-hidden />
             <ChevronRight className="hidden size-4 rtl:block" aria-hidden />
-          </a>
+          </Link>
         ) : (
           <span />
         )}

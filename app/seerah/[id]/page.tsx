@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getLocale } from '@/lib/i18n';
@@ -71,9 +72,9 @@ export default async function SeerahChapterPage({ params }: { params: Promise<{ 
       <ReadingProgress title={chapter.title} />
 
       <header className="flex flex-col gap-2">
-        <a href="/seerah" className="text-caption text-muted-foreground hover:text-foreground">
+        <Link href="/seerah" className="text-caption text-muted-foreground hover:text-foreground">
           {ar ? 'السيرة النبوية' : 'Seerah'}
-        </a>
+        </Link>
         <h1 className="text-title font-semibold leading-[1.5]">{chapter.title}</h1>
         <div className="flex items-center justify-between gap-3">
           <span className="numerals-ltr text-caption text-muted-foreground">
@@ -100,9 +101,9 @@ export default async function SeerahChapterPage({ params }: { params: Promise<{ 
 
       <nav className="sticky bottom-20 z-20 -mx-4 flex items-center justify-between gap-3 border-t border-border bg-background/95 px-4 py-3 text-caption shadow-[0_-8px_16px_-12px_rgba(0,0,0,0.35)] backdrop-blur md:bottom-0">
         {previous ? (
-          <a href={`/seerah/${previous.id}`} className="rounded-full border border-border px-3 py-1.5">
+          <Link href={`/seerah/${previous.id}`} className="rounded-full border border-border px-3 py-1.5">
             {ar ? 'الفصل السابق' : 'Previous'}
-          </a>
+          </Link>
         ) : (
           <span />
         )}
@@ -110,9 +111,9 @@ export default async function SeerahChapterPage({ params }: { params: Promise<{ 
           {formatNumber(chapter.id)} / {formatNumber(chapters.length)}
         </span>
         {next ? (
-          <a href={`/seerah/${next.id}`} className="rounded-full border border-border px-3 py-1.5">
+          <Link href={`/seerah/${next.id}`} className="rounded-full border border-border px-3 py-1.5">
             {ar ? 'الفصل التالي' : 'Next'}
-          </a>
+          </Link>
         ) : (
           <span />
         )}

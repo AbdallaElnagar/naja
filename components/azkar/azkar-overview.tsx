@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 
 import * as React from 'react';
 import { Check, ChevronLeft } from 'lucide-react';
@@ -69,7 +70,7 @@ export function AzkarFeatureCards({ categories, labels }: { categories: Category
       {perCategory.map((category) => {
         const complete = category.ids.length > 0 && category.done === category.ids.length;
         return (
-          <a
+          <Link
             key={category.slug}
             href={`/azkar/${category.slug}`}
             className="flex flex-col gap-2 rounded-2xl bg-card p-4 transition-colors hover:bg-muted/60"
@@ -97,7 +98,7 @@ export function AzkarFeatureCards({ categories, labels }: { categories: Category
                 <ChevronLeft className="size-3" aria-hidden />
               </span>
             </div>
-          </a>
+          </Link>
         );
       })}
     </div>
@@ -112,7 +113,7 @@ export function AzkarTiles({ categories, labels }: { categories: CategoryCard[];
       {perCategory.map((category) => {
         const complete = category.ids.length > 0 && category.done === category.ids.length;
         return (
-          <a
+          <Link
             key={category.slug}
             href={`/azkar/${category.slug}`}
             className={cn(
@@ -125,7 +126,7 @@ export function AzkarTiles({ categories, labels }: { categories: CategoryCard[];
               {category.done}/{category.ids.length}
             </span>
             <ProgressRow done={category.done} total={category.ids.length} />
-          </a>
+          </Link>
         );
       })}
     </div>

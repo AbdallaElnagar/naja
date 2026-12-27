@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 
 import * as React from 'react';
 import { Loader2, Search } from 'lucide-react';
@@ -105,12 +106,12 @@ export function TextSearch({
           <ul className="flex flex-col gap-2">
             {shown.map((row) => (
               <li key={row.i} className="rounded-2xl border border-border bg-card p-3">
-                <a href={`${hrefPrefix}${row.i}`} className="group flex flex-col gap-1">
+                <Link href={`${hrefPrefix}${row.i}`} className="group flex flex-col gap-1">
                   {row.ti ? <span className="text-body font-medium text-accent-ink group-hover:underline">{row.ti}</span> : null}
                   <span className="line-clamp-2 text-caption leading-7 text-muted-foreground" dir="auto">
                     <Highlight text={row.t} term={term} />
                   </span>
-                </a>
+                </Link>
               </li>
             ))}
           </ul>

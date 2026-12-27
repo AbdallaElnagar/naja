@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { PageHeader } from '@/components/ui/page-header';
 import { redirect } from 'next/navigation';
@@ -34,9 +35,9 @@ export default async function AdminReviewPage({
   return (
     <div className="flex flex-col gap-6 py-4">
       <div className="flex flex-col gap-1">
-        <a href="/admin" className="text-xs text-muted-foreground hover:text-foreground">
+        <Link href="/admin" className="text-xs text-muted-foreground hover:text-foreground">
           {t['admin.back']}
-        </a>
+        </Link>
         <PageHeader title={t['admin.reviewTitle']} />
         <p className="text-sm text-muted-foreground">{t['admin.reviewSubtitle']}</p>
       </div>

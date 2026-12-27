@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { PageHeader } from '@/components/ui/page-header';
 import type { ReactNode } from 'react';
@@ -134,7 +135,7 @@ export default async function AccountPage({
         </CardContent>
       </Card>
 
-      <a
+      <Link
         href="/notifications"
         className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-sm transition-colors hover:border-primary/50"
       >
@@ -143,12 +144,12 @@ export default async function AccountPage({
           {t['account.notifications']}
         </span>
         <ChevronLeft className="size-4 text-muted-foreground" aria-hidden />
-      </a>
+      </Link>
 
       {isStaff(roles) && (
-        <a href="/admin" className="text-sm text-accent-ink underline-offset-4 hover:underline">
+        <Link href="/admin" className="text-sm text-accent-ink underline-offset-4 hover:underline">
           {t['account.openAdmin']}
-        </a>
+        </Link>
       )}
 
       <form action={signOutAction}>

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { PageHeader } from '@/components/ui/page-header';
 import { redirect } from 'next/navigation';
@@ -57,7 +58,7 @@ export default async function BookmarksPage() {
             <li key={`${bookmark.entityType}-${bookmark.entityId}`}>
               <Card>
                 <CardContent className="flex flex-wrap items-center justify-between gap-3 py-4">
-                  <a
+                  <Link
                     href={`/quran/${bookmark.surahId}#ayah-${bookmark.ayahNumber}`}
                     className="flex flex-col gap-0.5 text-sm hover:underline"
                   >
@@ -67,7 +68,7 @@ export default async function BookmarksPage() {
                     <span className="text-xs text-muted-foreground">
                       {t['quran.ayahs']} <span className="numerals-ltr">{formatNumber(bookmark.ayahNumber ?? 0, locale)}</span>
                     </span>
-                  </a>
+                  </Link>
                   <form action={removeBookmarkAction}>
                     <input type="hidden" name="entity_type" value={bookmark.entityType} />
                     <input type="hidden" name="entity_id" value={bookmark.entityId} />

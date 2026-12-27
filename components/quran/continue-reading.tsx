@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 
 import * as React from 'react';
 import { BookOpen } from 'lucide-react';
@@ -50,18 +51,18 @@ export function ContinueReading({ labels }: { labels: { continue: string; start:
 
   if (!last) {
     return (
-      <a
+      <Link
         href="/quran"
         className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90"
       >
         <BookOpen className="size-4" />
         {labels.start}
-      </a>
+      </Link>
     );
   }
 
   return (
-    <a
+    <Link
       href={last.page ? `/quran/page/${last.page}#ayah-${last.ayahNumber}` : `/quran/${last.surahId}#ayah-${last.ayahNumber}`}
       className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90"
     >
@@ -70,6 +71,6 @@ export function ContinueReading({ labels }: { labels: { continue: string; start:
       <span className="rounded-full bg-primary-foreground/15 px-2 py-0.5 text-xs">
         {last.surahName} · <span className="numerals-ltr">{last.ayahNumber}</span>
       </span>
-    </a>
+    </Link>
   );
 }

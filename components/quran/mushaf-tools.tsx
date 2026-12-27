@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 
 import * as React from 'react';
 import { createPortal } from 'react-dom';
@@ -113,7 +114,7 @@ export function MushafTools({
               </span>
               <div className="flex items-center gap-2">
                 {page > 1 ? (
-                  <a
+                  <Link
                     href={`/quran/page/${page - 1}`}
                     aria-label={labels.previous}
                     className="inline-flex h-9 items-center gap-1 rounded-full border border-border px-3 text-xs"
@@ -121,10 +122,10 @@ export function MushafTools({
                     <ChevronRight className="size-4 rtl:hidden" aria-hidden />
                     <ChevronLeft className="hidden size-4 rtl:block" aria-hidden />
                     {labels.previous}
-                  </a>
+                  </Link>
                 ) : null}
                 {page < totalPages ? (
-                  <a
+                  <Link
                     href={`/quran/page/${page + 1}`}
                     aria-label={labels.next}
                     className="inline-flex h-9 items-center gap-1 rounded-full border border-border px-3 text-xs"
@@ -132,19 +133,19 @@ export function MushafTools({
                     {labels.next}
                     <ChevronLeft className="size-4 rtl:hidden" aria-hidden />
                     <ChevronRight className="hidden size-4 rtl:block" aria-hidden />
-                  </a>
+                  </Link>
                 ) : null}
               </div>
             </div>
 
             <div className="mt-3 flex items-center gap-4 border-t border-border/70 pt-3 text-xs">
-              <a href={`/quran/${surahId}`} className="text-accent-ink">
+              <Link href={`/quran/${surahId}`} className="text-accent-ink">
                 {labels.startOfSurah}
-              </a>
-              <a href="/quran" className="inline-flex items-center gap-1 text-muted-foreground">
+              </Link>
+              <Link href="/quran" className="inline-flex items-center gap-1 text-muted-foreground">
                 <ListTree className="size-3.5" aria-hidden />
                 {labels.index}
-              </a>
+              </Link>
             </div>
           </div>
         </>,

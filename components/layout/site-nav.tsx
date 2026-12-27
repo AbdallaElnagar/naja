@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 
 import * as React from 'react';
 import { usePathname } from 'next/navigation';
@@ -15,7 +16,7 @@ export function SiteNav({ items, locale }: { items: Item[]; locale: Locale }) {
       {items.map((item) => {
         const active = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
         return (
-          <a
+          <Link
             key={item.href}
             href={item.href}
             aria-current={active ? 'page' : undefined}
@@ -27,7 +28,7 @@ export function SiteNav({ items, locale }: { items: Item[]; locale: Locale }) {
             )}
           >
             {item.label}
-          </a>
+          </Link>
         );
       })}
     </nav>

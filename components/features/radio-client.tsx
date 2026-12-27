@@ -9,6 +9,7 @@ import { Loader2, Pause, Play, Radio } from 'lucide-react';
  * nothing is relayed or recorded by Naja.
  */
 const STATIONS = [
+  { id: 'cairo-quran', ar: 'إذاعة القرآن الكريم من القاهرة', en: 'Holy Quran Radio Cairo', url: 'https://stream.radiojar.com/8s5u5tpdtwzuv?rj-ttl=5' },
   { id: 'alafasi', ar: 'إذاعة مشاري راشد العفاسي', en: 'Mishary Alafasi', url: 'https://qurango.net/radio/mishary_alafasi' },
   { id: 'mustafa', ar: 'إذاعة مصطفى إسماعيل', en: 'Mustafa Ismail', url: 'https://qurango.net/radio/mustafa_ismail' },
   { id: 'hussary', ar: 'إذاعة محمود خليل الحصري', en: 'Mahmoud Khalil Al-Hussary', url: 'https://qurango.net/radio/mahmoud_khalil_alhussary' },
@@ -100,7 +101,7 @@ export function RadioClient({ locale }: { locale: 'ar' | 'en' }) {
       })}
       <p className="px-1 pt-1 text-xs leading-5 text-muted-foreground">
         {ar
-          ? 'البث من خوادم المحطات نفسها (Mp3Quran) وبيستهلك من باقة النت.'
+          ? 'البث من خوادم المحطات نفسها وبيستهلك من باقة النت.'
           : 'Streams come from the stations’ own servers (Mp3Quran) and use mobile data.'}
       </p>
     </div>

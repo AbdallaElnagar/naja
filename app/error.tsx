@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 
 import * as React from 'react';
 import { applyStoredTheme } from '@/components/theme-keeper';
@@ -21,9 +22,9 @@ export default function ErrorPage({ reset }: { error: Error & { digest?: string 
       >
         حاول مرة أخرى
       </button>
-      <a href="/" className="text-sm text-accent-ink underline">
+      <Link href="/" className="text-sm text-accent-ink underline">
         العودة للرئيسية
-      </a>
+      </Link>
     </div>
   );
 }

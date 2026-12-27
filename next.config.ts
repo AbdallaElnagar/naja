@@ -2,9 +2,11 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  compress: true,
+  poweredByHeader: false,
   // No framework badge floating over the mushaf: it is not part of the app.
   devIndicators: false,
-  experimental: { typedRoutes: false },
+  experimental: { typedRoutes: false, optimizePackageImports: ['lucide-react'] },
   async headers() {
     return [
       {

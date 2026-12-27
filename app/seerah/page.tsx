@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { PageHeader } from '@/components/ui/page-header';
 import { Card, CardContent } from '@/components/ui/card';
@@ -39,14 +40,14 @@ export default async function SeerahPage() {
 
       <div className="grid grid-cols-2 gap-3">
         {book.chapters.map((chapter) => (
-          <a key={chapter.id} href={`/seerah/${chapter.id}`} className="block">
+          <Link key={chapter.id} href={`/seerah/${chapter.id}`} className="block">
             <Card className="h-full min-h-[88px] transition-colors duration-150 hover:border-primary/40">
               <CardContent className="flex h-full flex-col justify-between gap-1 pt-5">
                 <span className="line-clamp-2 text-body font-medium leading-7">{chapter.title}</span>
                 <span className="numerals-ltr text-caption text-muted-foreground">{formatNumber(chapter.id)}</span>
               </CardContent>
             </Card>
-          </a>
+          </Link>
         ))}
       </div>
     </div>

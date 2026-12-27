@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -123,13 +124,14 @@ export default async function DownloadPage() {
             {ANDROID_NAMES[APP_MIN_SDK] ?? ''} (API {APP_MIN_SDK})
           </dd>
         </dl>
-        <a
+        <Link
           href={`/download/${build.file}`}
+          prefetch={false}
           download
           className="mt-5 block rounded-2xl bg-primary px-5 py-3 text-center font-semibold text-primary-foreground shadow-soft"
         >
           {ar ? `تنزيل التطبيق (${megabytes} ميجابايت)` : `Download the app (${megabytes} MB)`}
-        </a>
+        </Link>
         <p className="mt-3 break-all font-mono text-xs opacity-60">SHA-256: {build.sha256}</p>
       </div>
 

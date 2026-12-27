@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronLeft, ChevronRight, ListTree } from 'lucide-react';
 import { basmalaText, getPage, surahIndex } from '@/lib/quran';
@@ -43,14 +44,14 @@ export default async function MushafPageRoute({ params }: { params: Promise<Para
 
       <header className="sticky top-0 z-20 flex items-center justify-between gap-1 bg-background/90 py-1.5 text-[12px] backdrop-blur">
         <span className="sr-only">{ar ? 'علامة على الصفحة' : 'Bookmark this page'}</span>
-        <a
+        <Link
           href={page.page > 1 ? `/quran/page/${page.page - 1}` : '/quran'}
           aria-label={ar ? 'الصفحة السابقة' : 'Previous page'}
           className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground"
         >
           <ChevronRight className="size-5 rtl:hidden" aria-hidden />
           <ChevronLeft className="hidden size-5 rtl:block" aria-hidden />
-        </a>
+        </Link>
         <p className="min-w-0 truncate text-center leading-tight">
           <span className="font-quran text-[17px] font-bold text-primary dark:text-primary">{surahNames}</span>
           <span className="block text-xs text-muted-foreground">
@@ -70,14 +71,14 @@ export default async function MushafPageRoute({ params }: { params: Promise<Para
       </div>
 
       <ReadingDrawer surahs={surahs} page={page.page} totalPages={page.totalPages} locale={locale} />
-          <a
+          <Link
             href={`/quran/${first.surah_id}?view=scroll`}
             aria-label={ar ? 'عرض السورة بالتمرير' : 'Scroll view'}
             title={ar ? 'تمرير' : 'Scroll'}
             className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground"
           >
             <ListTree className="size-5" aria-hidden />
-          </a>
+          </Link>
         </div>
       </header>
 

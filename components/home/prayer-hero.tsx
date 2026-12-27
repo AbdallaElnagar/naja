@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 
 import * as React from 'react';
 import { MapPin, MoonStar } from 'lucide-react';
@@ -180,17 +181,17 @@ export function PrayerHero({ locale }: { locale: 'ar' | 'en' }) {
           <MapPin className="size-3.5" />
           {placeLabel}
         </span>
-        <a href="/prayer-times" className="font-semibold text-[#e8c877] underline decoration-[#e8c877]/40 underline-offset-4">
+        <Link href="/prayer-times" className="font-semibold text-[#e8c877] underline decoration-[#e8c877]/40 underline-offset-4">
           {locale === 'ar' ? 'المواقيت' : 'Times'}
-        </a>
+        </Link>
       </div>
 
       {isFallback && !storedPlace ? (
         <p className="px-5 pt-1 text-xs text-[#f7f1df]/65">
           {locale === 'ar' ? 'المواقيت على القاهرة — ' : 'Times are for Cairo — '}
-          <a href="/prayer-times" className="font-semibold text-[#e8c877] underline decoration-[#e8c877]/40 underline-offset-4">
+          <Link href="/prayer-times" className="font-semibold text-[#e8c877] underline decoration-[#e8c877]/40 underline-offset-4">
             {locale === 'ar' ? 'غيّرها' : 'change it'}
-          </a>
+          </Link>
         </p>
       ) : null}
 

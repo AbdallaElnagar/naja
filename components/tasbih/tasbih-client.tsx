@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 
 import * as React from 'react';
 import { Check, Fingerprint, RefreshCw, RotateCcw } from 'lucide-react';
@@ -174,7 +175,7 @@ export function TasbihClient({ presets, labels }: { presets: TasbihPreset[]; lab
   return (
     <div className="tasbih-screen">
       <div className="flex items-center gap-2">
-        <a
+        <Link
           href="/"
           aria-label={labels.back}
           className="grid size-11 place-items-center rounded-full bg-[var(--ts-control)] text-[var(--ts-ink)] ring-1 ring-[var(--ts-control-ring)] transition-colors hover:bg-[var(--ts-control)]"
@@ -182,7 +183,7 @@ export function TasbihClient({ presets, labels }: { presets: TasbihPreset[]; lab
           <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="m9 6 6 6-6 6" />
           </svg>
-        </a>
+        </Link>
         <p className="min-w-0 flex-1 truncate text-center text-[15px] font-semibold leading-6">{preset?.text}</p>
         <button
           type="button"

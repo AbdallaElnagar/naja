@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { AudioLines, BellPlus, Bookmark, BookMarked, BookOpen, CalendarDays, CircleDot, Clock, Compass, GraduationCap, HandHeart, Heart, LayoutGrid, Quote, Radio, Repeat, ScrollText, Search, Shield, ShieldCheck, Sparkles, User, Video, type LucideIcon } from 'lucide-react';
 
 export type SectionCard = { href: string; ar: string; en: string; icon: LucideIcon };
@@ -39,7 +40,7 @@ export function SectionGrid({ cards, ar }: { cards: SectionCard[]; ar: boolean }
   return (
     <div className="grid grid-cols-4 gap-2">
       {cards.map(({ href, ar: labelAr, en, icon: Icon }, index) => (
-        <a
+        <Link
           key={`${href}-${labelAr}`}
           href={href}
           className="flex flex-col items-center gap-2 rounded-3xl border border-border bg-card px-1 py-3.5 text-center shadow-soft transition-all duration-150 hover:-translate-y-0.5 hover:border-primary/35 active:scale-95"
@@ -48,7 +49,7 @@ export function SectionGrid({ cards, ar }: { cards: SectionCard[]; ar: boolean }
             <Icon className="size-5" />
           </span>
           <span className="text-xs font-medium leading-tight">{ar ? labelAr : en}</span>
-        </a>
+        </Link>
       ))}
     </div>
   );

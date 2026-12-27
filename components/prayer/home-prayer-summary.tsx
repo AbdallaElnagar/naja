@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { usePlace, usePrayerSettings } from '@/lib/place-store';
 
 import * as React from 'react';
@@ -54,13 +55,13 @@ export function HomePrayerSummary({ locale, labels }: { locale: 'ar' | 'en'; lab
 
   if (!place) {
     return (
-      <a
+      <Link
         href="/prayer-times"
         className="flex items-center gap-2 rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground hover:bg-muted"
       >
         <MapPin className="size-4" />
         {labels.setLocation}
-      </a>
+      </Link>
     );
   }
 
@@ -78,9 +79,9 @@ export function HomePrayerSummary({ locale, labels }: { locale: 'ar' | 'en'; lab
           <MapPin className="size-3.5" />
           {place.label}
         </span>
-        <a href="/prayer-times" className="text-accent-ink underline underline-offset-4">
+        <Link href="/prayer-times" className="text-accent-ink underline underline-offset-4">
           {labels.open}
-        </a>
+        </Link>
       </div>
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-5">
         {PRAYERS.map((prayer) => (

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getPage } from '@/lib/quran';
@@ -48,15 +49,15 @@ export default async function TajweedPage({ params }: { params: Promise<{ n: str
   return (
     <article className="flex flex-col gap-4 pb-32">
       <header className="flex items-center justify-between gap-2">
-        <a href={pageNumber > 1 ? `/tajweed/${pageNumber - 1}` : '/quran'} className="rounded-full border border-border px-3 py-1.5 text-caption">
+        <Link href={pageNumber > 1 ? `/tajweed/${pageNumber - 1}` : '/quran'} className="rounded-full border border-border px-3 py-1.5 text-caption">
           {ar ? 'السابق' : 'Previous'}
-        </a>
+        </Link>
         <span className="numerals-ltr text-caption text-muted-foreground">
           {formatNumber(pageNumber)} / 604
         </span>
-        <a href={pageNumber < 604 ? `/tajweed/${pageNumber + 1}` : '/quran'} className="rounded-full border border-border px-3 py-1.5 text-caption">
+        <Link href={pageNumber < 604 ? `/tajweed/${pageNumber + 1}` : '/quran'} className="rounded-full border border-border px-3 py-1.5 text-caption">
           {ar ? 'التالي' : 'Next'}
-        </a>
+        </Link>
       </header>
 
       <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">

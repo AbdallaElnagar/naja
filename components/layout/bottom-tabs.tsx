@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 
 import { BookOpen, Bookmark, Home, Settings, Sparkles } from 'lucide-react';
 import { usePathname } from 'next/navigation';
@@ -26,7 +27,7 @@ export function BottomTabs({ locale }: { locale: 'ar' | 'en' }) {
           const Icon = tab.icon;
           return (
             <li key={tab.href} className="flex-1">
-              <a
+              <Link
                 href={tab.href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
@@ -36,7 +37,7 @@ export function BottomTabs({ locale }: { locale: 'ar' | 'en' }) {
               >
                 <Icon className="size-5" strokeWidth={active ? 2.4 : 1.8} />
                 {locale === 'ar' ? tab.ar : tab.en}
-              </a>
+              </Link>
             </li>
           );
         })}

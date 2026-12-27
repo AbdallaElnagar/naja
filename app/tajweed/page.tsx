@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { getLocale } from '@/lib/i18n';
 import { PageHeader } from '@/components/ui/page-header';
 import { TajweedLessons } from '@/components/tajweed/tajweed-lessons';
@@ -17,12 +18,12 @@ export default async function TajweedIndexPage() {
           : 'Ordered tajweed lessons (Hafs) with examples and a quiz per lesson.'}
       </p>
       <div className="flex flex-wrap gap-2 text-sm">
-        <a href="/tajweed/1" className="rounded-xl border border-border bg-card px-3 py-2 text-accent-ink">
+        <Link href="/tajweed/1" className="rounded-xl border border-border bg-card px-3 py-2 text-accent-ink">
           {ar ? 'المصحف الملون بأحكام التجويد — 604 صفحة' : 'Colour-coded tajweed mushaf'}
-        </a>
-        <a href="/mujawwad" className="rounded-xl border border-border bg-card px-3 py-2 text-accent-ink">
+        </Link>
+        <Link href="/mujawwad" className="rounded-xl border border-border bg-card px-3 py-2 text-accent-ink">
           {ar ? 'المصحف المجود — سماع وتطبيق' : 'Mujawwad recitation'}
-        </a>
+        </Link>
       </div>
       <TajweedLessons />
       <p className="text-caption leading-6 text-muted-foreground">

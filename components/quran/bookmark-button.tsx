@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 
 import * as React from 'react';
 import { Bookmark, BookmarkCheck } from 'lucide-react';
@@ -24,14 +25,14 @@ export function BookmarkButton({
 
   if (!signedIn) {
     return (
-      <a
+      <Link
         href={`/auth/sign-in?next=${encodeURIComponent(pathname)}`}
         title={signInLabel}
         aria-label={signInLabel}
         className="mx-1 inline-grid size-7 translate-y-1 place-items-center rounded-full align-middle text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground"
       >
         <Bookmark className="size-3.5" aria-hidden />
-      </a>
+      </Link>
     );
   }
 
