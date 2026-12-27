@@ -128,12 +128,24 @@ export default async function LicensesPage() {
 
       <Card>
         <CardContent className="flex flex-col gap-2 pt-6 text-sm">
-          <h2 className="text-base font-semibold">نغمات التذكير</h2>
+          <h2 className="text-base font-semibold">أسطر المصحف</h2><p className="text-muted-foreground" dir="auto">تقسيم أسطر صفحات مصحف المدينة (15 سطر) من بيانات Quran.com API.</p></CardContent></Card><Card><CardContent className="flex flex-col gap-2 pt-6 text-sm"><h2 className="text-base font-semibold">نغمات التذكير</h2>
           <p className="text-muted-foreground" dir="auto">
             نغمات قصيرة (نقرة واحدة، بدون موسيقى) للتذكيرات: أذكار الصباح والمساء، الورد اليومي، وقبل
             النوم، وتذكير عام. كلها CC0 1.0 (ملك عام) من Wikimedia Commons، والنسبة مذكورة هنا للأمانة.
           </p>
           <dl className="mt-2 grid gap-2 text-muted-foreground sm:grid-cols-2">
+            <div>
+              <dt className="text-foreground">سبحان الله — صوت بشري — CC BY-SA</dt>
+              <dd>تسجيل من Wikimedia Commons، بدون موسيقى.</dd>
+            </div>
+            <div>
+              <dt className="text-foreground">تكبير (الله أكبر) — Assem khidhr — CC BY-SA 4.0</dt>
+              <dd>
+                <a className="text-accent-ink underline underline-offset-4" href="https://commons.wikimedia.org/wiki/File:Ar-eg-%D8%A7%D9%84%D9%84%D9%87_%D8%A3%D9%83%D8%A8%D8%B1.oga" target="_blank" rel="noreferrer noopener">
+                  Ar-eg-الله أكبر — Wikimedia Commons
+                </a>
+              </dd>
+            </div>
             <div>
               <dt className="text-foreground">أذكار — جرس</dt>
               <dd>
@@ -174,7 +186,7 @@ export default async function LicensesPage() {
         <CardContent className="flex flex-col gap-2 pt-6 text-sm">
           <h2 className="text-base font-semibold">تسجيلات الأذان</h2>
           <p className="text-muted-foreground" dir="auto">
-            أربعة أصوات يختار منها المستخدم، كلها من Wikimedia Commons. النسخ في التطبيق
+            أصوات يختار منها المستخدم من Wikimedia Commons ومصادر مفتوحة للتطبيقات الإسلامية. النسخ في التطبيق
             مضغوطة وموحّدة مستوى الصوت عن الأصل.
           </p>
           <dl className="mt-2 grid gap-2 text-muted-foreground sm:grid-cols-2">
@@ -199,6 +211,14 @@ export default async function LicensesPage() {
               <dd>
                 <a className="text-accent-ink underline underline-offset-4" href="https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg" target="_blank" rel="noreferrer noopener">
                   Call to prayer from the Prophet&apos;s Mosque — Wikimedia Commons
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-foreground">أذان الشيخ نصر الدين طوبار (الفجر)</dt>
+              <dd>
+                <a className="text-accent-ink underline underline-offset-4" href="https://github.com/Kiwifu/adhan-mp3" target="_blank" rel="noreferrer noopener">
+                  adhan-mp3 — حر للتطبيقات الإسلامية
                 </a>
               </dd>
             </div>

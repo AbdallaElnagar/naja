@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronLeft, ChevronRight, ListTree } from 'lucide-react';
 import { basmalaText, getPage, surahIndex } from '@/lib/quran';
-import { MushafFlow } from '@/components/quran/mushaf-flow';
+import { MushafLines, type MushafWord } from '@/components/quran/mushaf-lines';
+import mushafLinesData from '@/data/mushaf-lines.json';
 import { MushafTaps } from '@/components/quran/mushaf-taps';
 import { ReadingDrawer } from '@/components/quran/reading-drawer';
 import { PageTurn } from '@/components/quran/page-turn';
@@ -54,11 +55,10 @@ export default async function MushafPageRoute({ params }: { params: Promise<Para
           <ChevronLeft className="hidden size-5 rtl:block" aria-hidden />
         </Link>
         <p className="min-w-0 truncate text-center leading-tight">
-          <span className="font-quran text-[17px] font-bold text-primary dark:text-primary">{surahNames}</span>
-          <span className="block text-xs text-muted-foreground">
-            {ar ? 'الصفحة' : 'Page'} <span className="numerals-ltr">{formatNumber(page.page, locale)}</span>
-            {' • '}
-            {ar ? 'جزء' : 'Juz'} <span className="numerals-ltr">{formatNumber(page.juz, locale)}</span>
+          <span className="font-quran text-[19px] font-bold text-primary dark:text-primary">{surahNames}</span>
+          <span className="text-[13px] text-muted-foreground">
+            {' • '}{ar ? 'الصفحة' : 'Page'} <span className="numerals-ltr">{formatNumber(page.page, locale)}</span>
+            {' • '}{ar ? 'جزء' : 'Juz'} <span className="numerals-ltr">{formatNumber(page.juz, locale)}</span>
           </span>
         </p>
         <div className="flex shrink-0 items-center">
@@ -95,8 +95,8 @@ export default async function MushafPageRoute({ params }: { params: Promise<Para
           totalPages={page.totalPages}
           labels={{ next: ar ? 'الصفحة التالية' : 'Next page', previous: ar ? 'الصفحة السابقة' : 'Previous page' }}
         >
-          <section className="mushaf-page-surface mx-0 flex min-h-[calc(100dvh-12rem)] flex-col justify-start rounded-xl px-3 py-3 sm:mx-2 sm:px-6 sm:py-4">
-            <MushafFlow ayahs={page.ayahs} surahs={page.surahs} locale={locale} basmala={basmala} />
+          <section className="mushaf-page-surface mx-0 flex h-[calc(100dvh-17.5rem)] min-h-[480px] flex-col justify-start rounded-xl px-3 py-3 sm:mx-2 sm:px-6 sm:py-4">
+            <MushafLines lines={(mushafLinesData as MushafWord[][][])[page.page - 1]} ayahs={page.ayahs} surahs={page.surahs} locale={locale} basmala={basmala} />
           </section>
         </PageTurn>
       </MushafTaps>

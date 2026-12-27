@@ -3,6 +3,10 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* No visible scrollbars anywhere (app + web); scrolling still works. */
+* { scrollbar-width: none; -ms-overflow-style: none; }
+*::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
 /* ---------------------------------------------------------------------------
    NAJA design system: deep emerald + restrained gold on warm ivory (light)
    and green-black (dark). One token set drives every page; components must
@@ -214,6 +218,20 @@ html {
 .mushaf-flow.is-airy {
   line-height: 1.82;
 }
+
+/* Madinah 15-line page */
+.mushaf-lines {
+  font-family: var(--font-amiri-quran), serif;
+  display: flex; flex-direction: column; justify-content: space-between;
+  flex: 1; width: 100%;
+  font-size: min(calc(5.3vw * var(--quran-scale, 1)), 27px); height: 100%;
+  -webkit-text-stroke: 0.34px currentColor;
+}
+.mushaf-line { display: flex; flex-direction: row; justify-content: space-between; align-items: baseline; white-space: nowrap; line-height: 1.8; width: 100%; }
+.mushaf-line-word { cursor: pointer; }
+.mushaf-line-mark { font-size: 1.12em; padding-inline: 0.05em; }
+.mushaf-lines .mushaf-surah-band { font-size: 0.8em; margin: 0.15em 0; }
+.mushaf-lines .mushaf-basmala { font-size: 0.95em; margin: 0.1em 0; }
 
 .mushaf-ayah {
   border-radius: 6px;

@@ -23,12 +23,15 @@ export const ADHAN_SOUNDS: SoundOption[] = [
   { id: 'adam', nameAr: 'أذان هادئ (الحالي)', nameEn: 'Calm adhan (current)', raw: 'adhan', preview: '/audio/adhan-adam-synagda.mp3' },
   { id: 'makkah', nameAr: 'أذان الحرم المكي', nameEn: 'Makkah Haram adhan', raw: 'adhan_makkah', preview: '/audio/adhan-makkah.mp3' },
   { id: 'madinah', nameAr: 'أذان المسجد النبوي', nameEn: "Prophet's Mosque adhan", raw: 'adhan_madinah', preview: '/audio/adhan-madinah.mp3' },
+  { id: 'tobar', nameAr: 'أذان الشيخ نصر الدين طوبار', nameEn: 'Nasr El-Din Tobar adhan', raw: 'adhan_tobar', preview: '/audio/adhan-tobar.mp3' },
   { id: 'aaqib', nameAr: 'أذان عاقب عزيز', nameEn: 'Aaqib Azeez adhan', raw: 'adhan_aaqib', preview: '/audio/adhan-aaqib.mp3' },
   { id: 'bell', nameAr: 'نغمة قصيرة بس', nameEn: 'Short tone only', raw: 'azkar', preview: '/audio/tone-bell.mp3' },
   { id: 'silent', nameAr: 'صامت (اهتزاز بس)', nameEn: 'Silent (vibration only)', raw: null, preview: null },
 ];
 
 export const TONE_SOUNDS: SoundOption[] = [
+  { id: 'tone-subhanallah', nameAr: 'سبحان الله', nameEn: 'Subhan Allah', raw: 'tone_subhanallah', preview: '/audio/tone-subhanallah.mp3' },
+  { id: 'tone-takbir', nameAr: 'تكبير (الله أكبر)', nameEn: 'Takbir (Allahu Akbar)', raw: 'tone_takbir', preview: '/audio/tone-takbir.mp3' },
   { id: 'melody-dawn', nameAr: 'لحن الفجر', nameEn: 'Dawn melody', raw: 'melody_dawn', preview: '/audio/melody-dawn.mp3' },
   { id: 'melody-breeze', nameAr: 'نسيم الصباح', nameEn: 'Morning breeze', raw: 'melody_breeze', preview: '/audio/melody-breeze.mp3' },
   { id: 'melody-hijaz', nameAr: 'مقام الحجاز', nameEn: 'Hijaz maqam', raw: 'melody_hijaz', preview: '/audio/melody-hijaz.mp3' },
@@ -48,8 +51,8 @@ export function soundOptionsFor(key: string): SoundOption[] {
 }
 
 const LEGACY_SPOKEN: Record<string, string> = {
-  subhanallah: 'melody-dawn', alhamdulillah: 'melody-breeze',
-  allahuakbar: 'melody-hijaz', astaghfirullah: 'melody-oud', salawat: 'melody-evening',
+  subhanallah: 'tone-subhanallah', 'melody-subhanallah': 'tone-subhanallah', alhamdulillah: 'melody-breeze',
+  allahuakbar: 'tone-takbir', astaghfirullah: 'melody-oud', salawat: 'melody-evening',
 };
 export function findSound(key: string, id: string | undefined): SoundOption {
   const options = soundOptionsFor(key);
