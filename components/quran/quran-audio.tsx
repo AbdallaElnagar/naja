@@ -2,7 +2,8 @@
 
 import * as React from 'react';
 import { Check, Download, ListMusic, Pause, Play, Trash2, X } from 'lucide-react';
-import { DEFAULT_RECITER, RECITERS, ayahCount, type Reciter } from '@/lib/quran-audio';
+import { DEFAULT_RECITER, RECITERS, audioUrl, ayahCount, type Reciter } from '@/lib/quran-audio';
+import { apiUrl } from '@/lib/api-url';
 import { cn } from '@/lib/utils';
 
 export type AudioTrack = { surahId: number; ayah: number };
@@ -52,8 +53,9 @@ export function QuranAudio({
   });
 
   const current = tracks[index];
-  // Same-origin proxy: the browser may then store the file for offline use.
-  const src = started && current ? `/api/audio/${reciter.id}/${current.surahId}/${current.ayah}` : undefined;
+  // Direct CDN: the bundled app has no /api server, so a same-origin proxy
+  // path 404s inside the APK. The CDN file plays cross-origin as media.
+  const src = started && current ? audioUrl(reciter, current.surahId, current.ayah) : undefined;
 
   React.useEffect(() => {
     try {
@@ -134,7 +136,7 @@ export function QuranAudio({
     const cache = await caches.open('naja-media');
     let bytes = 0;
     for (let number = 1; number <= total; number += 1) {
-      const url = `/api/audio/${reciter.id}/${current.surahId}/${number}`;
+      const url = apiUrl(`/api/audio/${reciter.id}/${current.surahId}/${number}`);
       try {
         if (!(await cache.match(url))) {
           const response = await fetch(url);
@@ -158,7 +160,7 @@ export function QuranAudio({
     const cache = await caches.open('naja-media');
     const total = ayahCount(current.surahId);
     for (let number = 1; number <= total; number += 1) {
-      await cache.delete(`/api/audio/${reciter.id}/${current.surahId}/${number}`).catch(() => undefined);
+      await cache.delete(apiUrl(`/api/audio/${reciter.id}/${current.surahId}/${number}`)).catch(() => undefined);
     }
     await cache.delete(packKey).catch(() => undefined);
     setPack({ state: 'idle', done: 0, total: 0, bytes: 0 });

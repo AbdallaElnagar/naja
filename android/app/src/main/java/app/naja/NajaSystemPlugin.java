@@ -408,4 +408,39 @@ public class NajaSystemPlugin extends Plugin implements SensorEventListener {
         data.put("accuracy", compassAccuracy);
         notifyListeners("compass", data);
     }
+    @PluginMethod
+    public void radioPlay(PluginCall call) {
+        String stationId = call.getString("stationId", "");
+        String title = call.getString("title", "راديو القرآن");
+        com.getcapacitor.JSArray arr = call.getArray("urls");
+        java.util.List<String> urls = new java.util.ArrayList<>();
+        if (arr != null) {
+            for (int i = 0; i < arr.length(); i++) {
+                String u = arr.optString(i, null);
+                if (u != null && u.startsWith("https://")) urls.add(u);
+            }
+        }
+        if (urls.isEmpty()) { call.reject("no stream urls"); return; }
+        RadioService.play(getContext(), stationId, title, urls.toArray(new String[0]));
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void radioStop(PluginCall call) {
+        RadioService.stop(getContext());
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void radioStatus(PluginCall call) {
+        JSObject result = new JSObject();
+        result.put("stationId", RadioService.currentStationId);
+        result.put("title", RadioService.currentTitle);
+        result.put("playing", RadioService.playing);
+        result.put("loading", RadioService.loading);
+        result.put("error", RadioService.error);
+        call.resolve(result);
+    }
+
+
 }

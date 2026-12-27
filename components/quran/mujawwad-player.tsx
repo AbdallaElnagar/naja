@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { Check, Pause, Play } from 'lucide-react';
-import { MUJAWWAD_SURAH_RECITERS } from '@/lib/quran-audio';
+import { MUJAWWAD_SURAH_RECITERS, surahAudioUrl } from '@/lib/quran-audio';
 import { cn } from '@/lib/utils';
 
 export type MujawwadSurah = { id: number; name_ar: string; name_en: string; ayah_count: number };
@@ -15,7 +15,7 @@ export function MujawwadPlayer({ surahs, locale }: { surahs: MujawwadSurah[]; lo
   const [current, setCurrent] = React.useState<number | null>(null);
   const [playing, setPlaying] = React.useState(false);
   const reciter = MUJAWWAD_SURAH_RECITERS.find((item) => item.id === reciterId) ?? MUJAWWAD_SURAH_RECITERS[0];
-  const src = current ? `/api/audio-surah/${reciter.id}/${current}` : undefined;
+  const src = current ? surahAudioUrl(reciter, current) : undefined;
 
   React.useEffect(() => {
     const audio = audioRef.current;

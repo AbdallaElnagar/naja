@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { Loader2, Pause, Play, Radio } from 'lucide-react';
+import { onWebRadioState, playRadio, radioState, stopRadio } from '@/lib/radio';
 
 /**
  * Live Quran radio. Streams play directly from the stations' own servers
@@ -27,62 +28,53 @@ const STATIONS = [
 
 export function RadioClient({ locale }: { locale: 'ar' | 'en' }) {
   const ar = locale === 'ar';
-  const audio = React.useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState<string | null>(null);
   const [failed, setFailed] = React.useState<string | null>(null);
 
-  const attemptRef = React.useRef(0);
-
-  const stop = () => {
-    attemptRef.current += 1;
-    if (audio.current) {
-      audio.current.pause();
-      // Dropping the src ends the download; pause alone keeps a live
-      // stream buffering (and spending data) in the background.
-      audio.current.removeAttribute('src');
-      audio.current.load();
-      audio.current = null;
-    }
-  };
-
-  React.useEffect(() => stop, []);
+  // Playback lives outside this page (native foreground service / web
+  // singleton), so leaving the page keeps the stream and its notification;
+  // this screen only mirrors the real state.
+  React.useEffect(() => {
+    let alive = true;
+    const sync = async () => {
+      try {
+        const state = await radioState();
+        if (!alive) return;
+        setPlaying(state.playing ? state.stationId : null);
+        setLoading(state.loading ? state.stationId : null);
+        if (state.error && state.stationId) setFailed(state.stationId);
+      } catch { /* keep last known state */ }
+    };
+    void sync();
+    const timer = window.setInterval(sync, 1500);
+    const off = onWebRadioState((state) => {
+      if (!alive) return;
+      setPlaying(state.playing ? state.stationId : null);
+      setLoading(state.loading ? state.stationId : null);
+    });
+    return () => { alive = false; window.clearInterval(timer); off(); };
+  }, []);
 
   const toggle = async (station: (typeof STATIONS)[number]) => {
     if (playing === station.id || loading === station.id) {
-      stop();
+      await stopRadio().catch(() => undefined);
       setPlaying(null);
       setLoading(null);
       return;
     }
-    stop();
-    const attempt = attemptRef.current;
     setFailed(null);
     setPlaying(null);
     setLoading(station.id);
-    for (const url of station.urls) {
-      if (attemptRef.current !== attempt) return;
-      const element = new Audio(url);
-      audio.current = element;
-      try {
-        await new Promise<void>((resolve, reject) => {
-          element.addEventListener('error', () => reject(new Error('stream error')), { once: true });
-          element.play().then(resolve, reject);
-        });
-        if (attemptRef.current !== attempt) return;
-        setPlaying(station.id);
-        setLoading(null);
-        return;
-      } catch {
-        element.pause();
-        element.removeAttribute('src');
-        // fall through to the station's next url, if it has one
-      }
+    try {
+      await playRadio(station.id, ar ? station.ar : station.en, station.urls);
+      // Native playback confirms via polling; web resolves once playing.
+      const state = await radioState().catch(() => null);
+      if (state?.playing) { setPlaying(station.id); setLoading(null); }
+    } catch {
+      setFailed(station.id);
+      setLoading(null);
     }
-    if (attemptRef.current !== attempt) return;
-    audio.current = null;
-    setFailed(station.id);
-    setLoading(null);
   };
 
   return (
