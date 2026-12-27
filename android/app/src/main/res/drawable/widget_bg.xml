@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-  <solid android:color="@color/naja_bg" />
-  <corners android:radius="22dp" />
-  <stroke android:width="1dp" android:color="#1F3A31" />
-</shape>
+<!-- Deep emerald gradient with a hairline gold edge: the widget family look. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item>
+    <shape android:shape="rectangle">
+      <gradient
+        android:angle="135"
+        android:startColor="#11402F"
+        android:centerColor="#0A261C"
+        android:endColor="@color/naja_emerald_deep" />
+      <corners android:radius="24dp" />
+      <stroke android:width="1dp" android:color="#66D9B45B" />
+    </shape>
+  </item>
+</layer-list>

@@ -8,7 +8,7 @@ import { mapAuthError, type AuthErrorCode } from '@/lib/auth-errors';
 /** Only same-origin relative paths are allowed as a post-auth destination. */
 function safeNext(value: FormDataEntryValue | null): string {
   const raw = typeof value === 'string' ? value.trim() : '';
-  return raw.startsWith('/') && !raw.startsWith('//') ? raw : '/account';
+  return /^\/(?![/\\])/.test(raw) && !/[\\\u0000-\u001f]/.test(raw) && !/%(2f|5c)/i.test(raw) ? raw : '/account';
 }
 
 async function origin(): Promise<string> {

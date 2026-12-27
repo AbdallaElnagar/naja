@@ -1,4 +1,6 @@
 name: Android debug APK
+permissions:
+  contents: read
 on:
   workflow_dispatch:
   push:

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { timingSafeEqual } from 'node:crypto';
 import { serviceClient } from '@/lib/supabase-server';
 import { sendToUser } from '@/lib/push/send';
 import { dueFor, type Prefs } from '@/lib/notifications/schedule';
@@ -6,23 +7,15 @@ import { dueFor, type Prefs } from '@/lib/notifications/schedule';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
+function secretEq(a:string|undefined,b:string|undefined){if(!a||!b)return false;const x=Buffer.from(a),y=Buffer.from(b);return x.length===y.length&&timingSafeEqual(x,y)}
 async function authorized(request: Request) {
-  // Vercel cron marks its own requests; the pg_cron job in the database sends the
-  // secret from app_secrets. Either is enough, nothing else is.
-  if (request.headers.get('x-vercel-cron')) return true;
-
   const bearer = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
-  if (process.env.CRON_SECRET && bearer === process.env.CRON_SECRET) return true;
-
-  const key = new URL(request.url).searchParams.get('key');
-  if (!key) return false;
-
+  if (secretEq(bearer, process.env.CRON_SECRET)) return true;
+  if (!bearer) return false;
   const supabase = serviceClient();
   const { data } = await supabase.from('app_secrets').select('value').eq('key', 'cron_key').maybeSingle();
-  const stored = data?.value as string | undefined;
-  return Boolean(stored) && key === stored;
+  return secretEq(bearer, data?.value as string|undefined);
 }
-
 export async function GET(request: Request) {
   if (!(await authorized(request))) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
 

@@ -1,4 +1,4 @@
-import { ArrowLeft, AudioLines, BellPlus, Bookmark, BookOpen, CalendarDays, GraduationCap, CircleDot, Clock, Compass, HandHeart, Heart, LayoutGrid, Radio, Search, ShieldCheck, Sparkles, User, BookMarked, ScrollText, Quote, Repeat, Shield } from 'lucide-react';
+import { ArrowLeft, AudioLines, BellPlus, Bookmark, BookOpen, CalendarDays, GraduationCap, CircleDot, Clock, Compass, HandHeart, Heart, LayoutGrid, Radio, Search, ShieldCheck, Sparkles, User, BookMarked, ScrollText, Quote, Repeat, Shield, Video } from 'lucide-react';
 import { PrayerHero } from '@/components/home/prayer-hero';
 import { AppUpdateBar } from '@/components/app-update-bar';
 import { HomeDate } from '@/components/home/home-date';
@@ -46,6 +46,7 @@ const MORE = [
   { href: '/tajweed', ar: 'تعليم التجويد', en: 'Tajweed', icon: GraduationCap },
   { href: '/quran/search', ar: 'بحث في القرآن', en: 'Search', icon: Search },
   { href: '/seerah', ar: 'السيرة', en: 'Seerah', icon: ScrollText },
+  { href: '/lessons', ar: 'دروس أمجد سمير', en: 'Amjad Samir', icon: Video },
   { href: '/quotes', ar: 'اقتباسات', en: 'Quotes', icon: Quote },
   { href: '/account', ar: 'حسابي', en: 'Account', icon: User },
   { href: '/licenses', ar: 'المصادر', en: 'Sources', icon: ShieldCheck },

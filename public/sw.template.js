@@ -47,8 +47,6 @@ const SHELL = [
   '/mujawwad',
   '/tajweed',
   '/qibla',
-  '/bookmarks',
-  '/account',
   '/notifications',
   '/offline',
   '/manifest.webmanifest',
