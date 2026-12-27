@@ -59,9 +59,12 @@ export function PwaProvider({ labels }: { labels: { offline: string } }) {
     let registration: ServiceWorkerRegistration | null = null;
 
     navigator.serviceWorker
-      .register('/sw.js', { scope: '/' })
+      .register('/sw.js', { scope: '/', updateViaCache: 'none' })
       .then((registered) => {
         registration = registered;
+        // Ask for a fresh worker on every launch, bypassing the HTTP cache:
+        // a WebView can otherwise keep serving the previous deploy for days.
+        void registered.update().catch(() => {});
         return navigator.serviceWorker.ready;
       })
       .then(async (ready) => {
