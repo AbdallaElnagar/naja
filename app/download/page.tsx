@@ -76,7 +76,7 @@ export default async function DownloadPage() {
   if (!build) {
     return (
       <main className="mx-auto w-full max-w-2xl px-4 pb-32 pt-10">
-        <h1 className="text-2xl font-bold">{ar ? 'تطبيق نَجا للأندرويد' : 'NAJA for Android'}</h1>
+        <h1 className="text-title font-semibold">{ar ? 'تطبيق نَجا للأندرويد' : 'NAJA for Android'}</h1>
         <p className="mt-3 text-sm text-muted-foreground">
           {ar ? 'مفيش نسخة متاحة دلوقتي.' : 'No build is available right now.'}
         </p>
@@ -108,9 +108,9 @@ export default async function DownloadPage() {
 
   return (
     <main className="mx-auto w-full max-w-2xl px-4 pb-32 pt-10">
-      <h1 className="text-2xl font-bold">{ar ? 'تطبيق نَجا للأندرويد' : 'NAJA for Android'}</h1>
+      <h1 className="text-title font-semibold">{ar ? 'تطبيق نَجا للأندرويد' : 'NAJA for Android'}</h1>
 
-      <div className="mt-6 rounded-2xl border border-emerald-900/10 bg-white/60 p-5 dark:border-white/10 dark:bg-white/5">
+      <div className="mt-6 rounded-2xl border border-primary/10 bg-card p-5 shadow-soft">
         <dl className="grid grid-cols-2 gap-3 text-sm">
           <dt className="opacity-70">{ar ? 'الإصدار' : 'Version'}</dt>
           <dd className="numerals-ltr font-mono">{build.version}</dd>
@@ -126,11 +126,11 @@ export default async function DownloadPage() {
         <a
           href={`/download/${build.file}`}
           download
-          className="mt-5 block rounded-xl bg-emerald-700 px-5 py-3 text-center font-semibold text-white"
+          className="mt-5 block rounded-2xl bg-primary px-5 py-3 text-center font-semibold text-primary-foreground shadow-soft"
         >
           {ar ? `تنزيل التطبيق (${megabytes} ميجابايت)` : `Download the app (${megabytes} MB)`}
         </a>
-        <p className="mt-3 break-all font-mono text-[11px] opacity-60">SHA-256: {build.sha256}</p>
+        <p className="mt-3 break-all font-mono text-xs opacity-60">SHA-256: {build.sha256}</p>
       </div>
 
       <h2 className="mt-8 text-lg font-bold">{ar ? 'خطوات التثبيت' : 'Install steps'}</h2>

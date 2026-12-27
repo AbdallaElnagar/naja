@@ -246,7 +246,7 @@ export function AzkarList({ categories, labels }: { categories: AzkarCategoryVie
         {showSource ? (
           <div className="flex flex-col gap-1.5 rounded-xl bg-muted/60 p-3 text-xs leading-6 text-muted-foreground">
             <span className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-card px-2 py-0.5 text-[11px] text-foreground">{current.item.grade}</span>
+              <span className="rounded-full bg-card px-2 py-0.5 text-xs text-foreground">{current.item.grade}</span>
               {current.item.attribution ? <span>{current.item.attribution}</span> : null}
             </span>
             <span>{current.item.reference}</span>

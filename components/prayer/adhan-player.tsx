@@ -1,66 +1,119 @@
 'use client';
 
 import * as React from 'react';
-import { Loader2, Pause, Play } from 'lucide-react';
+import { Check, Loader2, Pause, Play } from 'lucide-react';
+import { ADHAN_SOUNDS, findSound } from '@/lib/notification-sounds';
+
+const KEY = 'naja-native-reminders';
 
 /**
- * One adhan recording, played on demand. Nothing is fetched until the button is
- * pressed: the file is 1.2 MB and most visits never ask for it.
+ * The adhan voices, playable on demand and selectable. The choice is the
+ * same one the prayer notification uses: it is stored with the reminder
+ * settings, and inside the app the alerts are rescheduled onto the chosen
+ * voice's channel right away. Nothing is fetched until a play button is
+ * pressed — each recording is over a megabyte.
  */
 export function AdhanPlayer({ locale }: { locale: 'ar' | 'en' }) {
   const ar = locale === 'ar';
   const audio = React.useRef<HTMLAudioElement | null>(null);
-  const [state, setState] = React.useState<'idle' | 'loading' | 'playing' | 'blocked' | 'failed'>('idle');
+  const [voice, setVoice] = React.useState('adam');
+  const [playing, setPlaying] = React.useState<string | null>(null);
+  const [state, setState] = React.useState<'idle' | 'loading' | 'blocked' | 'failed'>('idle');
 
-  const toggle = async () => {
-    if (state === 'playing') {
+  React.useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(KEY);
+      if (raw) {
+        const stored = JSON.parse(raw) as { adhan?: { sound?: string } };
+        if (stored.adhan?.sound) setVoice(findSound('adhan', stored.adhan.sound).id);
+      }
+    } catch {
+      /* default voice */
+    }
+    return () => audio.current?.pause();
+  }, []);
+
+  const toggle = async (id: string, preview: string) => {
+    if (playing === id) {
       audio.current?.pause();
-      setState('idle');
+      setPlaying(null);
       return;
     }
-    if (!audio.current) {
-      audio.current = new Audio('/audio/adhan-adam-synagda.mp3');
-      audio.current.preload = 'none';
-      audio.current.addEventListener('ended', () => setState('idle'));
-      audio.current.addEventListener('error', () => setState('failed'));
-    }
+    audio.current?.pause();
+    audio.current = new Audio(preview);
+    audio.current.preload = 'none';
+    audio.current.addEventListener('ended', () => setPlaying(null));
+    audio.current.addEventListener('error', () => setState('failed'));
     try {
       setState('loading');
       await audio.current.play();
-      setState('playing');
+      setState('idle');
+      setPlaying(id);
     } catch (error) {
-      // Autoplay policy or a decode failure: say which, never fail silently.
       const name = error instanceof Error ? error.name : '';
       setState(name === 'NotAllowedError' ? 'blocked' : 'failed');
+      setPlaying(null);
     }
   };
 
-  const label =
-    state === 'playing'
-      ? ar ? 'إيقاف' : 'Stop'
-      : state === 'loading'
-        ? ar ? 'بيشتغل…' : 'Starting…'
-        : ar ? 'اسمع الأذان' : 'Play the adhan';
+  const choose = async (id: string) => {
+    setVoice(id);
+    try {
+      const { normalizeSettings, isNativeApp, permissionGranted, scheduleAll } =
+        await import('@/lib/native-notifications');
+      const raw = window.localStorage.getItem(KEY);
+      const settings = normalizeSettings(raw ? JSON.parse(raw) : null);
+      settings.adhan.sound = id;
+      window.localStorage.setItem(KEY, JSON.stringify(settings));
+      if (isNativeApp() && (await permissionGranted())) await scheduleAll(settings);
+    } catch {
+      /* the notifications screen can apply it by hand */
+    }
+  };
 
   return (
     <section className="rounded-2xl border border-border/70 bg-card/60 p-4">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="min-w-0 text-sm font-semibold">{ar ? 'الأذان' : 'The adhan'}</h2>
-        <button
-          type="button"
-          onClick={toggle}
-          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground"
-        >
-          {state === 'loading' ? <Loader2 className="size-4 animate-spin" /> : state === 'playing' ? <Pause className="size-4" /> : <Play className="size-4" />}
-          {label}
-        </button>
-      </div>
-
+      <h2 className="text-sm font-semibold">{ar ? 'الأذان — اختر الصوت' : 'The adhan — choose a voice'}</h2>
+      <ul className="mt-3 flex flex-col gap-1.5">
+        {ADHAN_SOUNDS.filter((option) => option.preview).map((option) => {
+          const selected = option.id === voice;
+          return (
+            <li key={option.id} className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void choose(option.id)}
+                aria-pressed={selected}
+                className={`flex h-11 flex-1 items-center justify-between rounded-xl border px-3 text-sm ${selected ? 'border-primary bg-primary/10 font-semibold' : 'border-border'}`}
+              >
+                <span>{ar ? option.nameAr : option.nameEn}</span>
+                {selected ? <Check className="size-4 text-primary" aria-hidden /> : null}
+              </button>
+              <button
+                type="button"
+                aria-label={ar ? `اسمع ${option.nameAr}` : `Play ${option.nameEn}`}
+                onClick={() => void toggle(option.id, option.preview as string)}
+                className="grid size-11 shrink-0 place-items-center rounded-xl border border-border text-muted-foreground"
+              >
+                {state === 'loading' && playing === null ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : playing === option.id ? (
+                  <Pause className="size-4" />
+                ) : (
+                  <Play className="size-4" />
+                )}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-2 text-xs text-muted-foreground">
+        {ar
+          ? 'الصوت المختار هو اللي هيتقال في إشعار الصلاة داخل التطبيق.'
+          : 'The chosen voice is the one the prayer notification uses in the app.'}
+      </p>
       {state === 'blocked' ? (
         <p className="mt-2 text-xs text-destructive">
-          {ar
-            ? 'المتصفح منع التشغيل التلقائي. اضغط الزر تاني — لازم يكون التشغيل بلمسة منك.'
-            : 'The browser blocked playback. Press again — it has to start from your tap.'}
+          {ar ? 'المتصفح منع التشغيل. اضغط الزر تاني.' : 'The browser blocked playback. Press again.'}
         </p>
       ) : null}
       {state === 'failed' ? (

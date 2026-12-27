@@ -35,7 +35,7 @@ export function NotificationsSwitch({
   return (
     <>
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{locale === 'ar' ? 'الإشعارات' : 'Notifications'}</h1>
+        <h1 className="text-title font-semibold">{locale === 'ar' ? 'الإشعارات' : 'Notifications'}</h1>
       </div>
       <NotificationsClient signedIn={signedIn} locale={locale} labels={labels} />
     </>

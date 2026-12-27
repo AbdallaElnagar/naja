@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Loader2 } from 'lucide-react';
+import { Bookmark, BookOpenText, Check, Copy, Heart, Loader2, Play, Share2 } from 'lucide-react';
 import { Sheet } from '@/components/ui/sheet';
 import { formatNumber } from '@/lib/numbers';
 
@@ -50,9 +50,28 @@ function splitQuote(passage: string, verse: string): { quote: string; body: stri
   return null;
 }
 
+const FAVORITES_KEY = 'naja-favorite-ayahs';
+
+function localFavorites(): number[] {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(FAVORITES_KEY) ?? '[]') as number[];
+    return Array.isArray(parsed) ? parsed.filter(Number.isInteger) : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * The ayah tools sheet: tapping a verse in the mushaf opens this — play it,
+ * read its tafsir, mark where you stopped, keep it among your favorites,
+ * share or copy it. Favorites live in the account when signed in and on the
+ * device when not, so the tool works either way.
+ */
 export function AyahSheet({
   surahId,
   ayahNumber,
+  ayahId,
+  page,
   surahName,
   text,
   locale,
@@ -60,6 +79,8 @@ export function AyahSheet({
 }: {
   surahId: number | null;
   ayahNumber: number | null;
+  ayahId?: number | null;
+  page?: number;
   surahName?: string;
   text?: string;
   locale: 'ar' | 'en';
@@ -70,9 +91,129 @@ export function AyahSheet({
   const [rows, setRows] = React.useState<Passage[] | null>(null);
   const [failed, setFailed] = React.useState(false);
   const [expanded, setExpanded] = React.useState(false);
+  const [showTafsir, setShowTafsir] = React.useState(false);
+  const [favorite, setFavorite] = React.useState<boolean | null>(null);
+  const [signedIn, setSignedIn] = React.useState<boolean | null>(null);
+  const [note, setNote] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    if (!open || surahId === null) return;
+    if (!open) return;
+    setShowTafsir(false);
+    setNote(null);
+    setFavorite(null);
+    let cancelled = false;
+    fetch('/api/me/bookmarks', { cache: 'no-store' })
+      .then(async (response) => {
+        if (cancelled) return;
+        if (response.status === 401) {
+          setSignedIn(false);
+          setFavorite(ayahId != null && localFavorites().includes(ayahId));
+          return;
+        }
+        const data = (await response.json()) as { bookmarks?: { entityType: string; entityId: string }[] };
+        setSignedIn(true);
+        setFavorite(Boolean(data.bookmarks?.some((b) => b.entityType === 'ayah' && Number(b.entityId) === ayahId)));
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setSignedIn(false);
+          setFavorite(ayahId != null && localFavorites().includes(ayahId));
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, ayahId]);
+
+  const reference = surahName && ayahNumber ? `${surahName} — ${ar ? 'الآية' : 'ayah'} ${ayahNumber}` : '';
+  const shareText = text ? `${text}\n${reference}` : reference;
+
+  const toggleFavorite = async () => {
+    if (ayahId == null || favorite === null) return;
+    const next = !favorite;
+    setFavorite(next);
+    if (signedIn) {
+      try {
+        const response = await fetch('/api/me/bookmarks', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ entityType: 'ayah', entityId: String(ayahId), action: next ? 'add' : 'remove' }),
+        });
+        if (!response.ok) throw new Error('failed');
+      } catch {
+        setFavorite(!next);
+        setNote(ar ? 'حصلت مشكلة — جرّب تاني.' : 'Something failed — try again.');
+        return;
+      }
+    } else {
+      const list = localFavorites().filter((id) => id !== ayahId);
+      if (next) list.push(ayahId);
+      try {
+        window.localStorage.setItem(FAVORITES_KEY, JSON.stringify(list));
+      } catch {
+        /* storage unavailable */
+      }
+    }
+    window.dispatchEvent(new Event('naja:favorites-changed'));
+    setNote(next ? (ar ? 'اتضافت للآيات المحببة.' : 'Added to favorites.') : ar ? 'اتشالت من المحببة.' : 'Removed from favorites.');
+  };
+
+  const markStop = async () => {
+    if (surahId === null || ayahNumber === null) return;
+    const value = {
+      surahId,
+      surahName: (surahName ?? '').replace(/^سورة /, ''),
+      ayahNumber,
+      page,
+      updatedAt: new Date().toISOString(),
+    };
+    try {
+      window.localStorage.setItem('naja-last-read', JSON.stringify(value));
+      window.localStorage.setItem('naja-stop-mark', JSON.stringify({ ayahId, at: Date.now() }));
+    } catch {
+      /* storage unavailable */
+    }
+    if (signedIn && ayahId != null) {
+      fetch('/api/me/last-read', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ surahId, ayahId, page }),
+        keepalive: true,
+      }).catch(() => undefined);
+    }
+    setNote(ar ? 'اتحطت علامة التوقف هنا — هتكمل من الآية دي.' : 'Stop mark set — you will continue from this ayah.');
+  };
+
+  const share = async () => {
+    const url = surahId !== null ? `${window.location.origin}/quran/${surahId}#ayah-${ayahNumber}` : window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: reference, text: shareText, url });
+        return;
+      } catch {
+        return; // the user closed the share sheet
+      }
+    }
+    await copy();
+  };
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(shareText);
+      setNote(ar ? 'اتنسخت الآية.' : 'Ayah copied.');
+    } catch {
+      setNote(ar ? 'مش قادر أنسخ دلوقتي.' : 'Copy failed.');
+    }
+  };
+
+  const play = () => {
+    if (surahId === null || ayahNumber === null) return;
+    window.dispatchEvent(new CustomEvent('naja:play-ayah', { detail: { surahId, ayah: ayahNumber } }));
+    onClose();
+  };
+
+  React.useEffect(() => {
+    if (!open || !showTafsir || surahId === null) return;
     const cached = cache.get(surahId);
     if (cached) {
       setRows(cached);
@@ -95,7 +236,7 @@ export function AyahSheet({
     return () => {
       cancelled = true;
     };
-  }, [open, surahId]);
+  }, [open, showTafsir, surahId]);
 
   // The source ships the verse passage and the explanation as separate rows.
   // When an explanation exists it is the whole point of the sheet, so it leads;
@@ -110,7 +251,7 @@ export function AyahSheet({
       onClose={onClose}
       title={
         <span className="flex flex-col gap-0.5">
-          <span>{ar ? `الآية ${formatNumber(ayahNumber ?? 0)}` : `Ayah ${ayahNumber ?? 0}`}</span>
+          <span>{ar ? `أدوات الآية ${formatNumber(ayahNumber ?? 0)}` : `Ayah ${ayahNumber ?? 0} tools`}</span>
           {surahName ? <span className="text-caption font-normal text-muted-foreground">{surahName}</span> : null}
         </span>
       }
@@ -142,7 +283,42 @@ export function AyahSheet({
         </div>
       ) : null}
 
-      {failed ? (
+
+      <div className="mb-3 grid grid-cols-3 gap-2">
+        {[
+          { key: 'play', icon: Play, label: ar ? 'تشغيل الآية' : 'Play ayah', onClick: play, active: false },
+          { key: 'tafsir', icon: BookOpenText, label: ar ? 'التفسير' : 'Tafsir', onClick: () => setShowTafsir((v) => !v), active: showTafsir },
+          { key: 'stop', icon: Bookmark, label: ar ? 'علامة توقف' : 'Stop mark', onClick: () => void markStop(), active: false },
+          {
+            key: 'favorite',
+            icon: Heart,
+            label: favorite ? (ar ? 'في المحببة' : 'Favorited') : ar ? 'آيات محببة' : 'Favorite',
+            onClick: () => void toggleFavorite(),
+            active: Boolean(favorite),
+          },
+          { key: 'share', icon: Share2, label: ar ? 'مشاركة الآية' : 'Share ayah', onClick: () => void share(), active: false },
+          { key: 'copy', icon: Copy, label: ar ? 'نسخ الآية' : 'Copy ayah', onClick: () => void copy(), active: false },
+        ].map((tool) => (
+          <button
+            key={tool.key}
+            type="button"
+            onClick={tool.onClick}
+            aria-pressed={tool.active}
+            className={`flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-2xl border px-2 py-3 text-xs ${tool.active ? 'border-primary bg-primary/10 font-semibold' : 'border-border bg-card/60'}`}
+          >
+            <tool.icon className="size-5 text-accent-ink" aria-hidden />
+            {tool.label}
+          </button>
+        ))}
+      </div>
+      {note ? (
+        <p aria-live="polite" className="mb-3 flex items-center gap-1.5 text-xs text-accent-ink">
+          <Check className="size-3.5" aria-hidden />
+          {note}
+        </p>
+      ) : null}
+
+      {!showTafsir ? null : failed ? (
         <p className="text-body text-muted-foreground">
           {ar ? 'مش قادر أجيب التفسير دلوقتي. اتأكد من الاتصال وجرّب تاني.' : 'The tafsir could not be loaded. Check the connection and try again.'}
         </p>

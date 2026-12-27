@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 
-const PROTECTED_PREFIXES = ['/account', '/bookmarks', '/admin'];
+const PROTECTED_PREFIXES = ['/account', '/admin'];
 
 /**
  * Two jobs:
@@ -75,5 +75,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/quran/:path*', '/account/:path*', '/auth/:path*'],
+  matcher: ['/quran/:path*', '/account/:path*', '/admin/:path*', '/auth/:path*'],
 };

@@ -174,36 +174,36 @@ export function PrayerHero({ locale }: { locale: 'ar' | 'en' }) {
   }
 
   return (
-    <section className="pattern-islamic overflow-hidden rounded-3xl border border-border bg-card shadow-card">
-      <div className="flex items-center justify-between px-5 pt-4 text-xs text-muted-foreground">
+    <section className="pattern-islamic overflow-hidden rounded-[2rem] border border-accent/35 bg-[linear-gradient(160deg,hsl(164_58%_16%),hsl(168_45%_9%)_58%,hsl(170_40%_7%))] text-[#f7f1df] shadow-card">
+      <div className="flex items-center justify-between px-5 pt-4 text-xs text-[#f7f1df]/70">
         <span className="flex items-center gap-1.5">
           <MapPin className="size-3.5" />
           {placeLabel}
         </span>
-        <a href="/prayer-times" className="text-accent-ink underline decoration-accent/40 underline-offset-4">
+        <a href="/prayer-times" className="font-semibold text-[#e8c877] underline decoration-[#e8c877]/40 underline-offset-4">
           {locale === 'ar' ? 'المواقيت' : 'Times'}
         </a>
       </div>
 
       {isFallback && !storedPlace ? (
-        <p className="px-5 pt-1 text-[11px] text-muted-foreground">
+        <p className="px-5 pt-1 text-xs text-[#f7f1df]/65">
           {locale === 'ar' ? 'المواقيت على القاهرة — ' : 'Times are for Cairo — '}
-          <a href="/prayer-times" className="text-accent-ink underline decoration-accent/40 underline-offset-4">
+          <a href="/prayer-times" className="font-semibold text-[#e8c877] underline decoration-[#e8c877]/40 underline-offset-4">
             {locale === 'ar' ? 'غيّرها' : 'change it'}
           </a>
         </p>
       ) : null}
 
       <div className="flex flex-col items-center gap-1 px-5 pb-4 pt-2">
-        <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <MoonStar className="size-3.5 text-accent-ink" />
+        <span className="flex items-center gap-1.5 text-xs text-[#f7f1df]/70">
+          <MoonStar className="size-3.5 text-[#e8c877]" />
           {locale === 'ar' ? 'الصلاة القادمة' : 'Next prayer'}
         </span>
-        <h2 className="font-quran text-3xl font-semibold leading-[1.4] text-primary">{targetLabel}</h2>
+        <h2 className="font-quran text-3xl font-semibold leading-[1.4] text-[#f7f1df]">{targetLabel}</h2>
         <p className="numerals-ltr tabular-nums text-4xl font-semibold tracking-tight">{countdown}</p>
       </div>
 
-      <div className="grid grid-cols-6 gap-1 border-t border-border/70 bg-muted/40 px-2 py-3">
+      <div className="grid grid-cols-6 gap-1 border-t border-white/10 bg-white/[0.04] px-2 py-3">
         {(rows ?? []).map((row) => {
           const active = current?.key === row.key;
           return (
@@ -211,12 +211,12 @@ export function PrayerHero({ locale }: { locale: 'ar' | 'en' }) {
               key={row.key}
               className={
                 active
-                  ? 'flex flex-col items-center gap-1 rounded-2xl bg-primary/15 px-1 py-1.5 text-primary ring-1 ring-primary/40'
-                  : 'flex flex-col items-center gap-1 rounded-2xl px-1 py-1.5 text-muted-foreground'
+                  ? 'flex flex-col items-center gap-1 rounded-2xl bg-[#e8c877]/18 px-1 py-1.5 text-[#f3d894] ring-1 ring-[#e8c877]/45'
+                  : 'flex flex-col items-center gap-1 rounded-2xl px-1 py-1.5 text-[#f7f1df]/65'
               }
             >
-              <span className="text-[11px] font-medium">{locale === 'ar' ? row.label : (EN_NAMES[row.key] ?? row.label)}</span>
-              <span className="numerals-ltr tabular-nums text-[11px]">{formatter.format(row.time)}</span>
+              <span className="text-xs font-medium">{locale === 'ar' ? row.label : (EN_NAMES[row.key] ?? row.label)}</span>
+              <span className="numerals-ltr tabular-nums text-xs">{formatter.format(row.time)}</span>
             </div>
           );
         })}

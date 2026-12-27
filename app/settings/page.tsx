@@ -23,7 +23,9 @@ export default async function SettingsPage() {
         latinNumbers: 'أرقام إنجليزية',
         latinNumbersHint: 'كل الأرقام في نَجا لاتينية بالفعل (0-9)',
         alwaysOn: 'دائمًا',
-        notifications: 'الإشعارات',
+        notifications: 'الإشعارات والمواقيت',
+        prayerTimes: 'مواقيت الصلاة',
+        prayerTimesHint: 'المواقيت والقبلة وصوت الأذان',
         notificationSettings: 'إعدادات الإشعارات',
         aboutApp: 'عن التطبيق',
         appInfo: 'معلومات التطبيق',
@@ -56,7 +58,9 @@ export default async function SettingsPage() {
         latinNumbers: 'Latin digits',
         latinNumbersHint: 'Every number in NAJA is already 0-9',
         alwaysOn: 'Always',
-        notifications: 'Notifications',
+        notifications: 'Notifications and prayer',
+        prayerTimes: 'Prayer times',
+        prayerTimesHint: 'Times, qibla and the adhan voice',
         notificationSettings: 'Notification settings',
         aboutApp: 'About',
         appInfo: 'App information',
@@ -86,7 +90,7 @@ export default async function SettingsPage() {
         labels={labels}
         version={APP_VERSION}
         notificationSummary={
-          ar ? 'أذكار الصباح والمساء، قبل النوم، وكل صلاة' : 'Morning and evening adhkar, bedtime, and every prayer'
+          ar ? 'صوت الأذان ونغمات الأذكار والورد والنوم والتذكيرات' : 'Adhan voice and tones for adhkar, wird, sleep and reminders'
         }
       />
     </div>

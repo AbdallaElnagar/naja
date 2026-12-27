@@ -21,17 +21,22 @@ export async function POST(request: Request) {
   const endpoint = body?.endpoint;
   const p256dh = body?.keys?.p256dh;
   const authKey = body?.keys?.auth;
-  if (!endpoint || !p256dh || !authKey) return NextResponse.json({ error: 'invalid_subscription' }, { status: 400 });
+  if (!endpoint || !p256dh || !authKey || endpoint.length>2048 || p256dh.length>512 || authKey.length>512) return NextResponse.json({ error: 'invalid_subscription' }, { status: 400 });
+  let ep: URL; try { ep = new URL(endpoint); } catch { return NextResponse.json({ error: 'invalid_subscription' }, { status: 400 }); }
+  const pushHosts = /(^|\.)(fcm\.googleapis\.com|push\.services\.mozilla\.com|web\.push\.apple\.com|notify\.windows\.com|wns\.windows\.com)$/;
+  if (ep.protocol !== 'https:' || !pushHosts.test(ep.hostname)) return NextResponse.json({ error: 'invalid_subscription' }, { status: 400 });
 
   const supabase = serviceClient();
+  const { data: existing } = await supabase.from('push_subscriptions').select('user_id').eq('endpoint', endpoint).maybeSingle();
+  if (existing && existing.user_id !== user.id) return NextResponse.json({ error: 'endpoint_in_use' }, { status: 409 });
   const { error } = await supabase.from('push_subscriptions').upsert(
     {
       user_id: user.id,
       endpoint,
       p256dh,
       auth: authKey,
-      timezone: body?.timezone || 'Africa/Cairo',
-      device_label: body?.label ?? null,
+      timezone: (body?.timezone || 'Africa/Cairo').slice(0,64),
+      device_label: body?.label?.slice(0,120) ?? null,
       user_agent: request.headers.get('user-agent')?.slice(0, 300) ?? null,
       last_seen_at: new Date().toISOString(),
       failed_count: 0,

@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
   const url = new URL(request.url);
   const code = url.searchParams.get('code');
   const nextParam = url.searchParams.get('next') ?? '/account';
-  const next = nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : '/account';
+  const next = /^\/(?![/\\])/.test(nextParam) && !/[\\\u0000-\u001f]/.test(nextParam) && !/%(2f|5c)/i.test(nextParam) ? nextParam : '/account';
 
   if (!authConfigured() || !code) {
     return NextResponse.redirect(new URL('/auth/sign-in?e=unknown', url.origin));

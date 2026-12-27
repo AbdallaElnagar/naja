@@ -90,7 +90,7 @@ export function HadithSearch({
           aria-label={labels.placeholder}
         />
         {rows === null && query.trim().length >= MIN_LENGTH ? (
-          <span className="flex shrink-0 items-center gap-1 text-[11px] text-muted-foreground">
+          <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
             <Loader2 className="size-3 animate-spin" aria-hidden />
             {labels.loading}
           </span>
@@ -107,7 +107,7 @@ export function HadithSearch({
 
       {shown.length > 0 ? (
         <>
-          <p className="numerals-ltr text-[11px] text-muted-foreground">
+          <p className="numerals-ltr text-xs text-muted-foreground">
             {labels.showing
               .replace('{shown}', new Intl.NumberFormat('en-US').format(shown.length))
               .replace('{total}', new Intl.NumberFormat('en-US').format(results.length))}

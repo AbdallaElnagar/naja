@@ -130,7 +130,7 @@ export function TilawaCard({ surahAyahCounts, locale }: { surahAyahCounts: Recor
         <h2 className="font-quran text-xl font-semibold leading-[1.5]">سورة {last.surahName}</h2>
         <span className="flex items-center gap-2">
           {last.page ? (
-            <span className="numerals-ltr rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
+            <span className="numerals-ltr rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
               {ar ? `صفحة ${last.page}` : `page ${last.page}`}
             </span>
           ) : null}

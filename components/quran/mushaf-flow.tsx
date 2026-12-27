@@ -29,9 +29,9 @@ export function MushafFlow({
 }) {
   const ar = locale === 'ar';
   const byId = new Map(surahs.map((surah) => [surah.id, surah]));
-  // Tapping a word opens that ayah with its tafsir; the whole verse is the hit
+  // Tapping a verse opens its tools sheet (play, tafsir, stop mark, favorite, share); the whole verse is the hit
   // area, because a word on its own has no separate entry in the source.
-  const [picked, setPicked] = React.useState<{ surahId: number; ayahNumber: number; text: string } | null>(null);
+  const [picked, setPicked] = React.useState<{ surahId: number; ayahNumber: number; ayahId: number; page: number; text: string } | null>(null);
   // A short page has little text, so justify stretches the words and the marks crowd
   // the line below; give those pages more air between the lines.
   const airy = ayahs.length <= 8;
@@ -59,12 +59,12 @@ export function MushafFlow({
               data-surah-id={ayah.surah_id}
               role="button"
               tabIndex={0}
-              aria-label={ar ? `تفسير الآية ${ayah.ayah_number}` : `Tafsir of ayah ${ayah.ayah_number}`}
-              onClick={() => setPicked({ surahId: ayah.surah_id, ayahNumber: ayah.ayah_number, text: ayah.text_uthmani })}
+              aria-label={ar ? `أدوات الآية ${ayah.ayah_number}` : `Ayah ${ayah.ayah_number} tools`}
+              onClick={() => setPicked({ surahId: ayah.surah_id, ayahNumber: ayah.ayah_number, ayahId: ayah.id, page: ayah.page, text: ayah.text_uthmani })}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' || event.key === ' ') {
                   event.preventDefault();
-                  setPicked({ surahId: ayah.surah_id, ayahNumber: ayah.ayah_number, text: ayah.text_uthmani });
+                  setPicked({ surahId: ayah.surah_id, ayahNumber: ayah.ayah_number, ayahId: ayah.id, page: ayah.page, text: ayah.text_uthmani });
                 }
               }}
               className="mushaf-ayah scroll-mt-24 cursor-pointer"
@@ -85,6 +85,8 @@ export function MushafFlow({
       <AyahSheet
         surahId={picked?.surahId ?? null}
         ayahNumber={picked?.ayahNumber ?? null}
+        ayahId={picked?.ayahId ?? null}
+        page={picked?.page}
         surahName={picked ? (ar ? `سورة ${byId.get(picked.surahId)?.name_ar ?? ''}` : byId.get(picked.surahId)?.name_en ?? '') : undefined}
         text={picked?.text}
         locale={locale}

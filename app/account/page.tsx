@@ -45,7 +45,7 @@ export default async function AccountPage({
   const errorKey = isAuthErrorCode(e) ? AUTH_ERROR_KEYS[e] : null;
 
   const inputClass =
-    'h-11 w-full rounded-md border border-border bg-card px-3 text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+    'h-11 w-full rounded-xl border border-border bg-card px-3 text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
   const rows: { label: string; value: ReactNode }[] = [
     { label: t['account.email'], value: <span dir="ltr">{user.email}</span> },
@@ -83,20 +83,20 @@ export default async function AccountPage({
       </div>
 
       {saved && (
-        <p className="rounded-md border border-border bg-muted px-3 py-2 text-sm">{t['account.saved']}</p>
+        <p className="rounded-xl border border-border bg-muted px-3 py-2 text-sm">{t['account.saved']}</p>
       )}
       {e === 'forbidden' && (
-        <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm">
+        <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm">
           {t['account.forbidden']}
         </p>
       )}
       {errorKey && (
-        <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm">
+        <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm">
           {t[errorKey]}
         </p>
       )}
       {!profile && (
-        <p role="alert" className="rounded-md border border-border bg-muted px-3 py-2 text-sm">
+        <p role="alert" className="rounded-xl border border-border bg-muted px-3 py-2 text-sm">
           {t['account.missingProfile']}
         </p>
       )}

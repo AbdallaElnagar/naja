@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/widget_root"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="@drawable/widget_bg"
+  android:orientation="vertical"
+  android:padding="16dp"
+  android:gravity="center_vertical">
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+    <ImageView
+      android:layout_width="16dp"
+      android:layout_height="16dp"
+      android:contentDescription="@null"
+      android:src="@drawable/ic_widget_crescent" />
+    <TextView
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="6dp"
+      android:maxLines="1"
+      android:text="@string/widget_hijri_title"
+      android:textColor="@color/naja_gold_soft"
+      android:textSize="12sp"
+      android:textStyle="bold" />
+  </LinearLayout>
+
+  <TextView
+    android:id="@+id/hijri_big"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="6dp"
+    android:ellipsize="end"
+    android:maxLines="1"
+    android:text="17 رجب 1448 هـ"
+    android:textColor="@color/naja_ink"
+    android:textSize="22sp"
+    android:textStyle="bold" />
+
+  <TextView
+    android:id="@+id/gregorian_date"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="2dp"
+    android:ellipsize="end"
+    android:maxLines="1"
+    android:text="الأحد، 27 ديسمبر 2026"
+    android:textColor="@color/naja_dim"
+    android:textSize="12sp" />
+
+  <View
+    android:layout_width="match_parent"
+    android:layout_height="1dp"
+    android:layout_marginTop="10dp"
+    android:background="#33D9B45B" />
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="10dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+    <ImageView
+      android:layout_width="22dp"
+      android:layout_height="22dp"
+      android:contentDescription="@null"
+      android:src="@drawable/ic_widget_compass" />
+    <LinearLayout
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="8dp"
+      android:layout_weight="1"
+      android:orientation="vertical">
+      <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:text="@string/widget_qibla_title"
+        android:textColor="@color/naja_dim"
+        android:textSize="11sp" />
+      <TextView
+        android:id="@+id/qibla_bearing"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:text="136° · جنوب شرق"
+        android:textColor="@color/naja_gold_soft"
+        android:textSize="17sp"
+        android:textStyle="bold" />
+    </LinearLayout>
+    <TextView
+      android:id="@+id/widget_city"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:maxLines="1"
+      android:text="القاهرة"
+      android:textColor="@color/naja_dim"
+      android:textSize="12sp" />
+  </LinearLayout>
+
+  <TextView
+    android:id="@+id/next_label"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
+    android:maxLines="1"
+    android:text="الصلاة الجاية · المغرب · 17:03"
+    android:textColor="@color/naja_mint"
+    android:textSize="12sp" />
+</LinearLayout>

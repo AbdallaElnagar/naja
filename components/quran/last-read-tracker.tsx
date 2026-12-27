@@ -23,7 +23,17 @@ export function LastReadTracker({ surahId, surahName, page }: { surahId: number;
     let cancelled = false;
     let lastSentAyahId: number | null = null;
 
+    const mountedAt = Date.now();
     function save() {
+      // A stop mark the reader set during this visit wins over the tracker
+      // until the next visit: "continue" must land on the marked ayah, not
+      // wherever the scroll happened to rest afterwards.
+      try {
+        const mark = JSON.parse(window.localStorage.getItem('naja-stop-mark') ?? 'null') as { at?: number } | null;
+        if (mark?.at && mark.at > mountedAt) return;
+      } catch {
+        /* no mark */
+      }
       const ayahNumber = Number(current.dataset.ayah);
       if (!Number.isFinite(ayahNumber)) return;
       const value: LastRead = { surahId, surahName, ayahNumber, page, updatedAt: new Date().toISOString() };

@@ -70,7 +70,7 @@ export function AzkarReader({ items, labels }: { items: ReaderItem[]; labels: Re
         <span className="numerals-ltr text-xs tabular-nums text-accent-ink">
           {labels.progressTemplate.replace('{done}', String(doneCount)).replace('{total}', String(total))}
         </span>
-        <span className="text-[11px] text-muted-foreground">
+        <span className="text-xs text-muted-foreground">
           {mode === 'account' ? labels.accountSaved : mode === 'device' ? labels.deviceSaved : '…'}
         </span>
       </div>
@@ -154,7 +154,7 @@ export function AzkarReader({ items, labels }: { items: ReaderItem[]; labels: Re
         {showSource ? (
           <div className="flex flex-col gap-1.5 rounded-2xl bg-card p-3 text-xs leading-6 text-muted-foreground">
             <span className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-foreground">{current.grade}</span>
+              <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-foreground">{current.grade}</span>
               {current.attribution ? <span>{current.attribution}</span> : null}
             </span>
             <span>{current.reference}</span>

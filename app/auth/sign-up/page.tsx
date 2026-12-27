@@ -17,20 +17,20 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
   const errorKey = isAuthErrorCode(e) ? AUTH_ERROR_KEYS[e] : null;
 
   const inputClass =
-    'h-11 w-full rounded-md border border-border bg-card px-3 text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+    'h-11 w-full rounded-xl border border-border bg-card px-3 text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col gap-4 py-6">
       <PageHeader title={t['auth.signUp.title']} />
 
       {!configured && (
-        <p className="rounded-md border border-border bg-muted px-3 py-2 text-sm text-muted-foreground">
+        <p className="rounded-xl border border-border bg-muted px-3 py-2 text-sm text-muted-foreground">
           {t['auth.notConfigured']}
         </p>
       )}
 
       {errorKey && (
-        <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm">
+        <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm">
           {t[errorKey]}
         </p>
       )}

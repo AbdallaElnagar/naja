@@ -196,7 +196,7 @@ export function QuranAudio({
           </button>
           <div className="min-w-0 flex-1 leading-tight">
             <p className="truncate text-[12px] font-medium">{locale === 'ar' ? reciter.name_ar : reciter.name_en}</p>
-            <p className="numerals-ltr text-[11px] text-muted-foreground">
+            <p className="numerals-ltr text-xs text-muted-foreground">
               {labels.ayah} {current?.ayah ?? 0} {labels.of} {tracks.length}
             </p>
           </div>
@@ -204,7 +204,7 @@ export function QuranAudio({
             type="button"
             onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])}
             aria-label={labels.speed}
-            className="numerals-ltr shrink-0 rounded-full bg-muted px-2 py-1 text-[11px] tabular-nums text-muted-foreground"
+            className="numerals-ltr shrink-0 rounded-full bg-muted px-2 py-1 text-xs tabular-nums text-muted-foreground"
           >
             {speed}×
           </button>
@@ -214,7 +214,7 @@ export function QuranAudio({
             aria-label={pack.state === 'done' ? labels.remove : labels.download}
             disabled={pack.state === 'busy'}
             className={cn(
-              'numerals-ltr grid h-9 shrink-0 place-items-center rounded-full px-2 text-[11px] tabular-nums',
+              'numerals-ltr grid h-9 shrink-0 place-items-center rounded-full px-2 text-xs tabular-nums',
               pack.state === 'done' ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground',
             )}
           >
@@ -273,7 +273,10 @@ export function QuranAudio({
                       )}
                     >
                       <span className="grid size-4 place-items-center">{active ? <Check className="size-3.5" aria-hidden /> : null}</span>
-                      {locale === 'ar' ? item.name_ar : item.name_en}
+                      <span className="flex-1">{locale === 'ar' ? item.name_ar : item.name_en}</span>
+                      <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                        {item.style === 'mujawwad' ? (locale === 'ar' ? 'مجود' : 'Mujawwad') : locale === 'ar' ? 'مرتل' : 'Murattal'}
+                      </span>
                     </button>
                   </li>
                 );

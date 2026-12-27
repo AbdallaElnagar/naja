@@ -45,14 +45,14 @@ export function ContinueReading({ labels }: { labels: { continue: string; start:
   }, []);
 
   if (!ready) {
-    return <span className="inline-block h-11 w-48 animate-pulse rounded-md bg-muted" aria-hidden />;
+    return <span className="inline-block h-11 w-48 animate-pulse rounded-xl bg-muted" aria-hidden />;
   }
 
   if (!last) {
     return (
       <a
         href="/quran"
-        className="inline-flex h-11 items-center gap-2 rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90"
+        className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90"
       >
         <BookOpen className="size-4" />
         {labels.start}
@@ -63,7 +63,7 @@ export function ContinueReading({ labels }: { labels: { continue: string; start:
   return (
     <a
       href={last.page ? `/quran/page/${last.page}#ayah-${last.ayahNumber}` : `/quran/${last.surahId}#ayah-${last.ayahNumber}`}
-      className="inline-flex h-11 items-center gap-2 rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90"
+      className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90"
     >
       <BookOpen className="size-4" />
       {labels.continue}

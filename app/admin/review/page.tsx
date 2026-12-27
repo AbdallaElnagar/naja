@@ -42,12 +42,12 @@ export default async function AdminReviewPage({
       </div>
 
       {saved && (
-        <p className="rounded-md border border-border bg-muted px-3 py-2 text-sm">
+        <p className="rounded-xl border border-border bg-muted px-3 py-2 text-sm">
           {saved === 'published' ? t['admin.savedPublished'] : t['admin.savedDraft']}
         </p>
       )}
       {e && (
-        <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm">
+        <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm">
           {t['admin.actionFailed']}
           <span dir="ltr" className="ms-2 text-xs opacity-80">
             {decodeURIComponent(e)}
@@ -107,7 +107,7 @@ export default async function AdminReviewPage({
                 <CardContent className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <div className="flex min-w-0 flex-col gap-1">
                     <span className="truncate text-sm">{item.excerpt}</span>
-                    <span className="text-[11px] text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {item.type === 'azkar_item' ? t['admin.typeAzkar'] : t['admin.typeHadith']} · {item.sourceName} ·{' '}
                       <span dir="ltr">{item.reference}</span>
                     </span>

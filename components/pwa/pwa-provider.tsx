@@ -95,7 +95,7 @@ export function PwaProvider({ labels }: { labels: { offline: string } }) {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4">
-      <div className="mb-2 flex flex-wrap items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-xs" role="status">
+      <div className="mb-2 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs" role="status">
         <CloudOff className="size-3.5 text-accent-ink" aria-hidden />
         <span className="font-medium text-foreground">{labels.offline}</span>
       </div>

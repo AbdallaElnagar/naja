@@ -20,7 +20,7 @@ export function SiteNav({ items, locale }: { items: Item[]; locale: Locale }) {
             href={item.href}
             aria-current={active ? 'page' : undefined}
             className={cn(
-              'rounded-md px-2.5 py-2 transition-colors duration-150',
+              'rounded-xl px-2.5 py-2 transition-colors duration-150',
               active
                 ? 'bg-muted font-medium text-foreground'
                 : 'text-muted-foreground hover:bg-muted hover:text-foreground',

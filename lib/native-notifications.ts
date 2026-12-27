@@ -14,65 +14,79 @@
  * Nothing here loads in a browser: the plugins are imported only when the
  * Capacitor bridge is present.
  */
+import { registerPlugin } from '@capacitor/core';
+import { LocalNotifications } from '@capacitor/local-notifications';
 import { computePrayerTimes } from '@/lib/prayer';
 import { withTimeout } from '@/lib/native-timeout';
 import { readPlace as sharedPlace } from '@/lib/place-store';
+import { channelIdFor, findSound } from '@/lib/notification-sounds';
 
 export type ChannelKey = 'adhan' | 'azkar' | 'wird' | 'sleep' | 'general';
 
-export const CHANNELS: Record<ChannelKey, { id: string; sound: string; nameAr: string; nameEn: string; descriptionAr: string }> = {
+export const CHANNELS: Record<ChannelKey, { nameAr: string; nameEn: string; descriptionAr: string }> = {
   adhan: {
-    id: 'adhan-3',
-    sound: 'adhan',
     nameAr: 'أذان الصلاة',
     nameEn: 'Prayer adhan',
     descriptionAr: 'وقت كل صلاة، وقبلها 15 دقيقة',
   },
   azkar: {
-    id: 'azkar-2',
-    sound: 'azkar',
     nameAr: 'أذكار الصباح والمساء',
     nameEn: 'Morning and evening adhkar',
     descriptionAr: 'نغمة قصيرة',
   },
   wird: {
-    id: 'wird-2',
-    sound: 'wird',
     nameAr: 'الورد اليومي',
     nameEn: 'Daily reading',
     descriptionAr: 'نغمة قصيرة',
   },
   sleep: {
-    id: 'sleep-2',
-    sound: 'sleep',
     nameAr: 'قبل النوم',
     nameEn: 'Bedtime',
     descriptionAr: 'نغمة قصيرة هادئة',
   },
   general: {
-    id: 'general-2',
-    sound: 'general',
     nameAr: 'تذكيرات تانية',
     nameEn: 'Other reminders',
     descriptionAr: 'نغمة قصيرة',
   },
 };
 
+/** The channel a category currently schedules onto, for its chosen sound. */
+export function channelId(key: ChannelKey, settings: NativeSettings): string {
+  return channelIdFor(key, settings[key].sound);
+}
+
 export type NativeSettings = {
-  adhan: { enabled: boolean; leadMinutes: number };
-  azkar: { enabled: boolean; morning: string; evening: string };
-  wird: { enabled: boolean; time: string };
-  sleep: { enabled: boolean; time: string };
-  general: { enabled: boolean; time: string };
+  adhan: { enabled: boolean; leadMinutes: number; sound: string; leadSound: string };
+  azkar: { enabled: boolean; morning: string; evening: string; sound: string };
+  wird: { enabled: boolean; time: string; sound: string };
+  sleep: { enabled: boolean; time: string; sound: string };
+  general: { enabled: boolean; time: string; sound: string };
 };
 
 export const DEFAULT_SETTINGS: NativeSettings = {
-  adhan: { enabled: true, leadMinutes: 15 },
-  azkar: { enabled: false, morning: '06:30', evening: '18:30' },
-  wird: { enabled: false, time: '20:00' },
-  sleep: { enabled: false, time: '22:30' },
-  general: { enabled: false, time: '12:00' },
+  adhan: { enabled: true, leadMinutes: 15, sound: 'adam', leadSound: 'bell' },
+  azkar: { enabled: false, morning: '06:30', evening: '18:30', sound: 'bell' },
+  wird: { enabled: false, time: '20:00', sound: 'gong' },
+  sleep: { enabled: false, time: '22:30', sound: 'koshi' },
+  general: { enabled: false, time: '12:00', sound: 'tuning' },
 };
+
+/**
+ * Merges stored settings over the defaults one category at a time, so a
+ * settings object saved before a field existed (like the sound choice)
+ * gains the default instead of losing the whole category.
+ */
+export function normalizeSettings(raw: unknown): NativeSettings {
+  const stored = (raw ?? {}) as Partial<NativeSettings>;
+  return {
+    adhan: { ...DEFAULT_SETTINGS.adhan, ...stored.adhan },
+    azkar: { ...DEFAULT_SETTINGS.azkar, ...stored.azkar },
+    wird: { ...DEFAULT_SETTINGS.wird, ...stored.wird },
+    sleep: { ...DEFAULT_SETTINGS.sleep, ...stored.sleep },
+    general: { ...DEFAULT_SETTINGS.general, ...stored.general },
+  };
+}
 
 type Place = { lat: number; lon: number; label?: string; timezone?: string };
 
@@ -90,14 +104,11 @@ export function isNativeApp(): boolean {
   return Boolean(bridge?.isNativePlatform?.());
 }
 
-async function localNotifications() {
-  const mod = await import('@capacitor/local-notifications');
-  return mod.LocalNotifications;
+function localNotifications() {
+  return LocalNotifications;
 }
 
-async function system() {
-  const { registerPlugin } = await import('@capacitor/core');
-  return registerPlugin<{
+type NajaSystemPlugin = {
     status: () => Promise<{
       exactAlarms: boolean;
       needsExactRequest: boolean;
@@ -118,7 +129,20 @@ async function system() {
     resetChannel: (options: { id: string }) => Promise<void>;
     refreshWidgets: () => Promise<{ refreshed: boolean }>;
     appVersion: () => Promise<{ name: string; code: number }>;
-  }>('NajaSystem');
+    createChannels: (options?: { choices?: Record<string, string> }) => Promise<void>;
+    testNotification: (options: { id: string; title: string }) => Promise<{ posted: boolean }>;
+};
+
+let systemProxy: NajaSystemPlugin | null = null;
+function system(): NajaSystemPlugin {
+  systemProxy ??= registerPlugin<NajaSystemPlugin>('NajaSystem');
+  return systemProxy;
+}
+
+/** Every native call is bounded, so a stuck bridge shows up as an error. */
+const CALL_TIMEOUT_MS = 6000;
+function call<T>(promise: Promise<T>, label: string, ms = CALL_TIMEOUT_MS): Promise<T> {
+  return withTimeout(promise, ms, label);
 }
 
 export type SystemStatus = {
@@ -132,7 +156,7 @@ export type SystemStatus = {
 /** The version of the build installed on the phone, or null outside the app. */
 export async function installedVersion(): Promise<string | null> {
   try {
-    const info = await (await system()).appVersion();
+    const info = await call(system().appVersion(), 'appVersion');
     return typeof info?.name === 'string' && info.name ? info.name : null;
   } catch {
     return null;
@@ -140,34 +164,34 @@ export async function installedVersion(): Promise<string | null> {
 }
 
 export async function systemStatus(): Promise<SystemStatus> {
-  return (await system()).status();
+  return call(system().status(), 'status');
 }
 
 export async function openExactAlarmSettings(): Promise<void> {
-  await (await system()).openExactAlarmSettings();
+  await call(system().openExactAlarmSettings(), 'openExactAlarmSettings');
 }
 
 export async function openBatterySettings(): Promise<void> {
-  await (await system()).openBatterySettings();
+  await call(system().openBatterySettings(), 'openBatterySettings');
 }
 
 export async function openNotificationSettings(): Promise<void> {
-  await (await system()).openNotificationSettings();
+  await call(system().openNotificationSettings(), 'openNotificationSettings');
 }
 
 /** Asks the native side to redraw the home-screen widget. */
 export async function refreshWidgets(): Promise<void> {
-  await (await system()).refreshWidgets();
+  await call(system().refreshWidgets(), 'refreshWidgets');
 }
 
 /** What the phone really holds for a channel: exists, and how loud the system treats it. */
 export async function channelState(id: string) {
-  return (await system()).channel({ id });
+  return call(system().channel({ id }), 'channel');
 }
 
 /** Deletes a channel so it can be created again with its sound and importance. */
 export async function resetChannel(id: string): Promise<void> {
-  await (await system()).resetChannel({ id });
+  await call(system().resetChannel({ id }), 'resetChannel');
 }
 
 function readPlace(): Place {
@@ -186,12 +210,14 @@ function readMethod(): string {
 
 /** Creates one channel with its own sound and importance. */
 async function createOne(
-  LocalNotifications: Awaited<ReturnType<typeof localNotifications>>,
+  LocalNotifications: typeof import('@capacitor/local-notifications').LocalNotifications,
   key: ChannelKey,
+  soundId: string,
 ): Promise<void> {
   const channel = CHANNELS[key];
+  const sound = findSound(key, soundId);
   const settings = {
-    id: channel.id,
+    id: channelIdFor(key, sound.id),
     name: channel.nameAr,
     description: channel.descriptionAr,
     importance: (key === 'adhan' ? 5 : 4) as 4 | 5,
@@ -200,7 +226,7 @@ async function createOne(
   };
   try {
     await withTimeout(
-      LocalNotifications.createChannel({ ...settings, sound: channel.sound }),
+      LocalNotifications.createChannel({ ...settings, sound: sound.raw ?? undefined }),
       CALL_TIMEOUT_MS,
       'createChannel',
     );
@@ -229,46 +255,60 @@ export function channelError(): string | null {
  * start whatever the user has switched on — otherwise a channel that was never
  * needed yet does not exist, and an alert scheduled onto it is dropped silently.
  */
-/** Every native call is bounded, so a stuck bridge shows up as an error. */
-const CALL_TIMEOUT_MS = 6000;
-
-export async function ensureChannels(): Promise<void> {
-  const LocalNotifications = await localNotifications();
-  for (const key of Object.keys(CHANNELS) as ChannelKey[]) {
-    const channel = CHANNELS[key];
-    // A channel keeps the importance and sound it was born with. If an older
-    // build created this id quiet, delete it first so the settings below apply.
-    try {
-      const state = await withTimeout(channelState(channel.id), CALL_TIMEOUT_MS, 'channel');
-      if (state.exists && !state.highImportance) await withTimeout(resetChannel(channel.id), CALL_TIMEOUT_MS, 'resetChannel');
-    } catch {
-      /* no bridge answer: createChannel below still runs */
-    }
-    await createOne(LocalNotifications, key);
+export async function ensureChannels(settings: NativeSettings = DEFAULT_SETTINGS): Promise<void> {
+  const choices: Record<string, string> = {
+    adhan: settings.adhan.sound,
+    'adhan-lead': settings.adhan.leadSound,
+    azkar: settings.azkar.sound,
+    wird: settings.wird.sound,
+    sleep: settings.sleep.sound,
+    general: settings.general.sound,
+  };
+  try {
+    // The native side validates the choices, remembers them, and creates
+    // exactly the channels those choices schedule onto.
+    await call(system().createChannels({ choices }), 'createChannels');
+    return;
+  } catch {
+    /* older app build without the native method: fall back to the plugin */
   }
+  const LocalNotifications = localNotifications();
+  await Promise.all(
+    (Object.keys(CHANNELS) as ChannelKey[]).map(async (key) => {
+      const id = channelId(key, settings);
+      try {
+        const state = await call(channelState(id), 'channel');
+        if (state.exists && !state.highImportance) await call(resetChannel(id), 'resetChannel');
+      } catch {
+        /* createChannel below still runs */
+      }
+      await createOne(LocalNotifications, key, settings[key].sound);
+    }),
+  );
 }
 
 /** Deletes and recreates every channel, so a wrong-importance channel is rebuilt now. */
-export async function recreateChannels(): Promise<void> {
-  const LocalNotifications = await localNotifications();
-  for (const key of Object.keys(CHANNELS) as ChannelKey[]) {
-    try {
-      await withTimeout(resetChannel(CHANNELS[key].id), CALL_TIMEOUT_MS, 'resetChannel');
-    } catch {
-      /* it may not exist */
-    }
-    await createOne(LocalNotifications, key);
-  }
+export async function recreateChannels(settings: NativeSettings = DEFAULT_SETTINGS): Promise<void> {
+  await Promise.all(
+    (Object.keys(CHANNELS) as ChannelKey[]).map(async (key) => {
+      try {
+        await call(resetChannel(channelId(key, settings)), 'resetChannel');
+      } catch {
+        /* it may not exist */
+      }
+    }),
+  );
+  await ensureChannels(settings);
 }
 
 export async function permissionGranted(): Promise<boolean> {
-  const LocalNotifications = await localNotifications();
+  const LocalNotifications = localNotifications();
   const status = await withTimeout(LocalNotifications.checkPermissions(), CALL_TIMEOUT_MS, 'checkPermissions');
   return status.display === 'granted';
 }
 
 export async function ensurePermission(): Promise<boolean> {
-  const LocalNotifications = await localNotifications();
+  const LocalNotifications = localNotifications();
   const status = await withTimeout(LocalNotifications.checkPermissions(), CALL_TIMEOUT_MS, 'checkPermissions');
   if (status.display === 'granted') return true;
   const asked = await withTimeout(LocalNotifications.requestPermissions(), 30000, 'requestPermissions');
@@ -287,8 +327,8 @@ function parseTime(value: string, fallback: [number, number]): { hour: number; m
 
 /** Schedules everything that is switched on: the next seven days of prayers and one daily repeat per reminder. */
 export async function scheduleAll(settings: NativeSettings): Promise<number> {
-  const LocalNotifications = await localNotifications();
-  await ensureChannels();
+  const LocalNotifications = localNotifications();
+  await ensureChannels(settings);
   await cancelAll();
 
   const place = readPlace();
@@ -314,7 +354,7 @@ export async function scheduleAll(settings: NativeSettings): Promise<number> {
             id: base + 1,
             title: `باقي ${settings.adhan.leadMinutes} دقيقة على صلاة ${prayer.name}`,
             body: 'استعد، حي على الصلاة.',
-            channelId: CHANNELS.adhan.id,
+            channelId: channelIdFor('adhan-lead', findSound('general', settings.adhan.leadSound).id),
             schedule: { at: new Date(time - settings.adhan.leadMinutes * 60_000), allowWhileIdle: true },
             smallIcon: 'ic_stat_naja',
           });
@@ -324,7 +364,7 @@ export async function scheduleAll(settings: NativeSettings): Promise<number> {
             id: base + 2,
             title: `حان الآن موعد صلاة ${prayer.name}`,
             body: 'حي على الصلاة.. تقبل الله طاعتكم.',
-            channelId: CHANNELS.adhan.id,
+            channelId: channelId('adhan', settings),
             schedule: { at: new Date(time), allowWhileIdle: true },
             smallIcon: 'ic_stat_naja',
           });
@@ -338,7 +378,7 @@ export async function scheduleAll(settings: NativeSettings): Promise<number> {
       id: 2001,
       title: 'أذكار الصباح',
       body: 'ابدأ يومك بالأذكار.',
-      channelId: CHANNELS.azkar.id,
+      channelId: channelId('azkar', settings),
       schedule: { on: parseTime(settings.azkar.morning, [6, 30]), allowWhileIdle: true },
       smallIcon: 'ic_stat_naja',
     });
@@ -346,7 +386,7 @@ export async function scheduleAll(settings: NativeSettings): Promise<number> {
       id: 2002,
       title: 'أذكار المساء',
       body: 'وقت أذكار المساء.',
-      channelId: CHANNELS.azkar.id,
+      channelId: channelId('azkar', settings),
       schedule: { on: parseTime(settings.azkar.evening, [18, 30]), allowWhileIdle: true },
       smallIcon: 'ic_stat_naja',
     });
@@ -357,7 +397,7 @@ export async function scheduleAll(settings: NativeSettings): Promise<number> {
       id: 2003,
       title: 'وردك اليومي',
       body: 'لسه مفتحتش وردك النهاردة.',
-      channelId: CHANNELS.wird.id,
+      channelId: channelId('wird', settings),
       schedule: { on: parseTime(settings.wird.time, [20, 0]), allowWhileIdle: true },
       smallIcon: 'ic_stat_naja',
     });
@@ -368,7 +408,7 @@ export async function scheduleAll(settings: NativeSettings): Promise<number> {
       id: 2004,
       title: 'قبل النوم',
       body: 'اقفل يومك بأذكار النوم.',
-      channelId: CHANNELS.sleep.id,
+      channelId: channelId('sleep', settings),
       schedule: { on: parseTime(settings.sleep.time, [22, 30]), allowWhileIdle: true },
       smallIcon: 'ic_stat_naja',
     });
@@ -379,7 +419,7 @@ export async function scheduleAll(settings: NativeSettings): Promise<number> {
       id: 2005,
       title: 'تذكير',
       body: 'افتح نَجا وكمّل يومك.',
-      channelId: CHANNELS.general.id,
+      channelId: channelId('general', settings),
       schedule: { on: parseTime(settings.general.time, [12, 0]), allowWhileIdle: true },
       smallIcon: 'ic_stat_naja',
     });
@@ -390,16 +430,27 @@ export async function scheduleAll(settings: NativeSettings): Promise<number> {
 }
 
 /** One immediate notification on a channel, so the user can hear that channel's sound. */
-export async function testChannel(key: ChannelKey): Promise<void> {
-  const LocalNotifications = await localNotifications();
-  await ensureChannels();
+export async function testChannel(key: ChannelKey, settings: NativeSettings = DEFAULT_SETTINGS): Promise<void> {
+  await ensureChannels(settings);
+  try {
+    const result = await call(
+      system().testNotification({ id: channelId(key, settings), title: CHANNELS[key].nameAr }),
+      'testNotification',
+    );
+    if (result.posted) return;
+    throw new Error('notifications are disabled for the app');
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('disabled')) throw error;
+    /* older app build: fall back to scheduling through the plugin */
+  }
+  const LocalNotifications = localNotifications();
   await withTimeout(LocalNotifications.schedule({
     notifications: [
       {
         id: 9000 + Object.keys(CHANNELS).indexOf(key),
         title: CHANNELS[key].nameAr,
         body: 'دي تجربة للصوت.',
-        channelId: CHANNELS[key].id,
+        channelId: channelId(key, settings),
         smallIcon: 'ic_stat_naja',
         schedule: { at: new Date(Date.now() + 3000), allowWhileIdle: true },
       },
@@ -408,9 +459,13 @@ export async function testChannel(key: ChannelKey): Promise<void> {
 }
 
 export async function cancelAll(): Promise<void> {
-  const LocalNotifications = await localNotifications();
-  const pending = await LocalNotifications.getPending();
+  const LocalNotifications = localNotifications();
+  const pending = await withTimeout(LocalNotifications.getPending(), CALL_TIMEOUT_MS, 'getPending');
   if (pending.notifications.length) {
-    await LocalNotifications.cancel({ notifications: pending.notifications.map((item) => ({ id: item.id })) });
+    await withTimeout(
+      LocalNotifications.cancel({ notifications: pending.notifications.map((item) => ({ id: item.id })) }),
+      CALL_TIMEOUT_MS,
+      'cancel',
+    );
   }
 }

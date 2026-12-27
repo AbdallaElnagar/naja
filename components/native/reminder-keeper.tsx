@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { DEFAULT_SETTINGS, ensureChannels, isNativeApp, permissionGranted, refreshWidgets, scheduleAll, type NativeSettings } from '@/lib/native-notifications';
+import { DEFAULT_SETTINGS, ensureChannels, isNativeApp, normalizeSettings, permissionGranted, refreshWidgets, scheduleAll } from '@/lib/native-notifications';
 
 const KEY = 'naja-native-reminders';
 
@@ -24,20 +24,20 @@ export function ReminderKeeper() {
       }
       // The channels come first and do not depend on permission: a channel that
       // was never created cannot receive an alert, and Android drops it silently.
+      let settings = DEFAULT_SETTINGS;
       try {
-        await ensureChannels();
+        const raw = window.localStorage.getItem(KEY);
+        if (raw) settings = normalizeSettings(JSON.parse(raw));
+      } catch {
+        /* defaults are fine */
+      }
+      try {
+        await ensureChannels(settings);
       } catch {
         /* no bridge: the notifications screen can retry by hand */
       }
       try {
         if (!(await permissionGranted())) return;
-        let settings = DEFAULT_SETTINGS;
-        try {
-          const raw = window.localStorage.getItem(KEY);
-          if (raw) settings = { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<NativeSettings>) };
-        } catch {
-          /* defaults are fine */
-        }
         await scheduleAll(settings);
       } catch {
         /* the notifications screen still lets the user retry by hand */

@@ -89,7 +89,7 @@ export default async function HadithCategoryPage({
                 <p className="text-[16px] leading-9" dir="auto">
                   {hadith.text}
                 </p>
-                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border/70 pt-2 text-[11px] text-muted-foreground">
+                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border/70 pt-2 text-xs text-muted-foreground">
                   {hadith.grade ? <span className="rounded-full bg-muted px-2 py-0.5">{hadith.grade}</span> : null}
                   {hadith.attribution ? <span dir="auto">{hadith.attribution}</span> : null}
                 </div>

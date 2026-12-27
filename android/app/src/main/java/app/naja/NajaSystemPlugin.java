@@ -79,6 +79,38 @@ public class NajaSystemPlugin extends Plugin {
         call.resolve(result);
     }
 
+    /**
+     * Creates the reminder channels natively for the user's chosen sounds;
+     * never waits on another plugin. Choices are validated and remembered
+     * natively, so the channels exist even before the web layer loads.
+     */
+    @PluginMethod
+    public void createChannels(PluginCall call) {
+        java.util.Map<String, String> choices = new java.util.HashMap<>();
+        com.getcapacitor.JSObject wanted = call.getObject("choices");
+        if (wanted != null) {
+            java.util.Iterator<String> keys = wanted.keys();
+            while (keys.hasNext()) {
+                String key = keys.next();
+                String value = wanted.optString(key, null);
+                if (value != null) choices.put(key, value);
+            }
+        }
+        NotificationChannels.saveChoicesAndCreate(getContext(), choices);
+        call.resolve();
+    }
+
+    /** Posts a test notification immediately on the named channel. */
+    @PluginMethod
+    public void testNotification(PluginCall call) {
+        String id = call.getString("id", NotificationChannels.channelId("adhan", NotificationChannels.choice(getContext(), "adhan")));
+        String title = call.getString("title", "نَجا");
+        boolean posted = NotificationChannels.postTest(getContext(), id, title);
+        JSObject result = new JSObject();
+        result.put("posted", posted);
+        call.resolve(result);
+    }
+
     /** Deletes a channel so the next createChannel call can set its sound and importance again. */
     @PluginMethod
     public void resetChannel(PluginCall call) {

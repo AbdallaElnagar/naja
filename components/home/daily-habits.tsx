@@ -97,7 +97,7 @@ export function DailyHabits({ locale }: { locale: 'ar' | 'en' }) {
                   </span>
                 ) : null}
               </span>
-              <span className={cn('text-[11px] leading-tight', isDone ? 'text-foreground' : 'text-muted-foreground')}>
+              <span className={cn('text-xs leading-tight', isDone ? 'text-foreground' : 'text-muted-foreground')}>
                 {locale === 'ar' ? habit.ar : habit.en}
               </span>
             </>

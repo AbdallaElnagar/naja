@@ -297,7 +297,7 @@ export function TasbihClient({ presets, labels }: { presets: TasbihPreset[]; lab
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-[13.5px] leading-6">{item.text}</span>
-                        <span className="numerals-ltr mt-1 block text-[11px] tabular-nums text-[var(--ts-ink-dim)]">
+                        <span className="numerals-ltr mt-1 block text-xs tabular-nums text-[var(--ts-ink-dim)]">
                           {item.count} · {item.source}
                         </span>
                       </span>

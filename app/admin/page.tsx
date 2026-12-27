@@ -54,7 +54,7 @@ export default async function AdminPage() {
             <CardContent className="flex flex-col gap-1 pt-5">
               <span className="text-xs text-muted-foreground">{card.label}</span>
               <span className="numerals-ltr text-2xl font-semibold">{formatNumber(card.value, locale)}</span>
-              <span className="text-[11px] text-muted-foreground">{card.hint}</span>
+              <span className="text-xs text-muted-foreground">{card.hint}</span>
             </CardContent>
           </Card>
         ))}
