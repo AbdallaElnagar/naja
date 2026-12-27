@@ -14,6 +14,12 @@
     <string name="widget_dhikr_desc">ذكر أو آية تتغير كل يوم، مع اختصار للمسبحة</string>
     <string name="widget_hijri_qibla_name">الهجري والقبلة</string>
     <string name="widget_hijri_qibla_desc">التاريخ الهجري واتجاه القبلة من مدينتك</string>
+    <string name="widget_hadith_name">حديث اليوم</string>
+    <string name="widget_hadith_desc">حديث صحيح يتغير كل يوم</string>
+    <string name="widget_ayah_name">آية اليوم</string>
+    <string name="widget_ayah_desc">آية تتغير كل يوم</string>
+    <string name="widget_quote_name">اقتباس اليوم</string>
+    <string name="widget_quote_desc">حكمة تتغير كل يوم</string>
     <string name="widget_title">مواقيت الصلاة</string>
     <string name="widget_qibla_shortcut">اتجاه القبلة</string>
     <string name="widget_tasbih_shortcut">المسبحة</string>

@@ -26,7 +26,7 @@ import java.util.Map;
  * on the right screen, and no new intent-filter hijacks links in other apps.
  */
 public final class WidgetRenderer {
-  public enum Kind { AUTO, NEXT, TIMES, DHIKR, HIJRI_QIBLA }
+  public enum Kind { AUTO, NEXT, TIMES, DHIKR, HIJRI_QIBLA, HADITH, AYAH, QUOTE }
 
   private static final String SITE = "https://naja-ten.vercel.app";
 
@@ -100,6 +100,22 @@ public final class WidgetRenderer {
         views.setTextViewText(R.id.dhikr_source, item.source);
         views.setTextViewText(R.id.widget_hijri, WidgetContent.hijriLabel(now));
         views.setOnClickPendingIntent(R.id.widget_root, open(context, "/azkar"));
+        views.setOnClickPendingIntent(R.id.shortcut_tasbih, open(context, "/tasbih"));
+        manager.updateAppWidget(widgetId, views);
+        return;
+      }
+      case HADITH:
+      case AYAH:
+      case QUOTE: {
+        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_dhikr);
+        WidgetContent.DailyItem item = kind == Kind.HADITH ? WidgetContent.hadith(now)
+            : kind == Kind.AYAH ? WidgetContent.ayah(now) : WidgetContent.quote(now);
+        views.setTextViewText(R.id.dhikr_title, item.title);
+        views.setTextViewText(R.id.dhikr_text, item.text);
+        views.setTextViewText(R.id.dhikr_source, item.source);
+        views.setTextViewText(R.id.widget_hijri, WidgetContent.hijriLabel(now));
+        views.setOnClickPendingIntent(R.id.widget_root, open(context,
+            kind == Kind.HADITH ? "/hadiths" : kind == Kind.AYAH ? "/quran" : "/quotes"));
         views.setOnClickPendingIntent(R.id.shortcut_tasbih, open(context, "/tasbih"));
         manager.updateAppWidget(widgetId, views);
         return;

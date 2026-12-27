@@ -15,6 +15,7 @@ export type SearchHit = {
   surahId: number;
   surahName: string;
   ayahNumber: number;
+  page: number;
   textUthmani: string;
 };
 
@@ -31,7 +32,7 @@ async function buildIndex(): Promise<IndexRow[]> {
     for (let from = 0; ; from += pageSize) {
       const { data, error } = await client
         .from('ayahs')
-        .select('id, surah_id, ayah_number, text_uthmani, text_uthmani_simple, surahs(name_ar)')
+        .select('id, surah_id, ayah_number, page, text_uthmani, text_uthmani_simple, surahs(name_ar)')
         .order('id')
         .range(from, from + pageSize - 1);
       if (error) throw new Error(`search index: ${error.message}`);
@@ -39,6 +40,7 @@ async function buildIndex(): Promise<IndexRow[]> {
         id: number;
         surah_id: number;
         ayah_number: number;
+        page: number;
         text_uthmani: string;
         text_uthmani_simple: string | null;
         surahs: { name_ar: string } | { name_ar: string }[];
@@ -54,6 +56,7 @@ async function buildIndex(): Promise<IndexRow[]> {
           surahId: row.surah_id,
           surahName: surah?.name_ar ?? '',
           ayahNumber: row.ayah_number,
+          page: row.page,
           textUthmani: text,
           normalized: normalizeArabic(simple ?? text),
         });
@@ -72,6 +75,7 @@ async function buildIndex(): Promise<IndexRow[]> {
         surahId: surah.id,
         surahName: surah.name_ar,
         ayahNumber: ayah.ayah_number,
+        page: ayah.page,
         textUthmani: ayah.text_uthmani,
         normalized: normalizeArabic(ayah.text_uthmani_simple ?? ayah.text_uthmani),
       });

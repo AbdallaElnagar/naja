@@ -197,8 +197,8 @@ html {
   /* a mushaf page carries far more words per line than a single-verse view,
      so it runs smaller than the reader default and still scales with the controls */
   /* tuned so a full page (16 ayat) lands just above the tab bar on a 390x844 screen */
-  font-size: calc(var(--quran-font-size) * 0.72);
-  line-height: 1.95;
+  font-size: min(calc(var(--quran-font-size) * 0.80), 6.4vw);
+  line-height: 1.68;
   /* Amiri Quran ships one regular weight; a hair of stroke gives the printed-page
      weight of the reference without a second font file. */
   -webkit-text-stroke: 0.34px currentColor;
@@ -212,7 +212,7 @@ html {
 }
 
 .mushaf-flow.is-airy {
-  line-height: 2.1;
+  line-height: 1.82;
 }
 
 .mushaf-ayah {

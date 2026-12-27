@@ -34,6 +34,9 @@ public abstract class WidgetProviderBase extends AppWidgetProvider {
     PrayerTimesWidgetProvider.class,
     DailyDhikrWidgetProvider.class,
     HijriQiblaWidgetProvider.class,
+    HadithWidgetProvider.class,
+    AyahWidgetProvider.class,
+    QuoteWidgetProvider.class,
   };
 
   private static final WidgetRenderer.Kind[] KINDS = {
@@ -42,6 +45,9 @@ public abstract class WidgetProviderBase extends AppWidgetProvider {
     WidgetRenderer.Kind.TIMES,
     WidgetRenderer.Kind.DHIKR,
     WidgetRenderer.Kind.HIJRI_QIBLA,
+    WidgetRenderer.Kind.HADITH,
+    WidgetRenderer.Kind.AYAH,
+    WidgetRenderer.Kind.QUOTE,
   };
 
   @Override

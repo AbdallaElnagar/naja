@@ -112,7 +112,7 @@ export default async function HomePage() {
           <p className="quran-text mt-3 !text-[22px] !leading-[40px]">{verse.ayah.text_uthmani}</p>
           <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
             <a
-              href={`/quran/${verse.surah.id}#ayah-${verse.ayah.ayah_number}`}
+              href={`/quran/page/${verse.ayah.page}#ayah-${verse.ayah.ayah_number}`}
               className="inline-flex items-center gap-1 text-accent-ink underline decoration-accent/40 underline-offset-4"
             >
               {ar ? 'اقرأ في المصحف' : 'Read in the Quran'}

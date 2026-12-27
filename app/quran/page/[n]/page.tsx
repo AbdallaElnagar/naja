@@ -71,8 +71,9 @@ export default async function MushafPageRoute({ params }: { params: Promise<Para
 
       <ReadingDrawer surahs={surahs} page={page.page} totalPages={page.totalPages} locale={locale} />
           <a
-            href="/quran"
-            aria-label={ar ? 'فهرس السور' : 'Surah index'}
+            href={`/quran/${first.surah_id}?view=scroll`}
+            aria-label={ar ? 'عرض السورة بالتمرير' : 'Scroll view'}
+            title={ar ? 'تمرير' : 'Scroll'}
             className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground"
           >
             <ListTree className="size-5" aria-hidden />
@@ -92,7 +93,7 @@ export default async function MushafPageRoute({ params }: { params: Promise<Para
           totalPages={page.totalPages}
           labels={{ next: ar ? 'الصفحة التالية' : 'Next page', previous: ar ? 'الصفحة السابقة' : 'Previous page' }}
         >
-          <section className="mushaf-page-surface mx-1 flex min-h-[calc(100dvh-13rem)] flex-col justify-center rounded-2xl px-5 py-5 sm:mx-2 sm:px-7">
+          <section className="mushaf-page-surface mx-0 flex min-h-[calc(100dvh-12rem)] flex-col justify-start rounded-xl px-3 py-3 sm:mx-2 sm:px-6 sm:py-4">
             <MushafFlow ayahs={page.ayahs} surahs={page.surahs} locale={locale} basmala={basmala} />
           </section>
         </PageTurn>

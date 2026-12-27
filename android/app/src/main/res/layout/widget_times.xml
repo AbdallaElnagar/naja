@@ -60,8 +60,8 @@
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
       android:background="@drawable/chip_bg"
-      android:paddingHorizontal="10dp"
-      android:paddingVertical="3dp"
+      android:paddingLeft="10dp" android:paddingRight="10dp"
+      android:paddingTop="3dp" android:paddingBottom="3dp"
       android:text="1:24"
       android:textColor="@color/naja_gold_soft"
       android:textSize="23sp"
@@ -88,27 +88,27 @@
     android:layout_height="wrap_content"
     android:layout_marginTop="6dp"
     android:orientation="vertical">
-    <LinearLayout android:id="@+id/row_fajr" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingHorizontal="8dp" android:paddingVertical="4dp">
+    <LinearLayout android:id="@+id/row_fajr" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingLeft="8dp" android:paddingRight="8dp" android:paddingTop="4dp" android:paddingBottom="4dp">
       <TextView android:id="@+id/name_fajr" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="الفجر" android:textColor="@color/naja_ink" android:textSize="14sp" />
       <TextView android:id="@+id/time_fajr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="05:12" android:textColor="@color/naja_ink" android:textSize="14sp" />
     </LinearLayout>
-    <LinearLayout android:id="@+id/row_sunrise" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingHorizontal="8dp" android:paddingVertical="4dp">
+    <LinearLayout android:id="@+id/row_sunrise" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingLeft="8dp" android:paddingRight="8dp" android:paddingTop="4dp" android:paddingBottom="4dp">
       <TextView android:id="@+id/name_sunrise" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="الشروق" android:textColor="@color/naja_dim" android:textSize="14sp" />
       <TextView android:id="@+id/time_sunrise" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="06:41" android:textColor="@color/naja_dim" android:textSize="14sp" />
     </LinearLayout>
-    <LinearLayout android:id="@+id/row_dhuhr" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingHorizontal="8dp" android:paddingVertical="4dp">
+    <LinearLayout android:id="@+id/row_dhuhr" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingLeft="8dp" android:paddingRight="8dp" android:paddingTop="4dp" android:paddingBottom="4dp">
       <TextView android:id="@+id/name_dhuhr" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="الظهر" android:textColor="@color/naja_ink" android:textSize="14sp" />
       <TextView android:id="@+id/time_dhuhr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="11:58" android:textColor="@color/naja_ink" android:textSize="14sp" />
     </LinearLayout>
-    <LinearLayout android:id="@+id/row_asr" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingHorizontal="8dp" android:paddingVertical="4dp">
+    <LinearLayout android:id="@+id/row_asr" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingLeft="8dp" android:paddingRight="8dp" android:paddingTop="4dp" android:paddingBottom="4dp">
       <TextView android:id="@+id/name_asr" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="العصر" android:textColor="@color/naja_ink" android:textSize="14sp" />
       <TextView android:id="@+id/time_asr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="14:47" android:textColor="@color/naja_ink" android:textSize="14sp" />
     </LinearLayout>
-    <LinearLayout android:id="@+id/row_maghrib" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingHorizontal="8dp" android:paddingVertical="4dp">
+    <LinearLayout android:id="@+id/row_maghrib" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingLeft="8dp" android:paddingRight="8dp" android:paddingTop="4dp" android:paddingBottom="4dp">
       <TextView android:id="@+id/name_maghrib" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="المغرب" android:textColor="@color/naja_ink" android:textSize="14sp" />
       <TextView android:id="@+id/time_maghrib" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="17:03" android:textColor="@color/naja_ink" android:textSize="14sp" />
     </LinearLayout>
-    <LinearLayout android:id="@+id/row_isha" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingHorizontal="8dp" android:paddingVertical="4dp">
+    <LinearLayout android:id="@+id/row_isha" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingLeft="8dp" android:paddingRight="8dp" android:paddingTop="4dp" android:paddingBottom="4dp">
       <TextView android:id="@+id/name_isha" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="العشاء" android:textColor="@color/naja_ink" android:textSize="14sp" />
       <TextView android:id="@+id/time_isha" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="18:25" android:textColor="@color/naja_ink" android:textSize="14sp" />
     </LinearLayout>
@@ -120,8 +120,8 @@
     android:layout_gravity="end"
     android:layout_marginTop="8dp"
     android:background="@drawable/chip_bg"
-    android:paddingHorizontal="12dp"
-    android:paddingVertical="5dp"
+    android:paddingLeft="12dp" android:paddingRight="12dp"
+    android:paddingTop="5dp" android:paddingBottom="5dp"
     android:text="@string/widget_qibla_shortcut"
     android:textColor="@color/naja_gold_soft"
     android:textSize="12sp"

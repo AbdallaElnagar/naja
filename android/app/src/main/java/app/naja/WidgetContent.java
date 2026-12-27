@@ -137,6 +137,42 @@ public final class WidgetContent {
     new DailyItem("آية اليوم", "إِنَّ اللهَ مَعَ الصَّابِرِينَ", "سورة البقرة · 153"),
   };
 
+  private static final DailyItem[] HADITH = {
+    new DailyItem("حديث اليوم", "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ", "متفق عليه"),
+    new DailyItem("حديث اليوم", "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ", "رواه البخاري"),
+    new DailyItem("حديث اليوم", "الطُّهُورُ شَطْرُ الْإِيمَانِ", "رواه مسلم"),
+    new DailyItem("حديث اليوم", "مَنْ غَدَا إِلَى الْمَسْجِدِ أَوْ رَاحَ أَعَدَّ اللهُ لَهُ فِي الْجَنَّةِ نُزُلًا", "متفق عليه"),
+    new DailyItem("حديث اليوم", "أَحَبُّ الأَعْمَالِ إِلَى اللهِ أَدْوَمُهَا وَإِنْ قَلَّ", "متفق عليه"),
+    new DailyItem("حديث اليوم", "لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ", "متفق عليه"),
+    new DailyItem("حديث اليوم", "مَنْ صَلَّى الْبَرْدَيْنِ دَخَلَ الْجَنَّةَ", "متفق عليه"),
+  };
+  private static final DailyItem[] AYAH = {
+    new DailyItem("آية اليوم", "أَلَا بِذِكْرِ اللهِ تَطْمَئِنُّ الْقُلُوبُ", "سورة الرعد · 28"),
+    new DailyItem("آية اليوم", "إِنَّ مَعَ الْعُسْرِ يُسْرًا", "سورة الشرح · 6"),
+    new DailyItem("آية اليوم", "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي", "سورة البقرة · 152"),
+    new DailyItem("آية اليوم", "وَقُل رَّبِّ زِدْنِي عِلْمًا", "سورة طه · 114"),
+    new DailyItem("آية اليوم", "إِنَّ اللهَ مَعَ الصَّابِرِينَ", "سورة البقرة · 153"),
+    new DailyItem("آية اليوم", "ادْعُونِي أَسْتَجِبْ لَكُمْ", "سورة غافر · 60"),
+    new DailyItem("آية اليوم", "وَمَنْ يَتَّقِ اللهَ يَجْعَلْ لَهُ مَخْرَجًا", "سورة الطلاق · 2"),
+  };
+  private static final DailyItem[] QUOTE = {
+    new DailyItem("اقتباس اليوم", "العلم صيد والكتابة قيده", "الإمام الشافعي"),
+    new DailyItem("اقتباس اليوم", "من راقب الله في خواطره عصمه الله في جوارحه", "ابن القيم"),
+    new DailyItem("اقتباس اليوم", "الوقت كالسيف إن لم تقطعه قطعك", "من الحكم المأثورة"),
+    new DailyItem("اقتباس اليوم", "خير الكلام ما قل ودل", "من الحكم المأثورة"),
+    new DailyItem("اقتباس اليوم", "من جد وجد ومن زرع حصد", "من الحكم المأثورة"),
+    new DailyItem("اقتباس اليوم", "الصبر مفتاح الفرج", "من الحكم المأثورة"),
+    new DailyItem("اقتباس اليوم", "العلم في الصغر كالنقش على الحجر", "من الحكم المأثورة"),
+  };
+  private static DailyItem pick(DailyItem[] items, long now) {
+    Calendar c = Calendar.getInstance(); c.setTimeInMillis(now);
+    int seed = c.get(Calendar.YEAR) * 366 + c.get(Calendar.DAY_OF_YEAR);
+    return items[((seed % items.length) + items.length) % items.length];
+  }
+  public static DailyItem hadith(long now) { return pick(HADITH, now); }
+  public static DailyItem ayah(long now) { return pick(AYAH, now); }
+  public static DailyItem quote(long now) { return pick(QUOTE, now); }
+
   public static DailyItem daily(long now) {
     Calendar calendar = Calendar.getInstance();
     calendar.setTimeInMillis(now);

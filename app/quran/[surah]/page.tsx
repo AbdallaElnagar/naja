@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { ChevronLeft, ChevronRight, ListTree } from 'lucide-react';
 import { basmalaText, getSurah, listSurahs } from '@/lib/quran';
 import { LastReadTracker } from '@/components/quran/last-read-tracker';
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }) 
  * One surah, drawn exactly like a mushaf page: same font, same rosettes, same
  * thin header, no card around the text.
  */
-export default async function SurahPage({ params }: { params: Promise<Params> }) {
+export default async function SurahPage({ params, searchParams }: { params: Promise<Params>; searchParams: Promise<{ view?: string }> }) {
   const { surah: raw } = await params;
   const locale = await getLocale();
   const ar = locale === 'ar';
@@ -43,6 +43,8 @@ export default async function SurahPage({ params }: { params: Promise<Params> })
   const prev = all.find((s) => s.id === id - 1);
   const next = all.find((s) => s.id === id + 1);
   const first = surah.ayahs[0];
+  const { view } = await searchParams;
+  if (view !== 'scroll') redirect(`/quran/page/${first.page}#ayah-${first.ayah_number}`);
 
   return (
     <article className="-mt-5 flex flex-col pb-32 md:mt-0 md:pb-24">
@@ -51,7 +53,7 @@ export default async function SurahPage({ params }: { params: Promise<Params> })
 
       <header className="sticky top-0 z-20 flex items-center justify-between gap-1 bg-background/90 py-1.5 text-[12px] backdrop-blur">
         <a
-          href={prev ? `/quran/${prev.id}` : '/quran'}
+          href={prev ? `/quran/${prev.id}?view=scroll` : '/quran/page/1'}
           aria-label={prev ? (ar ? prev.name_ar : prev.name_en) : ar ? 'فهرس السور' : 'Surah index'}
           className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground"
         >
@@ -77,8 +79,8 @@ export default async function SurahPage({ params }: { params: Promise<Params> })
             }}
           />
           <a
-            href="/quran"
-            aria-label={ar ? 'فهرس السور' : 'Surah index'}
+            href={`/quran/page/${first.page}`}
+            aria-label={ar ? 'عرض الصفحة' : 'Surah index'}
             className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground"
           >
             <ListTree className="size-5" aria-hidden />
@@ -120,7 +122,7 @@ export default async function SurahPage({ params }: { params: Promise<Params> })
 
       <nav className="flex items-center justify-between gap-2 px-3 py-4 pb-24 text-xs text-muted-foreground md:pb-4">
         {prev ? (
-          <a href={`/quran/${prev.id}`} className="inline-flex items-center gap-1 rounded-xl px-2 py-1">
+          <a href={`/quran/${prev.id}?view=scroll`} className="inline-flex items-center gap-1 rounded-xl px-2 py-1">
             <ChevronRight className="size-4 rtl:hidden" aria-hidden />
             <ChevronLeft className="hidden size-4 rtl:block" aria-hidden />
             {ar ? prev.name_ar : prev.name_en}
@@ -129,7 +131,7 @@ export default async function SurahPage({ params }: { params: Promise<Params> })
           <span />
         )}
         {next ? (
-          <a href={`/quran/${next.id}`} className="inline-flex items-center gap-1 rounded-xl px-2 py-1">
+          <a href={`/quran/${next.id}?view=scroll`} className="inline-flex items-center gap-1 rounded-xl px-2 py-1">
             {ar ? next.name_ar : next.name_en}
             <ChevronLeft className="size-4 rtl:hidden" aria-hidden />
             <ChevronRight className="hidden size-4 rtl:block" aria-hidden />

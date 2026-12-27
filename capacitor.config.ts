@@ -7,7 +7,7 @@ const config: CapacitorConfig = {
   // with the adhan sound and keeps the existing home-screen widget.
   webDir: 'public',
   server: {
-    url: 'https://naja-ten.vercel.app/?v=2102',
+    url: 'https://naja-ten.vercel.app/?v=2103',
     cleartext: false,
   },
   android: {

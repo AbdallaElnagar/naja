@@ -85,7 +85,7 @@ export default async function QuranSearchPage({ searchParams }: { searchParams: 
                   </div>
                   <p className="quran-text !text-[22px] !leading-[42px]">{hit.textUthmani}</p>
                   <a
-                    href={`/quran/${hit.surahId}#ayah-${hit.ayahNumber}`}
+                    href={`/quran/page/${hit.page}#ayah-${hit.ayahNumber}`}
                     className="self-start text-sm text-accent-ink underline decoration-accent/50 underline-offset-4"
                   >
                     {t['search.open']}

@@ -29,6 +29,11 @@ export const ADHAN_SOUNDS: SoundOption[] = [
 ];
 
 export const TONE_SOUNDS: SoundOption[] = [
+  { id: 'subhanallah', nameAr: 'ذكر: سبحان الله', nameEn: 'Dhikr: Subhan Allah', raw: 'dhikr_subhanallah', preview: '/audio/dhikr-subhanallah.mp3' },
+  { id: 'alhamdulillah', nameAr: 'ذكر: الحمد لله', nameEn: 'Dhikr: Alhamdulillah', raw: 'dhikr_alhamdulillah', preview: '/audio/dhikr-alhamdulillah.mp3' },
+  { id: 'allahuakbar', nameAr: 'ذكر: الله أكبر', nameEn: 'Dhikr: Allahu Akbar', raw: 'dhikr_allahuakbar', preview: '/audio/dhikr-allahuakbar.mp3' },
+  { id: 'astaghfirullah', nameAr: 'ذكر: أستغفر الله', nameEn: 'Dhikr: Astaghfirullah', raw: 'dhikr_astaghfirullah', preview: '/audio/dhikr-astaghfirullah.mp3' },
+  { id: 'salawat', nameAr: 'ذكر: اللهم صل على محمد', nameEn: 'Dhikr: Salawat', raw: 'dhikr_salawat', preview: '/audio/dhikr-salawat.mp3' },
   { id: 'bell', nameAr: 'جرس', nameEn: 'Bell', raw: 'azkar', preview: '/audio/tone-bell.mp3' },
   { id: 'gong', nameAr: 'جونج', nameEn: 'Gong', raw: 'wird', preview: '/audio/tone-gong.mp3' },
   { id: 'koshi', nameAr: 'ناقوس هوائي هادئ', nameEn: 'Calm wind chime', raw: 'sleep', preview: '/audio/tone-koshi.mp3' },

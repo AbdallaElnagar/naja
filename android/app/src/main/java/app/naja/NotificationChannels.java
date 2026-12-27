@@ -53,6 +53,11 @@ public final class NotificationChannels {
         SOUNDS.put("gong", "wird");
         SOUNDS.put("koshi", "sleep");
         SOUNDS.put("tuning", "general");
+        SOUNDS.put("subhanallah", "dhikr_subhanallah");
+        SOUNDS.put("alhamdulillah", "dhikr_alhamdulillah");
+        SOUNDS.put("allahuakbar", "dhikr_allahuakbar");
+        SOUNDS.put("astaghfirullah", "dhikr_astaghfirullah");
+        SOUNDS.put("salawat", "dhikr_salawat");
         SOUNDS.put("system", "");
         SOUNDS.put("silent", "");
     }
