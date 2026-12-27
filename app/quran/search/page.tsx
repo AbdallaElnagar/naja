@@ -36,7 +36,7 @@ export default async function QuranSearchPage({ searchParams }: { searchParams: 
             defaultValue={term}
             placeholder={t['search.placeholder']}
             autoComplete="off"
-            className="h-11 w-full rounded-md border border-border bg-card px-3 text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="h-11 w-full rounded-xl border border-border bg-card px-3 text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           />
         </label>
         <Button type="submit" size="lg">
@@ -45,7 +45,7 @@ export default async function QuranSearchPage({ searchParams }: { searchParams: 
         </Button>
       </form>
 
-      {tooShort && <p className="rounded-md border border-border bg-muted px-3 py-2 text-sm">{t['search.tooShort']}</p>}
+      {tooShort && <p className="rounded-xl border border-border bg-muted px-3 py-2 text-sm">{t['search.tooShort']}</p>}
 
       {term.length >= MIN_TERM_LENGTH && (
         <div className="flex flex-wrap items-center gap-2">

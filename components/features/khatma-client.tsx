@@ -89,14 +89,14 @@ export function KhatmaClient({ locale }: { locale: 'ar' | 'en' }) {
           <span className="numerals-ltr font-semibold text-foreground">{percent}%</span>
         </div>
         <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
-          <div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: `${percent}%` }} />
+          <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${percent}%` }} />
         </div>
         <p className="numerals-ltr mt-2 text-xs text-muted-foreground">
           {plan.donePages} / {TOTAL_PAGES} {ar ? 'صفحة' : 'pages'}
         </p>
 
         {finished ? (
-          <p className="mt-4 rounded-2xl bg-emerald-600/10 px-4 py-3 text-center text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+          <p className="mt-4 rounded-2xl bg-primary/10 px-4 py-3 text-center text-sm font-semibold text-primary dark:text-primary">
             {ar ? 'تقبل الله — خلصت الختمة 🎉' : 'Khatma complete — may Allah accept it'}
           </p>
         ) : (
@@ -120,7 +120,7 @@ export function KhatmaClient({ locale }: { locale: 'ar' | 'en' }) {
                 onClick={() =>
                   save({ ...plan, donePages: Math.min(TOTAL_PAGES, plan.donePages + perDay), lastDoneDay: todayKey() })
                 }
-                className={`inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold ${doneToday ? 'bg-emerald-600/15 text-emerald-700 dark:text-emerald-400' : 'border border-border'}`}
+                className={`inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold ${doneToday ? 'bg-primary/15 text-primary dark:text-primary' : 'border border-border'}`}
               >
                 <Check className="size-4" aria-hidden />
                 {doneToday ? (ar ? 'ورد النهاردة تمام' : 'Done for today') : ar ? 'خلصت ورد النهاردة' : 'Mark today done'}

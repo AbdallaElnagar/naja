@@ -58,7 +58,7 @@ export function RadioClient({ locale }: { locale: 'ar' | 'en' }) {
         return (
           <section
             key={station.id}
-            className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 ${active ? 'border-emerald-600/50 bg-emerald-600/5' : 'border-border bg-card'}`}
+            className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 ${active ? 'border-primary/50 bg-primary/5' : 'border-border bg-card'}`}
           >
             <span className="flex min-w-0 items-center gap-3">
               <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/12 text-primary">
@@ -66,7 +66,7 @@ export function RadioClient({ locale }: { locale: 'ar' | 'en' }) {
               </span>
               <span className="min-w-0">
                 <span className="block truncate text-sm font-medium">{ar ? station.ar : station.en}</span>
-                <span className="block text-[11px] text-muted-foreground">
+                <span className="block text-xs text-muted-foreground">
                   {failed === station.id
                     ? ar
                       ? 'البث مش شغال دلوقتي — جرّب محطة تانية'
@@ -98,7 +98,7 @@ export function RadioClient({ locale }: { locale: 'ar' | 'en' }) {
           </section>
         );
       })}
-      <p className="px-1 pt-1 text-[11px] leading-5 text-muted-foreground">
+      <p className="px-1 pt-1 text-xs leading-5 text-muted-foreground">
         {ar
           ? 'البث من خوادم المحطات نفسها (Mp3Quran) وبيستهلك من باقة النت.'
           : 'Streams come from the stations’ own servers (Mp3Quran) and use mobile data.'}

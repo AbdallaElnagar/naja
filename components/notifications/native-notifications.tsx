@@ -319,7 +319,7 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-2xl font-semibold">{ar ? 'الإشعارات' : 'Notifications'}</h1>
+      <h1 className="text-title font-semibold">{ar ? 'الإشعارات' : 'Notifications'}</h1>
 
       {/* Where the alerts are blocked, one row per gate, each with the screen that fixes it. */}
       <section className="rounded-2xl border border-border/70 bg-card/60 p-4">
@@ -330,7 +330,7 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
         <ul className="flex flex-col gap-2 text-sm">
           <li className="flex flex-wrap items-center gap-2">
             {status?.notificationsEnabled !== false && permission !== 'denied' ? (
-              <Check className="size-4 text-emerald-500" aria-hidden />
+              <Check className="size-4 text-primary" aria-hidden />
             ) : (
               <X className="size-4 text-destructive" aria-hidden />
             )}
@@ -342,7 +342,7 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
             ) : null}
           </li>
           <li className="flex flex-wrap items-center gap-2">
-            {exactOk ? <Check className="size-4 text-emerald-500" aria-hidden /> : <X className="size-4 text-destructive" aria-hidden />}
+            {exactOk ? <Check className="size-4 text-primary" aria-hidden /> : <X className="size-4 text-destructive" aria-hidden />}
             <span className="flex-1">{ar ? 'المنبّه الدقيق' : 'Exact alarms'}</span>
             {!exactOk ? (
               <button type="button" onClick={() => void openExactAlarmSettings()} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">
@@ -351,7 +351,7 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
             ) : null}
           </li>
           <li className="flex flex-wrap items-center gap-2">
-            {batteryOk ? <Check className="size-4 text-emerald-500" aria-hidden /> : <X className="size-4 text-destructive" aria-hidden />}
+            {batteryOk ? <Check className="size-4 text-primary" aria-hidden /> : <X className="size-4 text-destructive" aria-hidden />}
             <span className="flex-1">{ar ? 'توفير البطارية' : 'Battery optimisation'}</span>
             {!batteryOk ? (
               <button type="button" onClick={() => void openBatterySettings()} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">
@@ -364,7 +364,7 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
             const ok = state?.exists && state.highImportance;
             return (
               <li key={key} className="flex flex-wrap items-center gap-2">
-                {ok ? <Check className="size-4 text-emerald-500" aria-hidden /> : <X className="size-4 text-destructive" aria-hidden />}
+                {ok ? <Check className="size-4 text-primary" aria-hidden /> : <X className="size-4 text-destructive" aria-hidden />}
                 <span className="flex-1">
                   {ar ? CHANNELS[key].nameAr : CHANNELS[key].nameEn}
                   <span className="ms-1 text-xs text-muted-foreground">
@@ -385,7 +385,7 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
                               : '— no sound'}
                   </span>
                   {state && !state.exists ? (
-                    <span className="mt-1 block text-[11px] text-muted-foreground">
+                    <span className="mt-1 block text-xs text-muted-foreground">
                       {ar
                         ? 'الإشعارات المرسلة على قناة مش موجودة بتتشال من النظام قبل ما تظهر. أعد إنشاءها وبعدها جرّب.'
                         : 'Android drops alerts sent to a missing channel. Recreate it, then test.'}
@@ -456,11 +456,11 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
           {ar ? 'انسخ التشخيص (سطر واحد لكل بند)' : 'Copy diagnostics'}
         </button>
 
-        <p className="numerals-ltr mt-3 text-[11px] text-muted-foreground">
+        <p className="numerals-ltr mt-3 text-xs text-muted-foreground">
           {ar ? 'الواجهة' : 'web'} {build.web ?? '—'} · {ar ? 'التطبيق' : 'app'} {build.app ?? '—'} · platform {platform.platform}
         </p>
         {Object.entries(faults).length ? (
-          <ul className="numerals-ltr mt-1 flex flex-col gap-0.5 text-[11px] text-destructive">
+          <ul className="numerals-ltr mt-1 flex flex-col gap-0.5 text-xs text-destructive">
             {Object.entries(faults).map(([key, message]) => (
               <li key={key} dir="ltr">
                 {key}: {message}
@@ -478,7 +478,7 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
           {note === 'error' ? (
             <span className="text-destructive">
               {ar ? 'حصلت مشكلة — جرّب تاني.' : 'Something failed — try again.'}
-              {channelError() ? <span className="numerals-ltr block text-[11px] opacity-80">{channelError()}</span> : null}
+              {channelError() ? <span className="numerals-ltr block text-xs opacity-80">{channelError()}</span> : null}
             </span>
           ) : null}
         </p>

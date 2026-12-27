@@ -30,11 +30,11 @@ export default async function AzkarCategoryPage({ params }: { params: Promise<{ 
           <a href="/azkar" className="text-xs text-muted-foreground hover:text-foreground">
             {ar ? 'كل الأقسام' : 'All categories'}
           </a>
-          <span className="numerals-ltr text-[11px] text-muted-foreground">
+          <span className="numerals-ltr text-xs text-muted-foreground">
             {formatNumber(category.items.length, locale)} {ar ? 'ذكر' : 'items'}
           </span>
         </div>
-        <h1 className="text-xl font-semibold">{category.title}</h1>
+        <h1 className="text-title font-semibold">{category.title}</h1>
         <AzkarReader
           items={category.items.map((item) => ({
             id: item.id,

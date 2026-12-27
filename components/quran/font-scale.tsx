@@ -34,7 +34,7 @@ export function FontScale({ labels }: { labels: { smaller: string; bigger: strin
       >
         <Minus className="size-3.5" aria-hidden />
       </button>
-      <span className="px-0.5 text-[11px] font-medium" aria-hidden>
+      <span className="px-0.5 text-xs font-medium" aria-hidden>
         {labels.text}
       </span>
       <button

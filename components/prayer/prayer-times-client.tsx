@@ -308,9 +308,9 @@ export function PrayerTimesClient({
                       isNext ? 'bg-accent text-accent-foreground' : 'bg-muted/60 text-muted-foreground',
                     )}
                   >
-                    <span className="truncate text-[10px] leading-none sm:text-[11px]">{prayer.label}</span>
+                    <span className="truncate text-[10px] leading-none sm:text-xs">{prayer.label}</span>
                     {time ? (
-                      <span className={cn('numerals-ltr text-[11px] tabular-nums sm:text-xs', isNext ? 'font-semibold' : '')}>
+                      <span className={cn('numerals-ltr text-xs tabular-nums sm:text-xs', isNext ? 'font-semibold' : '')}>
                         {formatTime(time, place.timezone)}
                       </span>
                     ) : (
@@ -330,19 +330,19 @@ export function PrayerTimesClient({
             <span className="text-sm font-medium">{labels.night}</span>
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-0.5 rounded-xl bg-muted/60 p-3">
-                <span className="text-[11px] text-muted-foreground">{labels.midnight}</span>
+                <span className="text-xs text-muted-foreground">{labels.midnight}</span>
                 <span className="numerals-ltr text-lg font-semibold tabular-nums">
                   {formatTime(night.middle, place.timezone)}
                 </span>
               </div>
               <div className="flex flex-col gap-0.5 rounded-xl bg-accent/12 p-3">
-                <span className="text-[11px] text-accent-ink">{labels.lastThird}</span>
+                <span className="text-xs text-accent-ink">{labels.lastThird}</span>
                 <span className="numerals-ltr text-lg font-semibold tabular-nums text-accent-ink">
                   {formatTime(night.lastThird, place.timezone)}
                 </span>
               </div>
             </div>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {labels.nightLength}:{' '}
               <span className="numerals-ltr tabular-nums">
                 {night.hours}:{String(night.minutes).padStart(2, '0')}
@@ -378,11 +378,11 @@ export function PrayerTimesClient({
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={labels.cityPlaceholder}
-                className="h-10 w-full rounded-md border border-border bg-background pe-9 ps-3 text-sm outline-none focus-visible:border-ring"
+                className="h-10 w-full rounded-xl border border-border bg-background pe-9 ps-3 text-sm outline-none focus-visible:border-ring"
               />
             </div>
             {results && results.length > 0 ? (
-              <ul className="max-h-56 overflow-auto rounded-md border border-border bg-card text-sm">
+              <ul className="max-h-56 overflow-auto rounded-xl border border-border bg-card text-sm">
                 {results.map((city) => (
                   <li key={city.id}>
                     <button
@@ -421,7 +421,7 @@ export function PrayerTimesClient({
                   window.localStorage.setItem('naja-method', event.target.value);
                   persist({ method: event.target.value, madhab, place });
                 }}
-                className="h-10 rounded-md border border-border bg-background px-3 text-sm outline-none focus-visible:border-ring"
+                className="h-10 rounded-xl border border-border bg-background px-3 text-sm outline-none focus-visible:border-ring"
               >
                 {PRAYER_METHODS.map((m) => (
                   <option key={m.key} value={m.key}>
@@ -439,14 +439,14 @@ export function PrayerTimesClient({
                   setMadhab(next);
                   persist({ method, madhab: next, place });
                 }}
-                className="h-10 rounded-md border border-border bg-background px-3 text-sm outline-none focus-visible:border-ring"
+                className="h-10 rounded-xl border border-border bg-background px-3 text-sm outline-none focus-visible:border-ring"
               >
                 <option value="shafi">{labels.shafi}</option>
                 <option value="hanafi">{labels.hanafi}</option>
               </select>
             </label>
           </div>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {account ? labels.accountSaved : labels.deviceSaved}
           </p>
           {error ? <p className="text-xs text-destructive">{error}</p> : null}

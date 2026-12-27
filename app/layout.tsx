@@ -47,7 +47,7 @@ export const metadata: Metadata = {
 
 // The installed app and the splash screen take these two colours.
 export const viewport: Viewport = {
-  themeColor: '#0c1a15',
+  themeColor: '#07120e',
   colorScheme: 'dark light',
   width: 'device-width',
   initialScale: 1,
@@ -107,15 +107,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="min-h-dvh antialiased">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+          className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
         >
           {locale === 'ar' ? 'تخطَّ إلى المحتوى' : 'Skip to content'}
         </a>
-        <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur">
+        <header className="sticky top-0 z-40 border-b border-border/60 bg-background/82 backdrop-blur-xl">
           <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-2 px-4">
             <a href="/" className="flex shrink-0 items-center gap-2.5">
-              <Logo size={36} className="text-accent-ink" />
-              <span className="text-lg font-semibold tracking-tight">نَجا</span>
+              <Logo size={38} className="text-primary" />
+              <span className="font-quran text-xl font-semibold leading-none">نَجا</span>
             </a>
             <div className="flex min-w-0 items-center gap-1">
               <div className="hidden md:block">
@@ -126,7 +126,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <a
                 href="/settings"
                 aria-label={locale === 'ar' ? 'الإعدادات' : 'Settings'}
-                className="grid size-9 shrink-0 place-items-center rounded-xl text-muted-foreground hover:text-foreground"
+                className="grid size-10 shrink-0 place-items-center rounded-2xl border border-border bg-card text-muted-foreground transition-colors hover:text-primary"
               >
                 <Settings className="size-4" />
               </a>

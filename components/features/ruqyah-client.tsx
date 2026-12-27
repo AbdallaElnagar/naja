@@ -32,11 +32,11 @@ export function RuqyahClient({ items, locale }: { items: RuqyahItem[]; locale: '
         return (
           <section
             key={index}
-            className={`rounded-3xl border p-4 ${complete ? 'border-emerald-600/50 bg-emerald-600/5' : 'border-border bg-card'}`}
+            className={`rounded-3xl border p-4 ${complete ? 'border-primary/50 bg-primary/5' : 'border-border bg-card'}`}
           >
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-semibold">{item.title}</h2>
-              <span className="text-[11px] text-muted-foreground">{item.reference}</span>
+              <span className="text-xs text-muted-foreground">{item.reference}</span>
             </div>
             <p className="quran-text mt-2 !text-[19px] !leading-[38px]" dir="rtl">
               {item.text}
@@ -45,7 +45,7 @@ export function RuqyahClient({ items, locale }: { items: RuqyahItem[]; locale: '
               type="button"
               disabled={complete}
               onClick={() => setCounts((current) => ({ ...current, [index]: Math.min(item.repeat, count + 1) }))}
-              className={`mt-3 inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold ${complete ? 'bg-emerald-600/15 text-emerald-700 dark:text-emerald-400' : 'bg-primary text-primary-foreground'}`}
+              className={`mt-3 inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold ${complete ? 'bg-primary/15 text-primary dark:text-primary' : 'bg-primary text-primary-foreground'}`}
             >
               {complete ? <Check className="size-4" aria-hidden /> : null}
               {complete
@@ -59,7 +59,7 @@ export function RuqyahClient({ items, locale }: { items: RuqyahItem[]; locale: '
           </section>
         );
       })}
-      <p className="px-1 text-[11px] leading-5 text-muted-foreground">
+      <p className="px-1 text-xs leading-5 text-muted-foreground">
         {ar
           ? 'الرقية الشرعية من القرآن والسنة الصحيحة، وهي سبب من الأسباب مع الأخذ بالأسباب الطبية.'
           : 'Ruqyah from the Quran and authentic Sunnah, alongside taking medical means.'}

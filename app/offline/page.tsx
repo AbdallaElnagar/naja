@@ -15,7 +15,7 @@ export default async function OfflinePage() {
           ? 'الصفحة دي مش محفوظة على جهازك بعد. الصفحات اللي فتحتها قبل كده — والقرآن والأذكار لو نزّلتها — بتشتغل عادي بدون نت.'
           : 'This page is not stored on your device yet. Pages you opened before — and the Quran and azkar once downloaded — keep working offline.'}
       </p>
-      <a href="/" className="rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground">
+      <a href="/" className="rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground">
         {t['common.backHome']}
       </a>
     </div>

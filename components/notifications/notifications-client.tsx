@@ -321,8 +321,8 @@ export function NotificationsClient({ signedIn, locale, labels }: { signedIn: bo
               <div className="mt-1">
                 <p className="text-xs leading-6 text-destructive">{(MESSAGES[error.code] ?? MESSAGES.subscribe)[locale]}</p>
                 <details className="mt-1">
-                  <summary className="cursor-pointer text-[11px] text-muted-foreground">{locale === 'ar' ? 'تفاصيل' : 'Details'}</summary>
-                  <p className="mt-1 break-all text-[11px] text-muted-foreground">{error.detail}</p>
+                  <summary className="cursor-pointer text-xs text-muted-foreground">{locale === 'ar' ? 'تفاصيل' : 'Details'}</summary>
+                  <p className="mt-1 break-all text-xs text-muted-foreground">{error.detail}</p>
                 </details>
               </div>
             ) : null}
@@ -429,7 +429,7 @@ export function NotificationsClient({ signedIn, locale, labels }: { signedIn: bo
               <span className="block text-sm">{labels.vibration}</span>
               <span className="block text-xs text-muted-foreground">{labels.vibrationHint}</span>
             </span>
-            <span className="shrink-0 rounded-full border border-border px-2.5 py-0.5 text-[11px] text-muted-foreground">
+            <span className="shrink-0 rounded-full border border-border px-2.5 py-0.5 text-xs text-muted-foreground">
               {labels.withApp}
             </span>
           </div>

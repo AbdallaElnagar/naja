@@ -5,7 +5,7 @@
 export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <html lang="ar" dir="rtl" className="dark" style={{ colorScheme: 'dark' }} suppressHydrationWarning>
-      <body style={{ margin: 0, background: '#1c140f', color: '#f5efe4', fontFamily: 'system-ui, sans-serif' }}>
+      <body style={{ margin: 0, background: '#07120e', color: '#f7f1df', fontFamily: 'system-ui, sans-serif' }}>
         <script
           dangerouslySetInnerHTML={{
             __html: `try{var t=localStorage.getItem('naja-theme');if(t==='light'){document.documentElement.classList.remove('dark');document.documentElement.style.colorScheme='light';document.body.style.background='#faf6ee';document.body.style.color='#2b2118';}}catch(e){}`,
@@ -17,7 +17,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
           <button
             type="button"
             onClick={reset}
-            style={{ border: 0, borderRadius: 999, padding: '10px 20px', background: '#2e7d5b', color: '#fff', fontSize: 14 }}
+            style={{ border: 0, borderRadius: 999, padding: '10px 20px', background: '#1f9d6c', color: '#fff', fontSize: 14 }}
           >
             حاول مرة أخرى
           </button>

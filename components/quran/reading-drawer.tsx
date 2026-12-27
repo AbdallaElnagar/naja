@@ -140,7 +140,7 @@ export function ReadingDrawer({
                       value={percent}
                       onChange={(event) => applyPercent(Number(event.target.value))}
                       aria-label={ar ? 'حجم الخط' : 'Font size'}
-                      className="mt-3 w-full accent-emerald-600"
+                      className="mt-3 w-full accent-[hsl(var(--primary))]"
                     />
                   </section>
 
@@ -148,11 +148,11 @@ export function ReadingDrawer({
                     <h3 className="mb-2 text-xs font-semibold text-muted-foreground">
                       {ar ? 'المصحف' : 'Mushaf'}
                     </h3>
-                    <div className="flex items-center justify-between rounded-2xl border border-emerald-600/50 bg-emerald-600/10 px-3 py-3 text-sm font-semibold">
+                    <div className="flex items-center justify-between rounded-2xl border border-primary/50 bg-primary/10 px-3 py-3 text-sm font-semibold">
                       <span>{ar ? 'مصحف المدينة — حفص عن عاصم' : 'Madinah mushaf — Hafs'}</span>
-                      <Check className="size-4 text-emerald-600 dark:text-emerald-400" aria-hidden />
+                      <Check className="size-4 text-primary dark:text-primary" aria-hidden />
                     </div>
-                    <p className="mt-1.5 text-[11px] text-muted-foreground">
+                    <p className="mt-1.5 text-xs text-muted-foreground">
                       {ar
                         ? 'دي النسخة المتاحة حاليًا في نَجا، بالرسم العثماني وصفحات مصحف المدينة الـ604.'
                         : 'The edition currently in Naja: Uthmani script, 604 Madinah pages.'}
@@ -185,7 +185,7 @@ export function ReadingDrawer({
                         {ar ? 'اذهب' : 'Go'}
                       </button>
                     </form>
-                    <p className="numerals-ltr mt-1.5 text-[11px] text-muted-foreground">
+                    <p className="numerals-ltr mt-1.5 text-xs text-muted-foreground">
                       {page} / {totalPages}
                     </p>
                   </section>
@@ -217,7 +217,7 @@ export function ReadingDrawer({
                             </span>
                             <span className="min-w-0 flex-1">
                               <span className="font-quran block truncate text-[15px]">{surah.name_ar}</span>
-                              <span className="block text-[11px] text-muted-foreground">
+                              <span className="block text-xs text-muted-foreground">
                                 {ar ? `${surah.ayah_count} آية` : `${surah.ayah_count} ayat`}
                               </span>
                             </span>

@@ -25,7 +25,7 @@ export default async function DuasPage() {
         <section key={category.slug} className="flex flex-col gap-2">
           <div className="flex items-center justify-between px-1">
             <h2 className="text-sm font-semibold">{category.title}</h2>
-            <span className="numerals-ltr rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
+            <span className="numerals-ltr rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
               {formatNumber(category.items.length, locale)}
             </span>
           </div>
@@ -34,7 +34,7 @@ export default async function DuasPage() {
               <p className="text-[16px] leading-9" dir="auto">
                 {dua.text_ar}
               </p>
-              <div className="mt-3 border-t border-border/70 pt-2 text-[11px] leading-5 text-muted-foreground">
+              <div className="mt-3 border-t border-border/70 pt-2 text-xs leading-5 text-muted-foreground">
                 {dua.reference}
               </div>
             </article>

@@ -52,8 +52,8 @@ export default async function MushafPageRoute({ params }: { params: Promise<Para
           <ChevronLeft className="hidden size-5 rtl:block" aria-hidden />
         </a>
         <p className="min-w-0 truncate text-center leading-tight">
-          <span className="font-quran text-[17px] font-bold text-emerald-600 dark:text-emerald-400">{surahNames}</span>
-          <span className="block text-[11px] text-muted-foreground">
+          <span className="font-quran text-[17px] font-bold text-primary dark:text-primary">{surahNames}</span>
+          <span className="block text-xs text-muted-foreground">
             {ar ? 'الصفحة' : 'Page'} <span className="numerals-ltr">{formatNumber(page.page, locale)}</span>
             {' • '}
             {ar ? 'جزء' : 'Juz'} <span className="numerals-ltr">{formatNumber(page.juz, locale)}</span>

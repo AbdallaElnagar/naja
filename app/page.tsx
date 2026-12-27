@@ -35,6 +35,13 @@ const SECTIONS = [
   { href: '/radio', ar: 'راديو القرآن', en: 'Quran radio', icon: Radio },
 ];
 
+const TONES = [
+  'bg-primary/12 text-primary',
+  'bg-accent/16 text-accent-ink',
+  'bg-teal-600/12 text-teal-700 dark:text-teal-300',
+  'bg-lime-700/12 text-lime-800 dark:text-lime-300',
+];
+
 const MORE = [
   { href: '/tajweed', ar: 'تعليم التجويد', en: 'Tajweed', icon: GraduationCap },
   { href: '/quran/search', ar: 'بحث في القرآن', en: 'Search', icon: Search },
@@ -97,7 +104,7 @@ export default async function HomePage() {
               <Sparkles className="size-3.5 text-accent-ink" />
               {ar ? 'آية اليوم' : 'Verse of the day'}
             </span>
-            <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
+            <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
               {ar ? `سورة ${verse.surah.name_ar}` : (verse.surah.name_en ?? verse.surah.name_ar)}
             </span>
           </div>
@@ -124,16 +131,16 @@ export default async function HomePage() {
       <section className="flex flex-col gap-2">
         <h2 className="px-1 text-sm font-semibold">{ar ? 'الأقسام' : 'Sections'}</h2>
         <div className="grid grid-cols-4 gap-2">
-          {SECTIONS.map(({ href, ar: labelAr, en, icon: Icon }) => (
+          {SECTIONS.map(({ href, ar: labelAr, en, icon: Icon }, index) => (
             <a
-              key={href}
+              key={`${href}-${labelAr}`}
               href={href}
-              className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-card px-1 py-3 text-center transition-colors duration-150 hover:bg-muted/60"
+              className="flex flex-col items-center gap-2 rounded-3xl border border-border bg-card px-1 py-3.5 text-center shadow-soft transition-all duration-150 hover:-translate-y-0.5 hover:border-primary/35 active:scale-95"
             >
-              <span className="grid size-10 place-items-center rounded-xl bg-primary/12 text-primary">
+              <span className={`grid size-11 place-items-center rounded-2xl ${TONES[index % TONES.length]}`}>
                 <Icon className="size-5" />
               </span>
-              <span className="text-[11px] leading-tight">{ar ? labelAr : en}</span>
+              <span className="text-xs font-medium leading-tight">{ar ? labelAr : en}</span>
             </a>
           ))}
         </div>
@@ -142,16 +149,16 @@ export default async function HomePage() {
       <section className="flex flex-col gap-2">
         <h2 className="px-1 text-sm font-semibold">{ar ? 'المزيد' : 'More'}</h2>
         <div className="grid grid-cols-4 gap-2">
-          {MORE.map(({ href, ar: labelAr, en, icon: Icon }) => (
+          {MORE.map(({ href, ar: labelAr, en, icon: Icon }, index) => (
             <a
-              key={href}
+              key={`${href}-${labelAr}`}
               href={href}
-              className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-card px-1 py-3 text-center transition-colors duration-150 hover:bg-muted/60"
+              className="flex flex-col items-center gap-2 rounded-3xl border border-border bg-card px-1 py-3.5 text-center shadow-soft transition-all duration-150 hover:-translate-y-0.5 hover:border-primary/35 active:scale-95"
             >
-              <span className="grid size-10 place-items-center rounded-xl bg-primary/12 text-primary">
+              <span className={`grid size-11 place-items-center rounded-2xl ${TONES[index % TONES.length]}`}>
                 <Icon className="size-5" />
               </span>
-              <span className="text-[11px] leading-tight">{ar ? labelAr : en}</span>
+              <span className="text-xs font-medium leading-tight">{ar ? labelAr : en}</span>
             </a>
           ))}
         </div>
@@ -161,10 +168,10 @@ export default async function HomePage() {
         <section className="rounded-3xl border border-border bg-card p-4 shadow-card">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium">{ar ? 'حديث اليوم' : 'Hadith of the day'}</span>
-            <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">{hadith.item.grade}</span>
+            <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{hadith.item.grade}</span>
           </div>
           <p className="mt-2 line-clamp-4 text-[15px] leading-8">{hadith.item.text_ar}</p>
-          <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+          <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">
             <span className="line-clamp-1">{hadith.item.reference}</span>
           </div>
         </section>
@@ -174,10 +181,10 @@ export default async function HomePage() {
         <section className="rounded-3xl border border-border bg-card p-4 shadow-card">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium">{ar ? 'ذكر اليوم' : 'Dhikr of the day'}</span>
-            <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">{dhikr.category.title}</span>
+            <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{dhikr.category.title}</span>
           </div>
           <p className="mt-2 line-clamp-4 text-[15px] leading-8">{dhikr.item.text_ar}</p>
-          <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+          <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">
             <span className="line-clamp-1">{dhikr.item.reference}</span>
             <a
               href={`/azkar/${dhikr.category.slug}`}
@@ -198,10 +205,10 @@ export default async function HomePage() {
               <HandHeart className="size-3.5 text-accent-ink" />
               {ar ? 'دعاء اليوم' : 'Dua of the day'}
             </span>
-            <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">{dua.category.title}</span>
+            <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{dua.category.title}</span>
           </div>
           <p className="mt-2 line-clamp-4 text-[15px] leading-8">{dua.dua.text_ar}</p>
-          <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+          <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">
             <span className="line-clamp-1">{dua.dua.reference}</span>
             <span className="flex shrink-0 items-center gap-2">
               <DuaShare text={`${dua.dua.text_ar}\n${dua.dua.reference}`} locale={locale} />
@@ -217,7 +224,7 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      <p className="flex items-center justify-center gap-2 px-1 pt-1 text-center text-[11px] leading-5 text-muted-foreground">
+      <p className="flex items-center justify-center gap-2 px-1 pt-1 text-center text-xs leading-5 text-muted-foreground">
         <a href="/licenses" className="underline underline-offset-4">
           {ar ? 'المصادر والتراخيص' : 'Sources and licences'}
         </a>

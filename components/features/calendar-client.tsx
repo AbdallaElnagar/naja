@@ -90,7 +90,7 @@ export function CalendarClient({ locale }: { locale: 'ar' | 'en' }) {
       </div>
 
       <section className="rounded-3xl border border-border bg-card p-3">
-        <div className="grid grid-cols-7 gap-1 text-center text-[11px] text-muted-foreground">
+        <div className="grid grid-cols-7 gap-1 text-center text-xs text-muted-foreground">
           {(ar ? WEEKDAYS_AR : WEEKDAYS_EN).map((day) => (
             <span key={day} className="py-1">
               {day}
@@ -109,13 +109,13 @@ export function CalendarClient({ locale }: { locale: 'ar' | 'en' }) {
               <div
                 key={day.hijriDay}
                 title={occasion ? (ar ? occasion.ar : occasion.en) : undefined}
-                className={`flex min-h-14 flex-col items-center justify-center rounded-xl px-0.5 py-1.5 ${isToday ? 'bg-emerald-600 text-white' : occasion ? 'bg-emerald-600/10' : 'bg-muted/40'}`}
+                className={`flex min-h-14 flex-col items-center justify-center rounded-xl px-0.5 py-1.5 ${isToday ? 'bg-primary text-primary-foreground' : occasion ? 'bg-primary/10' : 'bg-muted/40'}`}
               >
                 <span className="numerals-ltr text-base font-semibold leading-none">{day.hijriDay}</span>
-                <span className={`numerals-ltr mt-1 text-[10px] leading-none ${isToday ? 'text-white/80' : 'text-muted-foreground'}`}>
+                <span className={`numerals-ltr mt-1 text-[10px] leading-none ${isToday ? 'text-primary-foreground/75' : 'text-muted-foreground'}`}>
                   {day.gregorian.getDate()}/{day.gregorian.getMonth() + 1}
                 </span>
-                {occasion ? <span className="mt-1 size-1.5 rounded-full bg-emerald-500" aria-hidden /> : null}
+                {occasion ? <span className="mt-1 size-1.5 rounded-full bg-primary" aria-hidden /> : null}
               </div>
             );
           })}
@@ -135,7 +135,7 @@ export function CalendarClient({ locale }: { locale: 'ar' | 'en' }) {
           ))}
         </section>
       ) : null}
-      <p className="px-1 text-[11px] text-muted-foreground">
+      <p className="px-1 text-xs text-muted-foreground">
         {ar
           ? 'التقويم بحساب أم القرى، وقد يختلف يومًا عن رؤية الهلال في بلدك.'
           : 'Umm al-Qura calculation; local moon sighting may differ by a day.'}

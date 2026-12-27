@@ -54,7 +54,7 @@ export function AzkarStats({ categories, labels }: { categories: CategoryCard[];
       ].map((card) => (
         <div key={card.label} className="flex flex-col items-center gap-1 rounded-2xl bg-card px-2 py-4">
           <span className="numerals-ltr text-2xl font-bold tabular-nums">{card.value}</span>
-          <span className="text-center text-[11px] text-muted-foreground">{card.label}</span>
+          <span className="text-center text-xs text-muted-foreground">{card.label}</span>
         </div>
       ))}
     </div>
@@ -88,7 +88,7 @@ export function AzkarFeatureCards({ categories, labels }: { categories: Category
               </span>
             </div>
             <ProgressRow done={category.done} total={category.ids.length} />
-            <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span className="numerals-ltr">
                 {category.done}/{category.ids.length}
               </span>
@@ -121,7 +121,7 @@ export function AzkarTiles({ categories, labels }: { categories: CategoryCard[];
             )}
           >
             <span className="line-clamp-2 min-h-[2.4em] text-[13px] font-medium leading-tight">{category.title}</span>
-            <span className="numerals-ltr text-[11px] text-muted-foreground">
+            <span className="numerals-ltr text-xs text-muted-foreground">
               {category.done}/{category.ids.length}
             </span>
             <ProgressRow done={category.done} total={category.ids.length} />
@@ -136,6 +136,6 @@ export function AzkarSavedNote({ labels }: { labels: OverviewLabels }) {
   const { mode } = useAzkarStore();
   if (mode === 'loading') return null;
   return (
-    <p className="text-[11px] text-muted-foreground">{mode === 'account' ? labels.accountSaved : labels.deviceSaved}</p>
+    <p className="text-xs text-muted-foreground">{mode === 'account' ? labels.accountSaved : labels.deviceSaved}</p>
   );
 }

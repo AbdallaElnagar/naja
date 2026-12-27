@@ -44,7 +44,7 @@ export default async function QuranIndexPage() {
         />
       </div>
       <form action="/quran/search" method="get" role="search" className="flex flex-wrap items-center gap-2">
-        <label className="flex min-w-0 flex-1 items-center gap-2 rounded-md border border-border bg-card px-3">
+        <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-border bg-card px-3">
           <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
           <input
             type="search"
@@ -57,7 +57,7 @@ export default async function QuranIndexPage() {
         </label>
         <button
           type="submit"
-          className="inline-flex h-11 items-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90"
+          className="inline-flex h-11 items-center rounded-xl bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary/90"
         >
           {t['search.submit']}
         </button>
@@ -69,7 +69,7 @@ export default async function QuranIndexPage() {
               href={`/quran/${surah.id}`}
               className="flex items-center gap-3 rounded-lg bg-card p-3 shadow-soft transition-colors duration-150 ease-calm hover:bg-muted"
             >
-              <span className="grid size-9 shrink-0 place-items-center rounded-md bg-muted text-sm text-muted-foreground numerals-ltr">
+              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted text-sm text-muted-foreground numerals-ltr">
                 {surah.id}
               </span>
               <span className="flex min-w-0 flex-1 flex-col">

@@ -30,11 +30,11 @@ export default async function WidgetPage() {
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col gap-4">
       <PageHeader title={ar ? 'الويدجت' : 'Widget'} />
-      <section className="rounded-3xl border border-emerald-600/30 bg-[#0c1a15] p-5 text-center text-emerald-50">
-        <p className="text-xs text-emerald-200/70">{ar ? 'الصلاة القادمة' : 'Next prayer'}</p>
+      <section className="rounded-3xl border pattern-islamic border-accent/40 bg-card p-5 text-center shadow-card">
+        <p className="text-xs text-muted-foreground">{ar ? 'الصلاة القادمة' : 'Next prayer'}</p>
         <p className="font-quran mt-1 text-3xl font-semibold">{ar ? 'المغرب' : 'Maghrib'}</p>
         <p className="numerals-ltr mt-1 text-lg tabular-nums">17:03</p>
-        <p className="numerals-ltr mt-2 text-xs text-emerald-200/70">-01:24:10</p>
+        <p className="numerals-ltr mt-2 text-xs text-muted-foreground">-01:24:10</p>
       </section>
       <section className="rounded-3xl border border-border bg-card p-4">
         <h2 className="text-sm font-semibold">{ar ? 'إزاي تضيفه؟' : 'How to add it'}</h2>
