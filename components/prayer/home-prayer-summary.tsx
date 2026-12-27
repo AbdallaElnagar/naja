@@ -66,9 +66,9 @@ export function HomePrayerSummary({ locale, labels }: { locale: 'ar' | 'en'; lab
   }
 
   const formatter = new Intl.DateTimeFormat('en-US', {
-    hour: '2-digit',
+    hour: 'numeric',
     minute: '2-digit',
-    hour12: false,
+    hour12: true,
     timeZone: place.timezone,
   });
 
@@ -88,7 +88,7 @@ export function HomePrayerSummary({ locale, labels }: { locale: 'ar' | 'en'; lab
           <li key={prayer.key} className="rounded-lg bg-muted/60 px-3 py-2 text-center">
             <p className="text-xs text-muted-foreground">{locale === 'ar' ? prayer.ar : prayer.en}</p>
             <p className="numerals-ltr tabular-nums text-sm font-medium">
-              {times?.[prayer.key] ? formatter.format(times[prayer.key]) : '—'}
+              {times?.[prayer.key] ? formatter.format(times[prayer.key]).replace('AM','ص').replace('PM','م') : '—'}
             </p>
           </li>
         ))}

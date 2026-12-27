@@ -44,14 +44,13 @@ const PRAYERS_EN = [
  * time - unacceptable for a prayer schedule.
  */
 function formatTime(date: Date, timezone?: string) {
-  // 24-hour, Latin digits, no AM/PM suffix: the schedule reads the same in both
-  // languages and nothing can be mistaken for a different half of the day.
-  return new Intl.DateTimeFormat('en-GB', {
-    hour: '2-digit',
+  // 12-hour clock with ص/م, Latin digits.
+  return new Intl.DateTimeFormat('en-US', {
+    hour: 'numeric',
     minute: '2-digit',
-    hour12: false,
+    hour12: true,
     timeZone: timezone,
-  }).format(date);
+  }).format(date).replace('AM', 'ص').replace('PM', 'م');
 }
 
 export type PrayerLabels = {

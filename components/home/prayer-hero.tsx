@@ -139,7 +139,7 @@ export function PrayerHero({ locale }: { locale: 'ar' | 'en' }) {
       new Intl.DateTimeFormat('en-US', {
         hour: '2-digit',
         minute: '2-digit',
-        hour12: false,
+        hour12: true,
         timeZone: place?.timezone,
       }),
     [place?.timezone],
@@ -217,7 +217,7 @@ export function PrayerHero({ locale }: { locale: 'ar' | 'en' }) {
               }
             >
               <span className="text-xs font-medium">{locale === 'ar' ? row.label : (EN_NAMES[row.key] ?? row.label)}</span>
-              <span className="numerals-ltr tabular-nums text-xs">{formatter.format(row.time)}</span>
+              <span className="numerals-ltr tabular-nums text-xs">{formatter.format(row.time).replace('AM','ص').replace('PM','م')}</span>
             </div>
           );
         })}

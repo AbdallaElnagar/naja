@@ -4,7 +4,7 @@ import * as React from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
 import { readBookmarks, removeBookmark, renameBookmark, type Bookmark } from '@/lib/bookmarks';
 
-const DATE = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const DATE = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
 
 /** Every bookmark kept on this device: open it, rename it, delete it. */
 export function LocalBookmarks({ labels }: { labels: { empty: string; open: string; rename: string; remove: string } }) {

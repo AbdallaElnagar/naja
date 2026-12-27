@@ -31,23 +31,26 @@ const KEY = 'naja-native-reminders';
 
 function TimeField({ value, onChange, label }: { value: string; onChange: (next: string) => void; label: string }) {
   const [hour, minute] = value.split(':');
-  const hours = Array.from({ length: 24 }, (_, index) => String(index).padStart(2, '0'));
+  const hours = Array.from({ length: 12 }, (_, index) => String(index + 1));
+  const hour24 = Number(hour); const hour12 = String(hour24 % 12 || 12); const period = hour24 < 12 ? 'ص' : 'م';
+  const emit = (h12: string, per: string, min: string) => { let h = Number(h12) % 12; if (per === 'م') h += 12; onChange(`${String(h).padStart(2, '0')}:${min}`); };
   const minutes = Array.from({ length: 12 }, (_, index) => String(index * 5).padStart(2, '0'));
   if (!minutes.includes(minute)) minutes.push(minute);
   const cls = 'h-9 rounded-lg border border-border bg-background px-1 text-sm tabular-nums';
   return (
     <div dir="ltr" className="flex items-center gap-1">
-      <select aria-label={label} value={hour} onChange={(event) => onChange(`${event.target.value}:${minute}`)} className={cls}>
+      <select aria-label={label} value={hour12} onChange={(event) => emit(event.target.value, period, minute)} className={cls}>
         {hours.map((item) => (
           <option key={item} value={item}>{item}</option>
         ))}
       </select>
       <span className="text-sm text-muted-foreground">:</span>
-      <select aria-label={label} value={minute} onChange={(event) => onChange(`${hour}:${event.target.value}`)} className={cls}>
+      <select aria-label={label} value={minute} onChange={(event) => emit(hour12, period, event.target.value)} className={cls}>
         {minutes.map((item) => (
           <option key={item} value={item}>{item}</option>
         ))}
       </select>
+      <select aria-label={label} value={period} onChange={(event) => emit(hour12, event.target.value, minute)} className={cls}><option value="ص">ص</option><option value="م">م</option></select>
     </div>
   );
 }

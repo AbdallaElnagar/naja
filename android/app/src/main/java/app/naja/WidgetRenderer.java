@@ -65,7 +65,10 @@ public final class WidgetRenderer {
     String method = Prefs.method(context);
     String madhab = Prefs.madhab(context);
     long now = System.currentTimeMillis();
-    SimpleDateFormat clock = new SimpleDateFormat("HH:mm", Locale.US);
+    SimpleDateFormat clock = new SimpleDateFormat("h:mm a", Locale.US);
+    java.text.DateFormatSymbols symbols = new java.text.DateFormatSymbols(Locale.US);
+    symbols.setAmPmStrings(new String[] {"ص", "م"});
+    clock.setDateFormatSymbols(symbols);
     String next = PrayerCalc.next(lat, lon, method, madhab, now);
     long nextAt = PrayerCalc.nextAt(lat, lon, method, madhab, now);
 
