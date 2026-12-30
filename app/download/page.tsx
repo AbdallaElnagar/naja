@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { getLocale } from '@/lib/i18n';
 import { APP_MIN_SDK, APP_RELEASED } from '@/lib/release-date.generated';
+import { APP_VERSION } from '@/lib/version';
 
 export const metadata: Metadata = { title: 'تطبيق الأندرويد' };
 
@@ -28,7 +29,7 @@ const ANDROID_NAMES: Record<number, string> = {
 };
 export const dynamic = 'force-dynamic';
 
-type Build = { file: string; version: string; bytes: number; sha256: string; released: string };
+type Build = { file: string; href: string; version: string; bytes: number; sha256?: string; released: string };
 
 /**
  * Everything shown here is read from the artifact or from git: the version from
@@ -37,6 +38,36 @@ type Build = { file: string; version: string; bytes: number; sha256: string; rel
  * typed by hand goes stale the moment a new build lands, and a file timestamp
  * is whatever the host stamped on the copy.
  */
+/**
+ * The current APK is published as a GitHub Release asset (too large for the
+ * repo). Read its real size from the GitHub API; fall back to any APK still
+ * sitting in public/download when the API is unreachable.
+ */
+async function releaseBuild(): Promise<Build | null> {
+  try {
+    const res = await fetch(
+      `https://api.github.com/repos/AbdallaElnagar/naja/releases/tags/v${APP_VERSION}`,
+      { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' },
+    );
+    if (!res.ok) return null;
+    const rel = (await res.json()) as {
+      published_at?: string;
+      assets?: { name: string; size: number; browser_download_url: string }[];
+    };
+    const asset = rel.assets?.find((a) => a.name === `naja-${APP_VERSION}.apk`);
+    if (!asset) return null;
+    return {
+      file: asset.name,
+      href: asset.browser_download_url,
+      version: APP_VERSION,
+      bytes: asset.size,
+      released: (rel.published_at ?? APP_RELEASED).slice(0, 10),
+    };
+  } catch {
+    return null;
+  }
+}
+
 function latestBuild(): Build | null {
   const dir = path.join(process.cwd(), 'public', 'download');
   let files: string[] = [];
@@ -52,6 +83,7 @@ function latestBuild(): Build | null {
     const bytes = readFileSync(full);
     return {
       file,
+      href: `/download/${file}`,
       version: file.replace(/^naja-/, '').replace(/\.apk$/, ''),
       bytes: bytes.length,
       sha256: createHash('sha256').update(bytes).digest('hex'),
@@ -71,7 +103,7 @@ function latestBuild(): Build | null {
 export default async function DownloadPage() {
   const locale = await getLocale();
   const ar = locale === 'ar';
-  const build = latestBuild();
+  const build = (await releaseBuild()) ?? latestBuild();
 
   if (!build) {
     return (
@@ -128,13 +160,15 @@ export default async function DownloadPage() {
             resolves to nothing (and in the static export /download is not
             a page at all). */}
         <a
-          href={`/download/${build.file}`}
+          href={build.href}
           download
           className="mt-5 block rounded-2xl bg-primary px-5 py-3 text-center font-semibold text-primary-foreground shadow-soft"
         >
           {ar ? `تنزيل التطبيق (${megabytes} ميجابايت)` : `Download the app (${megabytes} MB)`}
         </a>
-        <p className="mt-3 break-all font-mono text-xs opacity-60">SHA-256: {build.sha256}</p>
+        {build.sha256 ? (
+          <p className="mt-3 break-all font-mono text-xs opacity-60">SHA-256: {build.sha256}</p>
+        ) : null}
       </div>
 
       <h2 className="mt-8 text-lg font-bold">{ar ? 'خطوات التثبيت' : 'Install steps'}</h2>
