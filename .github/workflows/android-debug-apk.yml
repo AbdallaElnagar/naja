@@ -1,6 +1,6 @@
 name: Android debug APK
 permissions:
-  contents: read
+  contents: write
 on:
   workflow_dispatch:
   push:
@@ -32,3 +32,14 @@ jobs:
           path: |
             android/app/build/outputs/apk/debug/app-debug.apk
             android/app/build/outputs/bundle/debug/app-debug.aab
+      # Manual runs publish the APK as a GitHub Release asset so the site
+      # download page can link it directly (the APK is too large for the repo).
+      - name: Publish APK to GitHub Release
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          cp android/app/build/outputs/apk/debug/app-debug.apk "naja-$VERSION.apk"
+          gh release view "v$VERSION" >/dev/null 2>&1 || gh release create "v$VERSION" --title "naja $VERSION" --notes "naja $VERSION Android APK"
+          gh release upload "v$VERSION" "naja-$VERSION.apk" --clobber
