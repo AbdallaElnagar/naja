@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Check, Download, ListMusic, Pause, Play, Trash2, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Download, ListMusic, Pause, Play, Trash2, X } from 'lucide-react';
 import { DEFAULT_RECITER, RECITERS, audioUrl, ayahCount, type Reciter } from '@/lib/quran-audio';
 import { apiUrl } from '@/lib/api-url';
 import { cn } from '@/lib/utils';
@@ -44,6 +44,7 @@ export function QuranAudio({
   const [reciter, setReciter] = React.useState<Reciter>(DEFAULT_RECITER);
   const [speed, setSpeed] = React.useState(1);
   const [picking, setPicking] = React.useState(false);
+  const [collapsed, setCollapsed] = React.useState(false);
   const [started, setStarted] = React.useState(false);
   const [pack, setPack] = React.useState<{ state: 'idle' | 'busy' | 'done'; done: number; total: number; bytes: number }>({
     state: 'idle',
@@ -186,8 +187,10 @@ export function QuranAudio({
 
   return (
     <>
-      <div className="fixed inset-x-0 bottom-[4.6rem] z-40 mx-auto w-full max-w-md px-3 md:bottom-4">
-        <div className="flex items-center gap-2 rounded-2xl border border-border bg-card/95 px-2.5 py-2 shadow-card backdrop-blur">
+      {/* In-flow footer below the mushaf page — never fixed/absolute, so it
+          can never cover Quran lines; the page above it shrinks to fit. */}
+      <div className="mushaf-audio-footer">
+        <div className="flex items-center gap-2 rounded-2xl border border-border bg-card/95 px-2.5 py-1.5 shadow-card backdrop-blur">
           <button
             type="button"
             onClick={toggle}
@@ -197,11 +200,12 @@ export function QuranAudio({
             {playing ? <Pause className="size-4" aria-hidden /> : <Play className="size-4 rtl:-scale-x-100" aria-hidden />}
           </button>
           <div className="min-w-0 flex-1 leading-tight">
-            <p className="truncate text-[12px] font-medium">{locale === 'ar' ? reciter.name_ar : reciter.name_en}</p>
+            {!collapsed ? <p className="truncate text-[12px] font-medium">{locale === 'ar' ? reciter.name_ar : reciter.name_en}</p> : null}
             <p className="numerals-ltr text-xs text-muted-foreground">
               {labels.ayah} {current?.ayah ?? 0} {labels.of} {tracks.length}
             </p>
           </div>
+          {!collapsed ? (<>
           <button
             type="button"
             onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])}
@@ -236,14 +240,24 @@ export function QuranAudio({
           >
             <ListMusic className="size-4" aria-hidden />
           </button>
+          </>) : null}
+          <button
+            type="button"
+            onClick={() => setCollapsed((v) => !v)}
+            aria-expanded={!collapsed}
+            aria-label={collapsed ? (locale === 'ar' ? 'توسيع مشغّل الصوت' : 'Expand audio player') : (locale === 'ar' ? 'تصغير مشغّل الصوت' : 'Collapse audio player')}
+            className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground"
+          >
+            {collapsed ? <ChevronUp className="size-4" aria-hidden /> : <ChevronDown className="size-4" aria-hidden />}
+          </button>
         </div>
-        <p className="mt-1 px-1 text-center text-[10px] text-muted-foreground">
+        {!collapsed ? <p className="mt-1 px-1 text-center text-[10px] leading-tight text-muted-foreground">
           {pack.state === 'done'
             ? `${labels.downloaded} · ${(pack.bytes / 1048576).toFixed(1)} ${labels.sizeHint}`
             : pack.state === 'busy'
               ? `${labels.downloading} ${pack.done}/${pack.total}`
               : labels.credit}
-        </p>
+        </p> : null}
         <audio ref={audioRef} src={src} preload="none" onEnded={onEnded} />
       </div>
 

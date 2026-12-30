@@ -286,7 +286,11 @@ html {
 .mushaf-screen__title { text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mushaf-screen__surah { font-family: var(--font-amiri-quran), serif; font-size: 24px; font-weight: 700; color: #35d99a; }
 .mushaf-screen__meta { font-size: 15px; color: #9db3a8; }
-.mushaf-page-surface { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; height: 100%; width: min(100%, calc((100dvh - 150px) * 1.18)); margin-inline: auto; padding: 4px clamp(14px, 4.5vw, 28px) 88px; background: #04120d; box-shadow: none; box-sizing: border-box; }
+.mushaf-page-surface { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; height: 100%; width: min(100%, calc((100dvh - 170px) * 1.18)); margin-inline: auto; padding: 4px clamp(14px, 4.5vw, 28px) 6px; background: #04120d; box-shadow: none; box-sizing: border-box; }
+/* Audio player reserves its own row below the page (in-flow, never an
+   overlay): the flex column gives the mushaf only the remaining height,
+   and MushafLines refits the 15 lines into it on phone and desktop. */
+.mushaf-audio-footer { flex: 0 0 auto; position: relative; z-index: 10; width: min(100%, 28rem); margin-inline: auto; padding: 4px 12px calc(6px + env(safe-area-inset-bottom)); background: #04120d; box-sizing: border-box; }
 #mushaf-root { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 #mushaf-root > div { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 
