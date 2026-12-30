@@ -210,12 +210,11 @@ html {
   display: flex; flex-direction: column; justify-content: space-between;
   flex: 1 1 auto; width: 100%; max-width: 100%; min-width: 0; min-height: 0;
   box-sizing: border-box; overflow: hidden;
-  font-size: calc(min(6.9vw, 3.35dvh, 30px) * var(--quran-scale, 1) * var(--mushaf-fit, 1));
+  font-size: calc(min(7.4vw, 4.1dvh, 34px) * var(--quran-scale, 1) * var(--mushaf-fit, 1));
   color: #f7f5ee;
   height: 100%;
-  -webkit-text-stroke: 0.34px currentColor;
 }
-.mushaf-line { display: flex; flex-direction: row; justify-content: space-between; align-items: baseline; column-gap: 0.18em; white-space: nowrap; line-height: 1.72; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
+.mushaf-line { display: flex; flex-direction: row; justify-content: space-between; align-items: baseline; column-gap: 0.30em; white-space: nowrap; line-height: 1.85; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
 /* A short closing line rests centred like the printed page instead of being
    stretched word-to-edge across the frame. */
 .mushaf-line.is-short { justify-content: center; column-gap: 0.4em; }
@@ -286,7 +285,7 @@ html {
 .mushaf-screen__title { text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mushaf-screen__surah { font-family: var(--font-amiri-quran), serif; font-size: 24px; font-weight: 700; color: #35d99a; }
 .mushaf-screen__meta { font-size: 15px; color: #9db3a8; }
-.mushaf-page-surface { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; height: 100%; width: min(100%, calc((100dvh - 170px) * 1.18)); margin-inline: auto; padding: 4px clamp(14px, 4.5vw, 28px) 6px; background: #04120d; box-shadow: none; box-sizing: border-box; }
+.mushaf-page-surface { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; height: 100%; width: min(100%, 42rem, calc((100dvh - 170px) * 0.98)); margin-inline: auto; padding: 4px clamp(14px, 4.5vw, 28px) 6px; background: #04120d; box-shadow: none; box-sizing: border-box; }
 /* Audio player reserves its own row below the page (in-flow, never an
    overlay): the flex column gives the mushaf only the remaining height,
    and MushafLines refits the 15 lines into it on phone and desktop. */

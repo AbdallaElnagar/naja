@@ -37,9 +37,17 @@ export function MushafLines({ lines, ayahs, surahs, locale, basmala }: {
       root.querySelectorAll<HTMLElement>('.mushaf-line').forEach((line) => {
         const words = [...line.children] as HTMLElement[];
         if (!words.length) return;
+        line.style.fontSize = '';
         const natural = words.reduce((sum, word) => sum + word.getBoundingClientRect().width, 0)
-          + Math.max(0, words.length - 1) * fontSize * 0.18;
-        if (natural > 0) ratio = Math.min(ratio, availableWidth / natural);
+          + Math.max(0, words.length - 1) * fontSize * 0.30;
+        if (natural <= 0) return;
+        if (line.classList.contains('is-short')) return;
+        // Printed-mushaf justification without stretched word gaps: scale
+        // each line's font (kashida-like) so its natural width fills the
+        // column, keeping natural 0.30em word spacing like quran.com.
+        const scale = Math.max(0.82, Math.min(1.28, availableWidth / natural));
+        line.style.fontSize = `${scale}em`;
+        if (natural * scale > availableWidth) ratio = Math.min(ratio, availableWidth / (natural * scale));
       });
       // Only in-flow page rows count (the ayah sheet is fixed when open).
       const naturalHeight = [...root.querySelectorAll<HTMLElement>(

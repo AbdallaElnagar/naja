@@ -4,6 +4,7 @@ import { ChevronLeft } from 'lucide-react';
 import { basmalaText, getPage, surahIndex } from '@/lib/quran';
 import { MushafLines, type MushafWord } from '@/components/quran/mushaf-lines';
 import mushafLinesData from '@/data/mushaf-lines.json';
+import { quranFoundationPageLines } from '@/lib/quran-foundation';
 import { MushafTaps } from '@/components/quran/mushaf-taps';
 import { ReadingDrawer } from '@/components/quran/reading-drawer';
 import { PageTurn } from '@/components/quran/page-turn';
@@ -38,6 +39,9 @@ export default async function MushafPageRoute({ params }: { params: Promise<Para
   const first = page.ayahs[0];
   const firstSurah = page.surahs.find((surah) => surah.id === first.surah_id) ?? page.surahs[0];
   const surahNames = page.surahs.map((surah) => surah.name_ar).join(' • ');
+  // Official Quran Foundation API lines when credentials are configured;
+  // bundled offline Madinah line data otherwise (identical layout).
+  const lines = (await quranFoundationPageLines(page.page)) ?? (mushafLinesData as MushafWord[][][])[page.page - 1];
 
   return (
     <article data-immersive className="mushaf-screen flex h-dvh flex-col">
@@ -69,7 +73,7 @@ export default async function MushafPageRoute({ params }: { params: Promise<Para
           labels={{ next: ar ? 'الصفحة التالية' : 'Next page', previous: ar ? 'الصفحة السابقة' : 'Previous page' }}
         >
           <section className="mushaf-page-surface">
-            <MushafLines lines={(mushafLinesData as MushafWord[][][])[page.page - 1]} ayahs={page.ayahs} surahs={page.surahs} locale={locale} basmala={basmala} />
+            <MushafLines lines={lines} ayahs={page.ayahs} surahs={page.surahs} locale={locale} basmala={basmala} />
           </section>
         </PageTurn>
       </MushafTaps>
