@@ -42,11 +42,30 @@ public final class NotificationChannels {
     /** category -> {name, description, importance, default sound} */
     private static final String[][] CATEGORIES = {
         {"adhan", "أذان الصلاة", "وقت كل صلاة", "5", "adam"},
-        {"adhan-lead", "تنبيه قبل الصلاة", "قبل الصلاة بدقايق", "4", "bell"},
         {"azkar", "أذكار الصباح والمساء", "نغمة قصيرة", "4", "bell"},
         {"wird", "الورد اليومي", "نغمة قصيرة", "4", "gong"},
         {"sleep", "قبل النوم", "نغمة قصيرة هادئة", "4", "koshi"},
         {"general", "تذكيرات تانية", "نغمة قصيرة", "4", "tuning"},
+    };
+
+    /**
+     * Fixed pre-prayer alert channels, one per prayer: {channel id, name,
+     * res/raw sound}. The alert fires 15 minutes before every prayer and the
+     * approved human voice will name that prayer («اقترب وقت صلاة الفجر» …),
+     * so each prayer needs its own channel — Android freezes a channel's
+     * sound at creation. Until that voice is approved the sound is the
+     * existing short bell ("azkar", no music; no TTS). Dropping the voice in:
+     * add res/raw/pre_prayer_<prayer>.mp3, change the raw name below to
+     * pre_prayer_<prayer>, and bump every id from -v1 to -v2 here AND in
+     * lib/native-notifications.ts (PRE_PRAYER_CHANNELS), or existing installs
+     * keep the bell channels Android already created.
+     */
+    private static final String[][] PRE_PRAYER = {
+        {"adhan-lead-fajr-v1", "تنبيه قبل صلاة الفجر", "azkar"},
+        {"adhan-lead-dhuhr-v1", "تنبيه قبل صلاة الظهر", "azkar"},
+        {"adhan-lead-asr-v1", "تنبيه قبل صلاة العصر", "azkar"},
+        {"adhan-lead-maghrib-v1", "تنبيه قبل صلاة المغرب", "azkar"},
+        {"adhan-lead-isha-v1", "تنبيه قبل صلاة العشاء", "azkar"},
     };
 
     /** sound id -> res/raw name; "" means no bundled file (silent/system). */
@@ -121,11 +140,53 @@ public final class NotificationChannels {
         return createAll(context);
     }
 
-    /** The channel id each category currently schedules onto. */
+    /** The channel id each category currently schedules onto, pre-prayer included. */
     public static List<String> expectedIds(Context context) {
         List<String> ids = new ArrayList<>();
         for (String[] spec : CATEGORIES) ids.add(channelId(spec[0], choice(context, spec[0])));
+        for (String[] spec : PRE_PRAYER) ids.add(spec[0]);
         return ids;
+    }
+
+    /** Creates one channel if missing; returns true when it exists afterwards. */
+    private static boolean createOne(Context context, NotificationManager manager, String id,
+                                     String name, String description, int importance,
+                                     String raw, boolean silent, boolean systemDefault) {
+        try {
+            if (manager.getNotificationChannel(id) == null) {
+                NotificationChannel channel = new NotificationChannel(id, name, importance);
+                channel.setDescription(description);
+                channel.enableVibration(true);
+                channel.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);
+                AudioAttributes attributes = new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build();
+                if (silent) {
+                    channel.setSound(null, attributes);
+                } else if (systemDefault || raw == null || raw.isEmpty()) {
+                    channel.setSound(
+                            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
+                            attributes);
+                } else {
+                    int soundId = context.getResources()
+                            .getIdentifier(raw, "raw", context.getPackageName());
+                    if (soundId != 0) {
+                        Uri uri = Uri.parse(ContentResolver.SCHEME_ANDROID_RESOURCE + "://"
+                                + context.getPackageName() + "/" + soundId);
+                        channel.setSound(uri, attributes);
+                    }
+                }
+                manager.createNotificationChannel(channel);
+            }
+        } catch (Exception ignored) {
+            // Keep going: the remaining channels still need creating.
+        }
+        try {
+            return manager.getNotificationChannel(id) != null;
+        } catch (Exception ignored) {
+            return false;
+        }
     }
 
     /**
@@ -143,41 +204,17 @@ public final class NotificationChannels {
         for (String[] spec : CATEGORIES) {
             String sound = choice(context, spec[0]);
             String id = channelId(spec[0], sound);
-            try {
-                if (manager.getNotificationChannel(id) == null) {
-                    int importance = Integer.parseInt(spec[3]);
-                    NotificationChannel channel = new NotificationChannel(id, spec[1], importance);
-                    channel.setDescription(spec[2]);
-                    channel.enableVibration(true);
-                    channel.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);
-                    AudioAttributes attributes = new AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_NOTIFICATION)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                            .build();
-                    String raw = SOUNDS.get(sound);
-                    if ("silent".equals(sound)) {
-                        channel.setSound(null, attributes);
-                    } else if ("system".equals(sound) || raw == null || raw.isEmpty()) {
-                        channel.setSound(
-                                RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
-                                attributes);
-                    } else {
-                        int soundId = context.getResources()
-                                .getIdentifier(raw, "raw", context.getPackageName());
-                        if (soundId != 0) {
-                            Uri uri = Uri.parse(ContentResolver.SCHEME_ANDROID_RESOURCE + "://"
-                                    + context.getPackageName() + "/" + soundId);
-                            channel.setSound(uri, attributes);
-                        }
-                    }
-                    manager.createNotificationChannel(channel);
-                }
-            } catch (Exception ignored) {
-                // Keep going: the remaining categories still need their channels.
+            if (createOne(context, manager, id, spec[1], spec[2],
+                    Integer.parseInt(spec[3]), SOUNDS.get(sound),
+                    "silent".equals(sound), "system".equals(sound))) {
+                present.add(id);
             }
-            try {
-                if (manager.getNotificationChannel(id) != null) present.add(id);
-            } catch (Exception ignored) {}
+        }
+        for (String[] spec : PRE_PRAYER) {
+            if (createOne(context, manager, spec[0], spec[1],
+                    "قبل الصلاة بـ15 دقيقة", 4, spec[2], false, false)) {
+                present.add(spec[0]);
+            }
         }
         return present;
     }

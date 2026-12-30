@@ -18,8 +18,8 @@
     <string name="widget_hadith_desc">حديث صحيح يتغير كل يوم</string>
     <string name="widget_ayah_name">آية اليوم</string>
     <string name="widget_ayah_desc">آية تتغير كل يوم</string>
-    <string name="widget_quote_name">اقتباس اليوم</string>
-    <string name="widget_quote_desc">حكمة تتغير كل يوم</string>
+    <string name="widget_quote_name">رسالة اليوم</string>
+    <string name="widget_quote_desc">رسالة دينية محفزة تتغير كل يوم</string>
     <string name="widget_title">مواقيت الصلاة</string>
     <string name="widget_qibla_shortcut">اتجاه القبلة</string>
     <string name="widget_tasbih_shortcut">المسبحة</string>

@@ -14,7 +14,7 @@ const DEFAULTS = {
   sleep: false,
   sleep_time: '22:30',
   adhan: false,
-  adhan_lead_minutes: 0,
+  adhan_lead_minutes: 15,
   quiet_hours: true,
   timezone: 'Africa/Cairo',
 };
@@ -53,9 +53,9 @@ export async function PUT(request: Request) {
     const value = body[key];
     if (typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value)) patch[key] = value;
   }
-  if (typeof body.adhan_lead_minutes === 'number' && body.adhan_lead_minutes >= 0 && body.adhan_lead_minutes <= 60) {
-    patch.adhan_lead_minutes = Math.round(body.adhan_lead_minutes);
-  }
+  // Fixed at 15 minutes before every prayer; older clients may still send a
+  // value, it is normalised instead of honoured.
+  if (typeof body.adhan_lead_minutes === 'number') patch.adhan_lead_minutes = 15;
   if (typeof body.timezone === 'string' && body.timezone.length < 64) patch.timezone = body.timezone;
 
   const supabase = serviceClient();

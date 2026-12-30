@@ -401,27 +401,9 @@ export function NotificationsClient({ signedIn, locale, labels }: { signedIn: bo
                   <span className="block text-sm">{labels.lead}</span>
                   <span className="block text-xs text-muted-foreground">{labels.leadHint}</span>
                 </span>
-                <div className="flex shrink-0 items-center gap-1">
-                  <button
-                    type="button"
-                    aria-label={labels.less}
-                    onClick={() => save({ adhan_lead_minutes: Math.max(0, prefs.adhan_lead_minutes - 5) })}
-                    className="grid size-8 place-items-center rounded-lg border border-border text-sm"
-                  >
-                    −
-                  </button>
-                  <span className="numerals-ltr w-14 text-center text-sm tabular-nums">
-                    {prefs.adhan_lead_minutes} {labels.minutes}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label={labels.more}
-                    onClick={() => save({ adhan_lead_minutes: Math.min(60, prefs.adhan_lead_minutes + 5) })}
-                    className="grid size-8 place-items-center rounded-lg border border-border text-sm"
-                  >
-                    +
-                  </button>
-                </div>
+                <span className="shrink-0 rounded-full border border-border px-2.5 py-0.5 text-xs text-muted-foreground">
+                  {labels.minutes === 'دقيقة' ? '15 دقيقة' : '15 min'}
+                </span>
               </div>
               <p className="px-1 text-xs leading-6 text-muted-foreground">{labels.needCity}</p>
             </>

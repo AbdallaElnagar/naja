@@ -9,6 +9,7 @@ export type Prefs = {
   sleep: boolean;
   sleep_time: string;
   adhan: boolean;
+  /** Deprecated: the pre-prayer alert is fixed at 15 minutes; kept for stored prefs. */
   adhan_lead_minutes: number;
   quiet_hours: boolean;
   timezone: string;
@@ -109,19 +110,21 @@ export function dueFor(user: UserRow, now: Date): Due[] {
       const entry = times.list.find((item) => item.key === key);
       if (!entry) continue;
       const name = PRAYER_NAMES[key];
-      const lead = prefs.adhan_lead_minutes || 0;
 
-      // One reminder before the time (when the user asked for one) and one at the
-      // time itself. Two separate dedupe keys: each fires once a day.
-      if (lead > 0) {
-        const at = new Date(entry.time.getTime() - lead * 60_000);
+      // Fixed pre-prayer alert: 15 minutes before every prayer, on by default
+      // with the adhan toggle (the old adhan_lead_minutes setting no longer
+      // changes it). Exempt from quiet hours like the Fajr adhan — a Fajr
+      // lead alert almost always falls inside 23:00-05:00, and waking for
+      // Fajr is the point. Two dedupe keys: each fires once a day.
+      {
+        const at = new Date(entry.time.getTime() - 15 * 60_000);
         const delta = now.getTime() - at.getTime();
-        if (delta >= 0 && delta < WINDOW_MS && !(prefs.quiet_hours && inQuietWindow(local.minutes))) {
+        if (delta >= 0 && delta < WINDOW_MS) {
           out.push({
             kind: 'adhan-soon',
             dedupe: `adhan-soon:${key}:${local.day}`,
-            title: `باقي ${lead} دقيقة على صلاة ${name}`,
-            body: 'استعد، حي على الصلاة.',
+            title: `اقترب وقت صلاة ${name}`,
+            body: `باقي 15 دقيقة على صلاة ${name} — استعد للوضوء والصلاة.`,
             url: '/prayer-times',
           });
         }
@@ -129,8 +132,7 @@ export function dueFor(user: UserRow, now: Date): Due[] {
 
       const delta = now.getTime() - entry.time.getTime();
       // Fajr adhan is exempt from quiet hours: it almost always falls inside
-      // the 23:00-05:00 window, and waking for Fajr is the point of the
-      // alert. The pre-adhan lead reminder above stays quiet.
+      // the 23:00-05:00 window, and waking for Fajr is the point of the alert.
       const quiet = prefs.quiet_hours && inQuietWindow(local.minutes) && key !== 'fajr';
       if (delta >= 0 && delta < WINDOW_MS && !quiet) {
         out.push({

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { AudioLines, BellPlus, Bookmark, BookMarked, BookOpen, CalendarDays, CircleDot, Clock, Compass, GraduationCap, HandHeart, LayoutGrid, Quote, Radio, Repeat, ScrollText, Search, Shield, ShieldCheck, Sparkles, User, Video, type LucideIcon } from 'lucide-react';
+import { AudioLines, BellPlus, Bookmark, BookMarked, BookOpen, Brain, CalendarDays, CircleDot, Clock, Compass, GraduationCap, HandHeart, LayoutGrid, MessageCircleHeart, Radio, Repeat, ScrollText, Search, Shield, ShieldCheck, Sparkles, User, Video, type LucideIcon } from 'lucide-react';
 
 export type SectionCard = { href: string; ar: string; en: string; icon: LucideIcon };
 
@@ -7,6 +7,7 @@ export const SECTIONS: SectionCard[] = [
   { href: '/quran', ar: 'المصحف', en: 'Quran', icon: BookOpen },
   { href: '/mujawwad', ar: 'المصحف المجود', en: 'Mujawwad', icon: AudioLines },
   { href: '/tajweed', ar: 'تعليم التجويد', en: 'Tajweed', icon: GraduationCap },
+  { href: '/memorization', ar: 'الحفظ والمراجعة', en: 'Memorization', icon: Brain },
   { href: '/lessons', ar: 'دروس أمجد سمير', en: 'Amjad Samir', icon: Video },
   { href: '/azkar', ar: 'الأذكار', en: 'Azkar', icon: Sparkles },
   { href: '/tasbih', ar: 'المسبحة', en: 'Tasbih', icon: CircleDot },
@@ -23,7 +24,7 @@ export const SECTIONS: SectionCard[] = [
   { href: '/radio', ar: 'راديو القرآن', en: 'Quran radio', icon: Radio },
   { href: '/quran/search', ar: 'بحث في القرآن', en: 'Search', icon: Search },
   { href: '/seerah', ar: 'السيرة', en: 'Seerah', icon: ScrollText },
-  { href: '/quotes', ar: 'اقتباسات', en: 'Quotes', icon: Quote },
+  { href: '/quotes', ar: 'رسالة اليوم', en: 'Daily Message', icon: MessageCircleHeart },
   { href: '/account', ar: 'حسابي', en: 'Account', icon: User },
   { href: '/licenses', ar: 'المصادر', en: 'Sources', icon: ShieldCheck },
 ];

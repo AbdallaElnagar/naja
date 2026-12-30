@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ChevronLeft, ChevronRight, ListTree } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import { basmalaText, getPage, surahIndex } from '@/lib/quran';
 import { MushafLines, type MushafWord } from '@/components/quran/mushaf-lines';
 import mushafLinesData from '@/data/mushaf-lines.json';
@@ -9,7 +9,6 @@ import { ReadingDrawer } from '@/components/quran/reading-drawer';
 import { PageTurn } from '@/components/quran/page-turn';
 import { QuranAudio } from '@/components/quran/quran-audio';
 import { LastReadTracker } from '@/components/quran/last-read-tracker';
-import { BookmarkButton } from '@/components/reading/bookmark-button';
 import { formatNumber, getLocale } from '@/lib/i18n';
 
 type Params = { n: string };
@@ -41,46 +40,20 @@ export default async function MushafPageRoute({ params }: { params: Promise<Para
   const surahNames = page.surahs.map((surah) => surah.name_ar).join(' • ');
 
   return (
-    <article className="-mt-5 flex flex-col pb-32 md:mt-0 md:pb-24">
+    <article data-immersive className="mushaf-screen flex h-dvh flex-col">
       <LastReadTracker surahId={first.surah_id} surahName={firstSurah?.name_ar ?? ''} page={page.page} />
-
-      <header className="sticky top-0 z-20 flex items-center justify-between gap-1 bg-background/90 py-1.5 text-[12px] backdrop-blur">
-        <span className="sr-only">{ar ? 'علامة على الصفحة' : 'Bookmark this page'}</span>
-        <Link
-          href={page.page > 1 ? `/quran/page/${page.page - 1}` : '/quran'}
-          aria-label={ar ? 'الصفحة السابقة' : 'Previous page'}
-          className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground"
-        >
-          <ChevronRight className="size-5 rtl:hidden" aria-hidden />
-          <ChevronLeft className="hidden size-5 rtl:block" aria-hidden />
-        </Link>
-        <p className="min-w-0 truncate text-center leading-tight">
-          <span className="font-quran text-[19px] font-bold text-primary dark:text-primary">{surahNames}</span>
-          <span className="text-[13px] text-muted-foreground">
-            {' • '}{ar ? 'الصفحة' : 'Page'} <span className="numerals-ltr">{formatNumber(page.page, locale)}</span>
-            {' • '}{ar ? 'جزء' : 'Juz'} <span className="numerals-ltr">{formatNumber(page.juz, locale)}</span>
+      <header className="mushaf-screen__header">
+        <ReadingDrawer surahs={surahs} page={page.page} totalPages={page.totalPages} locale={locale} />
+        <p className="mushaf-screen__title">
+          <span className="mushaf-screen__surah">{surahNames}</span>
+          <span className="mushaf-screen__meta">
+            {' • '}{ar ? 'الصفحة' : 'Page'} {formatNumber(page.page, locale)}
+            {' • '}{ar ? 'جزء' : 'Juz'} {formatNumber(page.juz, locale)}
           </span>
         </p>
-        <div className="flex shrink-0 items-center">
-          <div className="flex justify-end px-1 pt-1">
-        <BookmarkButton
-          book="quran"
-          href={`/quran/page/${page.page}`}
-          title={ar ? `المصحف — صفحة ${page.page}` : `Quran — page ${page.page}`}
-          labels={{ add: ar ? 'علامة' : 'Bookmark', added: ar ? 'مضافة' : 'Bookmarked', saved: ar ? 'اتحفظت' : 'Saved' }}
-        />
-      </div>
-
-      <ReadingDrawer surahs={surahs} page={page.page} totalPages={page.totalPages} locale={locale} />
-          <Link
-            href={`/quran/${first.surah_id}?view=scroll`}
-            aria-label={ar ? 'عرض السورة بالتمرير' : 'Scroll view'}
-            title={ar ? 'تمرير' : 'Scroll'}
-            className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground"
-          >
-            <ListTree className="size-5" aria-hidden />
-          </Link>
-        </div>
+        <Link href="/quran" aria-label={ar ? 'رجوع لفهرس القرآن' : 'Back to Quran index'} className="mushaf-screen__back">
+          <ChevronLeft className="size-6" aria-hidden />
+        </Link>
       </header>
 
       <MushafTaps
@@ -95,7 +68,7 @@ export default async function MushafPageRoute({ params }: { params: Promise<Para
           totalPages={page.totalPages}
           labels={{ next: ar ? 'الصفحة التالية' : 'Next page', previous: ar ? 'الصفحة السابقة' : 'Previous page' }}
         >
-          <section className="mushaf-page-surface mx-0 flex h-[calc(100dvh-17.5rem)] min-h-[480px] w-full max-w-full flex-col justify-start overflow-hidden rounded-xl px-4 py-3 sm:mx-2 sm:w-auto sm:px-6 sm:py-4">
+          <section className="mushaf-page-surface">
             <MushafLines lines={(mushafLinesData as MushafWord[][][])[page.page - 1]} ayahs={page.ayahs} surahs={page.surahs} locale={locale} basmala={basmala} />
           </section>
         </PageTurn>

@@ -77,7 +77,7 @@ export function ReadingDrawer({
         onClick={() => setOpen(true)}
         aria-expanded={open}
         aria-label={ar ? 'إعدادات القراءة' : 'Reading settings'}
-        className="grid size-9 place-items-center rounded-full text-muted-foreground"
+        className="mushaf-screen__menu"
       >
         <Menu className="size-5" aria-hidden />
       </button>

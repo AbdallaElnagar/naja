@@ -120,7 +120,7 @@ export function MushafLines({ lines, ayahs, surahs, locale, basmala }: {
             <div className={line.length <= 3 ? 'mushaf-line is-short' : 'mushaf-line'}>
               {line.map((w, wi) => {
                 const ayah = byKey.get(`${w[0]}:${w[1]}`);
-                if (!w[2]) return <span key={wi} data-ayah={w[1]} data-surah-id={w[0]} className="ayah-mark mushaf-line-mark" aria-label={String(w[1])}>{'\u06DD'}{w[1]}</span>;
+                if (!w[2]) return <span key={wi} data-ayah={w[1]} data-surah-id={w[0]} className="ayah-mark mushaf-line-mark" aria-label={String(w[1])}>{'\u06DD'}{w[1].toLocaleString('ar-EG')}</span>;
                 const ayahKey = `${w[0]}:${w[1]}`;
                 const isFirstWord = !startedAyahs.has(ayahKey);
                 if (isFirstWord) startedAyahs.add(ayahKey);

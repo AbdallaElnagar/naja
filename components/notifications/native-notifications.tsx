@@ -21,6 +21,8 @@ import {
   testChannel,
   recreateChannels,
   channelError,
+  PRE_PRAYER_CHANNELS,
+  PRE_PRAYER_LEAD_MINUTES,
   type ChannelKey,
   type NativeSettings,
   type SystemStatus,
@@ -415,8 +417,9 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
           {Object.entries(expectedChannelIds(settings)).map(([key, id]) => {
             const state = channels?.[key];
             const ok = state == null ? null : state.exists && state.highImportance;
-            const label = key === 'adhan-lead'
-              ? ar ? 'تنبيه قبل الصلاة' : 'Before-prayer alert'
+            const leadPrayer = key.startsWith('adhan-lead-') ? key.slice('adhan-lead-'.length) : null;
+            const label = leadPrayer
+              ? ar ? PRE_PRAYER_CHANNELS[leadPrayer].nameAr : `Before ${leadPrayer} prayer`
               : ar ? CHANNELS[key as ChannelKey].nameAr : CHANNELS[key as ChannelKey].nameEn;
             const lowImportance = Boolean(state?.exists && !state.highImportance);
             return (
@@ -502,7 +505,7 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
               `permission: ${permission}`,
               `exactAlarms: ${status?.exactAlarms ?? '?'} needsRequest: ${status?.needsExactRequest ?? '?'}`,
               `battery: state=${batteryState} unrestricted=${status?.batteryUnrestricted ?? '?'} standbyBucket=${status?.standbyBucket ?? '?'} sdk: ${status?.sdk ?? '?'} device: ${status?.manufacturer ?? '?'} ${status?.model ?? ''}`,
-              `sounds: adhan=${settings.adhan.sound} lead=${settings.adhan.leadSound} azkar=${settings.azkar.sound} wird=${settings.wird.sound} sleep=${settings.sleep.sound} general=${settings.general.sound}`,
+              `sounds: adhan=${settings.adhan.sound} lead=fixed-${PRE_PRAYER_LEAD_MINUTES}min azkar=${settings.azkar.sound} wird=${settings.wird.sound} sleep=${settings.sleep.sound} general=${settings.general.sound}`,
               ...(channels
                 ? Object.entries(expectedChannelIds(settings)).map(
                     ([key, id]) =>
@@ -592,29 +595,11 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
                 onPick={(id) => void apply({ ...settings, [row.key]: { ...settings[row.key], sound: id } } as NativeSettings)}
               />
               {row.key === 'adhan' ? (
-                <SoundPicker
-                  label={ar ? 'نغمة التنبيه قبل الصلاة' : 'Before-prayer tone'}
-                  options={TONE_SOUNDS}
-                  value={settings.adhan.leadSound}
-                  ar={ar}
-                  onPick={(id) => void apply({ ...settings, adhan: { ...settings.adhan, leadSound: id } })}
-                />
-              ) : null}
-              {row.key === 'adhan' ? (
-                <div className="mt-3 flex items-center gap-2">
-                  <span className="text-xs text-muted-foreground">{ar ? 'قبل الصلاة بـ' : 'Before the prayer'}</span>
-                  <select
-                    aria-label={ar ? 'قبل الصلاة بدقايق' : 'Minutes before'}
-                    value={settings.adhan.leadMinutes}
-                    onChange={(event) => void apply({ ...settings, adhan: { ...settings.adhan, leadMinutes: Number(event.target.value) } })}
-                    className="h-9 rounded-lg border border-border bg-background px-2 text-sm tabular-nums"
-                  >
-                    {[0, 5, 10, 15, 20, 30].map((value) => (
-                      <option key={value} value={value}>{value}</option>
-                    ))}
-                  </select>
-                  <span className="text-xs text-muted-foreground">{ar ? 'دقيقة' : 'min'}</span>
-                </div>
+                <p className="mt-3 rounded-xl border border-border/70 bg-background/60 px-3 py-2.5 text-xs leading-6 text-muted-foreground">
+                  {ar
+                    ? `تنبيه ثابت قبل كل صلاة بـ${PRE_PRAYER_LEAD_MINUTES} دقيقة: «اقترب وقت صلاة الفجر» وهكذا لكل صلاة، من غير موسيقى. الصوت البشري لسه قيد الاعتماد، وحاليًا التنبيه بنغمة قصيرة.`
+                    : `A fixed alert ${PRE_PRAYER_LEAD_MINUTES} minutes before every prayer, naming the prayer, with no music. The human voice is still pending approval; for now it uses a short tone.`}
+                </p>
               ) : null}
             </section>
           );
@@ -649,10 +634,10 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
       <section className="rounded-2xl border border-border/70 bg-card/60 p-4">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-sm font-semibold">{ar ? 'اقتباسات دينية كل ساعتين' : 'Religious quotes every 2 hours'}</h2>
-            <p className="text-xs text-muted-foreground">{ar ? 'اقتباس مختلف يحثك على العبادة، من غير تكرار قريب' : 'A varied quote urging worship, without near repeats'}</p>
+            <h2 className="text-sm font-semibold">{ar ? 'رسالة اليوم — كل ساعتين' : 'Daily Message — every 2 hours'}</h2>
+            <p className="text-xs text-muted-foreground">{ar ? 'رسالة دينية محفزة مختلفة تذكّرك بالعبادة، من غير تكرار قريب' : 'A varied motivational faith reminder, without near repeats'}</p>
           </div>
-          <Switch on={settings.quotes.enabled} onChange={(on) => void apply({ ...settings, quotes: { ...settings.quotes, enabled: on } })} label={ar ? 'اقتباسات دينية كل ساعتين' : 'Religious quotes'} />
+          <Switch on={settings.quotes.enabled} onChange={(on) => void apply({ ...settings, quotes: { ...settings.quotes, enabled: on } })} label={ar ? 'رسالة اليوم كل ساعتين' : 'Daily Message every 2 hours'} />
         </div>
         <div className="mt-3 flex items-center justify-between gap-3">
           <p className="text-xs text-muted-foreground">{ar ? 'ساعات الهدوء 11 بالليل – 5 الفجر' : 'Quiet hours 11pm – 5am'}</p>

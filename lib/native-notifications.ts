@@ -20,7 +20,7 @@ import { computePrayerTimes } from '@/lib/prayer';
 import { withTimeout } from '@/lib/native-timeout';
 import { readPlace as sharedPlace, readMethod as sharedMethod, readMadhab as sharedMadhab } from '@/lib/place-store';
 import { canonicalSoundId, channelIdFor, findSound } from '@/lib/notification-sounds';
-import { QUOTE_NOTIFICATIONS } from '@/lib/quote-notifications';
+import { DAILY_MESSAGES } from '@/lib/daily-messages';
 
 export type ChannelKey = 'adhan' | 'azkar' | 'wird' | 'sleep' | 'general';
 
@@ -28,7 +28,7 @@ export const CHANNELS: Record<ChannelKey, { nameAr: string; nameEn: string; desc
   adhan: {
     nameAr: 'أذان الصلاة',
     nameEn: 'Prayer adhan',
-    descriptionAr: 'وقت كل صلاة، وقبلها 15 دقيقة',
+    descriptionAr: 'وقت كل صلاة، وتنبيه ثابت قبلها بـ15 دقيقة',
   },
   azkar: {
     nameAr: 'أذكار الصباح والمساء',
@@ -57,11 +57,34 @@ export function channelId(key: ChannelKey, settings: NativeSettings): string {
   return channelIdFor(key, settings[key].sound);
 }
 
-/** Every channel that must exist, including the before-prayer lead tone. */
+/**
+ * The fixed pre-prayer alert: 15 minutes before every prayer, always on while
+ * adhan alerts are on (no minutes/sound picker any more). One channel per
+ * prayer, because the approved human voice will say that prayer's name
+ * («اقترب وقت صلاة الفجر» …) and Android freezes a channel's sound at
+ * creation. Until that voice is approved the channels carry the existing
+ * short bell tone (no music); dropping the voice in means adding
+ * res/raw/pre_prayer_<prayer>.mp3, pointing the raw name at it in
+ * NotificationChannels.java, and bumping these ids to -v2 so Android creates
+ * fresh channels with the voice instead of resurrecting the bell ones.
+ * Keep in sync with NotificationChannels.java.
+ */
+export const PRE_PRAYER_LEAD_MINUTES = 15;
+export const PRE_PRAYER_CHANNELS: Record<string, { id: string; nameAr: string }> = {
+  fajr: { id: 'adhan-lead-fajr-v1', nameAr: 'تنبيه قبل صلاة الفجر' },
+  dhuhr: { id: 'adhan-lead-dhuhr-v1', nameAr: 'تنبيه قبل صلاة الظهر' },
+  asr: { id: 'adhan-lead-asr-v1', nameAr: 'تنبيه قبل صلاة العصر' },
+  maghrib: { id: 'adhan-lead-maghrib-v1', nameAr: 'تنبيه قبل صلاة المغرب' },
+  isha: { id: 'adhan-lead-isha-v1', nameAr: 'تنبيه قبل صلاة العشاء' },
+};
+
+/** Every channel that must exist, including the five pre-prayer channels. */
 export function expectedChannelIds(settings: NativeSettings): Record<string, string> {
   return {
     adhan: channelId('adhan', settings),
-    'adhan-lead': channelIdFor('adhan-lead', settings.adhan.leadSound),
+    ...Object.fromEntries(
+      Object.entries(PRE_PRAYER_CHANNELS).map(([key, channel]) => [`adhan-lead-${key}`, channel.id]),
+    ),
     azkar: channelId('azkar', settings),
     wird: channelId('wird', settings),
     sleep: channelId('sleep', settings),
@@ -70,16 +93,17 @@ export function expectedChannelIds(settings: NativeSettings): Record<string, str
 }
 
 export type NativeSettings = {
-  adhan: { enabled: boolean; leadMinutes: number; sound: string; leadSound: string };
+  adhan: { enabled: boolean; sound: string };
   azkar: { enabled: boolean; morning: string; evening: string; sound: string };
   wird: { enabled: boolean; time: string; sound: string };
   sleep: { enabled: boolean; time: string; sound: string };
   general: { enabled: boolean; time: string; sound: string };
+  /** رسالة اليوم every 2 hours. Key name kept so stored settings survive the rename. */
   quotes: { enabled: boolean; quietHours: boolean };
 };
 
 export const DEFAULT_SETTINGS: NativeSettings = {
-  adhan: { enabled: true, leadMinutes: 15, sound: 'adam', leadSound: 'bell' },
+  adhan: { enabled: true, sound: 'adam' },
   azkar: { enabled: false, morning: '06:30', evening: '18:30', sound: 'bell' },
   wird: { enabled: false, time: '20:00', sound: 'gong' },
   sleep: { enabled: false, time: '22:30', sound: 'koshi' },
@@ -95,7 +119,9 @@ export const DEFAULT_SETTINGS: NativeSettings = {
 export function normalizeSettings(raw: unknown): NativeSettings {
   const stored = (raw ?? {}) as Partial<NativeSettings>;
   const merged: NativeSettings = {
-    adhan: { ...DEFAULT_SETTINGS.adhan, ...stored.adhan },
+    // Explicit fields: stored leadMinutes/leadSound from older builds are dropped,
+    // the pre-prayer alert is fixed at 15 minutes now.
+    adhan: { enabled: stored.adhan?.enabled ?? DEFAULT_SETTINGS.adhan.enabled, sound: stored.adhan?.sound ?? DEFAULT_SETTINGS.adhan.sound },
     azkar: { ...DEFAULT_SETTINGS.azkar, ...stored.azkar },
     wird: { ...DEFAULT_SETTINGS.wird, ...stored.wird },
     sleep: { ...DEFAULT_SETTINGS.sleep, ...stored.sleep },
@@ -105,7 +131,6 @@ export function normalizeSettings(raw: unknown): NativeSettings {
   // Canonicalise stored sound ids (legacy spoken tones, unknown ids) so the
   // picker, the scheduled channel and the diagnostics all name the same id.
   merged.adhan.sound = canonicalSoundId('adhan', merged.adhan.sound);
-  merged.adhan.leadSound = canonicalSoundId('general', merged.adhan.leadSound);
   for (const key of ['azkar', 'wird', 'sleep', 'general'] as const) {
     merged[key].sound = canonicalSoundId(key, merged[key].sound);
   }
@@ -278,7 +303,12 @@ function readMethod(): string {
 
 const CHANNEL_SPECS: Record<string, { nameAr: string; descriptionAr: string; importance: 4 | 5 }> = {
   adhan: { nameAr: CHANNELS.adhan.nameAr, descriptionAr: CHANNELS.adhan.descriptionAr, importance: 5 },
-  'adhan-lead': { nameAr: 'تنبيه قبل الصلاة', descriptionAr: 'قبل الصلاة بدقايق', importance: 4 },
+  ...Object.fromEntries(
+    Object.entries(PRE_PRAYER_CHANNELS).map(([key, channel]) => [
+      `adhan-lead-${key}`,
+      { nameAr: channel.nameAr, descriptionAr: 'قبل الصلاة بـ15 دقيقة', importance: 4 as const },
+    ]),
+  ),
   azkar: { nameAr: CHANNELS.azkar.nameAr, descriptionAr: CHANNELS.azkar.descriptionAr, importance: 4 },
   wird: { nameAr: CHANNELS.wird.nameAr, descriptionAr: CHANNELS.wird.descriptionAr, importance: 4 },
   sleep: { nameAr: CHANNELS.sleep.nameAr, descriptionAr: CHANNELS.sleep.descriptionAr, importance: 4 },
@@ -288,9 +318,14 @@ const CHANNEL_SPECS: Record<string, { nameAr: string; descriptionAr: string; imp
 /** Creates one channel with its own sound and importance (plugin fallback). */
 async function createOne(key: string, soundId: string): Promise<void> {
   const spec = CHANNEL_SPECS[key];
-  const sound = findSound(key === 'adhan' ? 'adhan' : 'general', soundId);
+  const leadPrayer = key.startsWith('adhan-lead-') ? key.slice('adhan-lead-'.length) : null;
+  // Interim pre-prayer sound is the short bell (raw 'azkar', no music) until
+  // the approved human voice drops in — see PRE_PRAYER_CHANNELS.
+  const sound = leadPrayer
+    ? { id: 'bell', raw: 'azkar' }
+    : findSound(key === 'adhan' ? 'adhan' : 'general', soundId);
   const settings = {
-    id: channelIdFor(key, sound.id),
+    id: leadPrayer ? PRE_PRAYER_CHANNELS[leadPrayer].id : channelIdFor(key, sound.id),
     name: spec.nameAr,
     description: spec.descriptionAr,
     importance: spec.importance,
@@ -322,7 +357,7 @@ export function channelError(): string | null {
 }
 
 function soundFor(key: string, settings: NativeSettings): string {
-  return key === 'adhan-lead' ? settings.adhan.leadSound : settings[key as ChannelKey].sound;
+  return key.startsWith('adhan-lead-') ? 'bell' : settings[key as ChannelKey].sound;
 }
 
 /**
@@ -338,7 +373,6 @@ export async function ensureChannels(settings: NativeSettings = DEFAULT_SETTINGS
   const expected = expectedChannelIds(settings);
   const choices: Record<string, string> = {
     adhan: canonicalSoundId('adhan', settings.adhan.sound),
-    'adhan-lead': canonicalSoundId('general', settings.adhan.leadSound),
     azkar: canonicalSoundId('azkar', settings.azkar.sound),
     wird: canonicalSoundId('wird', settings.wird.sound),
     sleep: canonicalSoundId('sleep', settings.sleep.sound),
@@ -383,7 +417,7 @@ export async function ensureChannels(settings: NativeSettings = DEFAULT_SETTINGS
 }
 
 /**
- * Deletes and recreates every channel (all six, lead included). Android
+ * Deletes and recreates every channel (all of them, pre-prayer included). Android
  * resurrects a deleted id with its old settings, so this repairs missing
  * channels; a user-lowered importance must be raised in system settings.
  */
@@ -460,14 +494,18 @@ export async function scheduleAll(settings: NativeSettings): Promise<number> {
         const time = entry.time.getTime();
         const base = 1000 + day * 100 + PRAYERS.findIndex((item) => item.key === prayer.key) * 2;
 
-        if (settings.adhan.leadMinutes > 0 && time - settings.adhan.leadMinutes * 60_000 > now) {
+        // Fixed: 15 minutes before every prayer, on that prayer's own
+        // channel (the approved voice will name the prayer). Default on with
+        // the adhan toggle; there is no separate minutes/sound setting.
+        if (time - PRE_PRAYER_LEAD_MINUTES * 60_000 > now) {
           items.push({
             id: base + 1,
-            title: `باقي ${settings.adhan.leadMinutes} دقيقة على صلاة ${prayer.name}`,
-            body: 'استعد، حي على الصلاة.',
-            channelId: channelIdFor('adhan-lead', findSound('general', settings.adhan.leadSound).id),
-            schedule: { at: new Date(time - settings.adhan.leadMinutes * 60_000), allowWhileIdle: true },
+            title: `اقترب وقت صلاة ${prayer.name}`,
+            body: `باقي ${PRE_PRAYER_LEAD_MINUTES} دقيقة على صلاة ${prayer.name} — استعد للوضوء والصلاة.`,
+            channelId: PRE_PRAYER_CHANNELS[prayer.key].id,
+            schedule: { at: new Date(time - PRE_PRAYER_LEAD_MINUTES * 60_000), allowWhileIdle: true },
             smallIcon: 'ic_stat_naja',
+            extra: { route: '/prayer-times' },
           });
         }
         if (time > now) {
@@ -536,7 +574,7 @@ export async function scheduleAll(settings: NativeSettings): Promise<number> {
     });
   }
 
-  if (settings.quotes.enabled && QUOTE_NOTIFICATIONS.length) {
+  if (settings.quotes.enabled && DAILY_MESSAGES.length) {
     // Every two hours, next seven days, deterministic rotation (no repeats
     // until the whole list cycles). Quiet hours 23:00-05:00 are skipped
     // unless the user turned that protection off.
@@ -549,12 +587,12 @@ export async function scheduleAll(settings: NativeSettings): Promise<number> {
         when.setDate(when.getDate() + day);
         when.setHours(hour, 0, 0, 0);
         if (when.getTime() <= now) continue;
-        const index = ((startDay + day) * 9 + slot) % QUOTE_NOTIFICATIONS.length;
+        const index = ((startDay + day) * 9 + slot) % DAILY_MESSAGES.length;
         slot += 1;
         items.push({
           id: 2100 + day * 12 + hour / 2,
-          title: 'اقتباس ديني — نَجا',
-          body: QUOTE_NOTIFICATIONS[index],
+          title: 'رسالة اليوم — نَجا',
+          body: DAILY_MESSAGES[index],
           channelId: channelId('general', settings),
           schedule: { at: when, allowWhileIdle: true },
           smallIcon: 'ic_stat_naja',

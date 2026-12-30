@@ -21,16 +21,8 @@ function Inner({ page, ayah, pages }: { page: number; ayah: number; pages?: numb
     const targetPage = target !== null && pages && target >= 1 && target <= pages.length
       ? pages[target - 1]
       : null;
-    if (view !== 'scroll') {
-      router.replace(`/quran/page/${targetPage ?? page}#ayah-${targetPage ? target : ayah}`);
-      return;
-    }
-    if (target !== null) {
-      // Native fragment scrolling can fire before the text has laid out.
-      requestAnimationFrame(() => {
-        document.getElementById(`ayah-${target}`)?.scrollIntoView({ block: 'center' });
-      });
-    }
+    void view;
+    router.replace(`/quran/page/${targetPage ?? page}#ayah-${targetPage ? target : ayah}`);
   }, [view, page, ayah, pages, router]);
   return null;
 }
