@@ -23,6 +23,11 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.ActivityCallback;
+import androidx.activity.result.ActivityResult;
+import android.app.Activity;
+import android.media.Ringtone;
+import android.media.RingtoneManager;
 
 /**
  * The few system states the prayer alerts depend on and the web layer cannot
@@ -154,6 +159,52 @@ public class NajaSystemPlugin extends Plugin implements SensorEventListener {
         for (String id : NotificationChannels.expectedIds(getContext())) expected.put(id);
         result.put("expected", expected);
         call.resolve(result);
+    }
+
+    /** Opens Android's notification-sound picker for one reminder category. */
+    @PluginMethod
+    public void pickDeviceSound(PluginCall call) {
+        String category = call.getString("category", "general");
+        call.getData().put("category", category);
+        Intent intent = new Intent(RingtoneManager.ACTION_RINGTONE_PICKER);
+        intent.putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_NOTIFICATION);
+        intent.putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "اختر صوت الإشعار");
+        intent.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true);
+        intent.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false);
+        String existing = NotificationChannels.deviceUri(getContext(), category);
+        if (existing != null) {
+            intent.putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(existing));
+        }
+        startActivityForResult(call, intent, "deviceSoundResult");
+    }
+
+    @ActivityCallback
+    public void deviceSoundResult(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null) {
+            call.reject("cancelled");
+            return;
+        }
+        Uri uri = result.getData().getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI);
+        if (uri == null) {
+            call.reject("cancelled");
+            return;
+        }
+        String category = call.getData().optString("category", "general");
+        String title = "صوت من الجهاز";
+        try {
+            Ringtone ringtone = RingtoneManager.getRingtone(getContext(), uri);
+            if (ringtone != null && ringtone.getTitle(getContext()) != null) {
+                title = ringtone.getTitle(getContext());
+            }
+        } catch (Exception ignored) {}
+        String channelId = NotificationChannels.saveDeviceSound(
+                getContext(), category, uri.toString(), title);
+        JSObject out = new JSObject();
+        out.put("channelId", channelId);
+        out.put("title", title);
+        out.put("uri", uri.toString());
+        call.resolve(out);
     }
 
     /** Posts a test notification immediately on the named channel. */

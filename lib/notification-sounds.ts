@@ -27,23 +27,16 @@ export const ADHAN_SOUNDS: SoundOption[] = [
   { id: 'jazi', nameAr: 'أذان الشيخ محمد جازي عبدالله', nameEn: 'Mohamed Jazi Abdullah adhan', raw: 'adhan_jazi', preview: '/audio/adhan-jazi.mp3' },
   { id: 'aaqib', nameAr: 'أذان عاقب عزيز', nameEn: 'Aaqib Azeez adhan', raw: 'adhan_aaqib', preview: '/audio/adhan-aaqib.mp3' },
   { id: 'bell', nameAr: 'نغمة قصيرة بس', nameEn: 'Short tone only', raw: 'azkar', preview: '/audio/tone-bell.mp3' },
+  { id: 'device', nameAr: 'اختر صوت من الجهاز', nameEn: 'Choose a sound from device', raw: null, preview: null },
   { id: 'silent', nameAr: 'صامت (اهتزاز بس)', nameEn: 'Silent (vibration only)', raw: null, preview: null },
 ];
 
 export const TONE_SOUNDS: SoundOption[] = [
+  { id: 'bell', nameAr: 'جرس قصير', nameEn: 'Short bell', raw: 'azkar', preview: '/audio/tone-bell.mp3' },
   { id: 'tone-subhanallah', nameAr: 'سبحان الله', nameEn: 'Subhan Allah', raw: 'tone_subhanallah', preview: '/audio/tone-subhanallah.mp3' },
   { id: 'tone-takbir', nameAr: 'تكبير (الله أكبر)', nameEn: 'Takbir (Allahu Akbar)', raw: 'tone_takbir', preview: '/audio/tone-takbir.mp3' },
-  { id: 'melody-dawn', nameAr: 'لحن الفجر', nameEn: 'Dawn melody', raw: 'melody_dawn', preview: '/audio/melody-dawn.mp3' },
-  { id: 'melody-breeze', nameAr: 'نسيم الصباح', nameEn: 'Morning breeze', raw: 'melody_breeze', preview: '/audio/melody-breeze.mp3' },
-  { id: 'melody-hijaz', nameAr: 'مقام الحجاز', nameEn: 'Hijaz maqam', raw: 'melody_hijaz', preview: '/audio/melody-hijaz.mp3' },
-  { id: 'melody-oud', nameAr: 'عود هادئ', nameEn: 'Calm oud', raw: 'melody_oud', preview: '/audio/melody-oud.mp3' },
-  { id: 'melody-piano', nameAr: 'بيانو خفيف', nameEn: 'Light piano', raw: 'melody_piano', preview: '/audio/melody-piano.mp3' },
-  { id: 'melody-evening', nameAr: 'نغمة المساء', nameEn: 'Evening tone', raw: 'melody_evening', preview: '/audio/melody-evening.mp3' },
-  { id: 'bell', nameAr: 'جرس', nameEn: 'Bell', raw: 'azkar', preview: '/audio/tone-bell.mp3' },
-  { id: 'gong', nameAr: 'جونج', nameEn: 'Gong', raw: 'wird', preview: '/audio/tone-gong.mp3' },
-  { id: 'koshi', nameAr: 'ناقوس هوائي هادئ', nameEn: 'Calm wind chime', raw: 'sleep', preview: '/audio/tone-koshi.mp3' },
-  { id: 'tuning', nameAr: 'دياپازون', nameEn: 'Tuning fork', raw: 'general', preview: '/audio/tone-tuning.mp3' },
   { id: 'system', nameAr: 'نغمة الجهاز الافتراضية', nameEn: 'Device default tone', raw: null, preview: null },
+  { id: 'device', nameAr: 'اختر صوت من الجهاز', nameEn: 'Choose a sound from device', raw: null, preview: null },
   { id: 'silent', nameAr: 'صامت (اهتزاز بس)', nameEn: 'Silent (vibration only)', raw: null, preview: null },
 ];
 
@@ -52,8 +45,9 @@ export function soundOptionsFor(key: string): SoundOption[] {
 }
 
 const LEGACY_SPOKEN: Record<string, string> = {
-  subhanallah: 'tone-subhanallah', 'melody-subhanallah': 'tone-subhanallah', alhamdulillah: 'melody-breeze',
-  allahuakbar: 'tone-takbir', astaghfirullah: 'melody-oud', salawat: 'melody-evening',
+  subhanallah: 'tone-subhanallah', 'melody-subhanallah': 'tone-subhanallah', alhamdulillah: 'bell',
+  allahuakbar: 'tone-takbir', astaghfirullah: 'bell', salawat: 'bell',
+  gong: 'bell', koshi: 'bell', tuning: 'bell', 'melody-dawn': 'bell', 'melody-hijaz': 'bell', 'melody-oud': 'bell', 'melody-piano': 'bell', 'melody-evening': 'bell', 'melody-breeze': 'bell',
 };
 export function findSound(key: string, id: string | undefined): SoundOption {
   const options = soundOptionsFor(key);

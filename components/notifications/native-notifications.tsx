@@ -22,7 +22,7 @@ import {
   recreateChannels,
   channelError,
   PRE_PRAYER_CHANNELS,
-  PRE_PRAYER_LEAD_MINUTES,
+  pickDeviceSound,
   type ChannelKey,
   type NativeSettings,
   type SystemStatus,
@@ -85,13 +85,17 @@ function SoundPicker({
   options,
   value,
   ar,
+  deviceTitle,
   onPick,
+  onPickDevice,
 }: {
   label: string;
   options: SoundOption[];
   value: string;
   ar: boolean;
+  deviceTitle?: string;
   onPick: (id: string) => void;
+  onPickDevice: () => void;
 }) {
   const audio = React.useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = React.useState<string | null>(null);
@@ -118,11 +122,11 @@ function SoundPicker({
             <li key={option.id} className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => onPick(option.id)}
+                onClick={() => (option.id === 'device' ? onPickDevice() : onPick(option.id))}
                 aria-pressed={selected}
                 className={`flex h-10 flex-1 items-center justify-between rounded-xl border px-3 text-sm ${selected ? 'border-primary bg-primary/10 font-semibold' : 'border-border'}`}
               >
-                <span>{ar ? option.nameAr : option.nameEn}</span>
+                <span>{option.id === 'device' && selected && deviceTitle ? `${ar ? 'صوت الجهاز' : 'Device sound'}: ${deviceTitle}` : ar ? option.nameAr : option.nameEn}</span>
                 {selected ? <Check className="size-4 text-primary" aria-hidden /> : null}
               </button>
               {option.preview ? (
@@ -505,7 +509,7 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
               `permission: ${permission}`,
               `exactAlarms: ${status?.exactAlarms ?? '?'} needsRequest: ${status?.needsExactRequest ?? '?'}`,
               `battery: state=${batteryState} unrestricted=${status?.batteryUnrestricted ?? '?'} standbyBucket=${status?.standbyBucket ?? '?'} sdk: ${status?.sdk ?? '?'} device: ${status?.manufacturer ?? '?'} ${status?.model ?? ''}`,
-              `sounds: adhan=${settings.adhan.sound} lead=fixed-${PRE_PRAYER_LEAD_MINUTES}min azkar=${settings.azkar.sound} wird=${settings.wird.sound} sleep=${settings.sleep.sound} general=${settings.general.sound}`,
+              `sounds: adhan=${settings.adhan.sound} lead=${settings.adhan.leadMinutes}min azkar=${settings.azkar.sound} wird=${settings.wird.sound} sleep=${settings.sleep.sound} general=${settings.general.sound}`,
               ...(channels
                 ? Object.entries(expectedChannelIds(settings)).map(
                     ([key, id]) =>
@@ -592,14 +596,41 @@ export function NativeNotifications({ locale }: { locale: 'ar' | 'en' }) {
                 options={row.key === 'adhan' ? ADHAN_SOUNDS : TONE_SOUNDS}
                 value={settings[row.key].sound}
                 ar={ar}
+                deviceTitle={settings[row.key].deviceTitle}
                 onPick={(id) => void apply({ ...settings, [row.key]: { ...settings[row.key], sound: id } } as NativeSettings)}
+                onPickDevice={async () => {
+                  try {
+                    const picked = await pickDeviceSound(row.key);
+                    await apply({
+                      ...settings,
+                      [row.key]: { ...settings[row.key], sound: 'device', deviceChannelId: picked.channelId, deviceTitle: picked.title },
+                    } as NativeSettings);
+                  } catch {
+                    /* picker cancelled or unavailable outside the app */
+                  }
+                }}
               />
               {row.key === 'adhan' ? (
-                <p className="mt-3 rounded-xl border border-border/70 bg-background/60 px-3 py-2.5 text-xs leading-6 text-muted-foreground">
-                  {ar
-                    ? `تنبيه ثابت قبل كل صلاة بـ${PRE_PRAYER_LEAD_MINUTES} دقيقة: «اقترب وقت صلاة الفجر» وهكذا لكل صلاة، من غير موسيقى. الصوت البشري لسه قيد الاعتماد، وحاليًا التنبيه بنغمة قصيرة.`
-                    : `A fixed alert ${PRE_PRAYER_LEAD_MINUTES} minutes before every prayer, naming the prayer, with no music. The human voice is still pending approval; for now it uses a short tone.`}
-                </p>
+                <div className="mt-3 rounded-xl border border-border/70 bg-background/60 px-3 py-2.5">
+                  <p className="text-xs leading-6 text-muted-foreground">
+                    {ar
+                      ? 'تنبيه بصوت بشري قبل كل صلاة: «اقترب وقت صلاة الفجر» وهكذا لكل صلاة. اختر قبلها بكام دقيقة:'
+                      : 'A human-voice alert before every prayer, naming the prayer. Choose how many minutes before:'}
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {[0, 5, 10, 15, 20, 30, 45, 60].map((minutes) => (
+                      <button
+                        key={minutes}
+                        type="button"
+                        aria-pressed={settings.adhan.leadMinutes === minutes}
+                        onClick={() => void apply({ ...settings, adhan: { ...settings.adhan, leadMinutes: minutes } })}
+                        className={`h-9 rounded-xl border px-3 text-sm ${settings.adhan.leadMinutes === minutes ? 'border-primary bg-primary/10 font-semibold' : 'border-border'}`}
+                      >
+                        {minutes === 0 ? (ar ? 'إيقاف' : 'Off') : ar ? `${minutes} دقيقة` : `${minutes} min`}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               ) : null}
             </section>
           );

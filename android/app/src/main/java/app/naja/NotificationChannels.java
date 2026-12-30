@@ -43,29 +43,22 @@ public final class NotificationChannels {
     private static final String[][] CATEGORIES = {
         {"adhan", "أذان الصلاة", "وقت كل صلاة", "5", "adam"},
         {"azkar", "أذكار الصباح والمساء", "نغمة قصيرة", "4", "bell"},
-        {"wird", "الورد اليومي", "نغمة قصيرة", "4", "gong"},
-        {"sleep", "قبل النوم", "نغمة قصيرة هادئة", "4", "koshi"},
-        {"general", "تذكيرات تانية", "نغمة قصيرة", "4", "tuning"},
+        {"wird", "الورد اليومي", "نغمة قصيرة", "4", "bell"},
+        {"sleep", "قبل النوم", "نغمة قصيرة هادئة", "4", "bell"},
+        {"general", "تذكيرات تانية", "نغمة قصيرة", "4", "bell"},
     };
 
     /**
-     * Fixed pre-prayer alert channels, one per prayer: {channel id, name,
-     * res/raw sound}. The alert fires 15 minutes before every prayer and the
-     * approved human voice will name that prayer («اقترب وقت صلاة الفجر» …),
-     * so each prayer needs its own channel — Android freezes a channel's
-     * sound at creation. Until that voice is approved the sound is the
-     * existing short bell ("azkar", no music; no TTS). Dropping the voice in:
-     * add res/raw/pre_prayer_<prayer>.mp3, change the raw name below to
-     * pre_prayer_<prayer>, and bump every id from -v1 to -v2 here AND in
-     * lib/native-notifications.ts (PRE_PRAYER_CHANNELS), or existing installs
-     * keep the bell channels Android already created.
+     * Pre-prayer channels, one per prayer, carrying the approved real human
+     * voice («اقترب وقت صلاة الفجر» …). v2 ids: v1 carried the interim bell
+     * and Android freezes a channel's sound at creation.
      */
     private static final String[][] PRE_PRAYER = {
-        {"adhan-lead-fajr-v1", "تنبيه قبل صلاة الفجر", "azkar"},
-        {"adhan-lead-dhuhr-v1", "تنبيه قبل صلاة الظهر", "azkar"},
-        {"adhan-lead-asr-v1", "تنبيه قبل صلاة العصر", "azkar"},
-        {"adhan-lead-maghrib-v1", "تنبيه قبل صلاة المغرب", "azkar"},
-        {"adhan-lead-isha-v1", "تنبيه قبل صلاة العشاء", "azkar"},
+        {"adhan-lead-fajr-v2", "تنبيه قبل صلاة الفجر", "pre_prayer_fajr"},
+        {"adhan-lead-dhuhr-v2", "تنبيه قبل صلاة الظهر", "pre_prayer_dhuhr"},
+        {"adhan-lead-asr-v2", "تنبيه قبل صلاة العصر", "pre_prayer_asr"},
+        {"adhan-lead-maghrib-v2", "تنبيه قبل صلاة المغرب", "pre_prayer_maghrib"},
+        {"adhan-lead-isha-v2", "تنبيه قبل صلاة العشاء", "pre_prayer_isha"},
     };
 
     /** sound id -> res/raw name; "" means no bundled file (silent/system). */
@@ -80,21 +73,39 @@ public final class NotificationChannels {
         SOUNDS.put("tone-subhanallah", "tone_subhanallah");
         SOUNDS.put("tone-takbir", "tone_takbir");
         SOUNDS.put("bell", "azkar");
-        SOUNDS.put("gong", "wird");
-        SOUNDS.put("koshi", "sleep");
-        SOUNDS.put("tuning", "general");
-        SOUNDS.put("melody-dawn", "melody_dawn");
-        SOUNDS.put("melody-breeze", "melody_breeze");
-        SOUNDS.put("melody-hijaz", "melody_hijaz");
-        SOUNDS.put("melody-oud", "melody_oud");
-        SOUNDS.put("melody-piano", "melody_piano");
-        SOUNDS.put("melody-evening", "melody_evening");
         SOUNDS.put("system", "");
+        SOUNDS.put("device", "");
         SOUNDS.put("silent", "");
     }
 
     public static String channelId(String category, String sound) {
         return category + "-" + canonical(sound) + "-v2";
+    }
+
+    /** Channel for a user-picked device sound; version bumps on every pick. */
+    public static String deviceChannelId(Context context, String category) {
+        int version = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getInt("device_version_" + category, 1);
+        return category + "-device-v" + version;
+    }
+
+    public static String deviceUri(Context context, String category) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString("device_uri_" + category, null);
+    }
+
+    /** Saves a picked device sound, bumps its channel version, creates it. */
+    public static String saveDeviceSound(Context context, String category, String uri, String title) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        int version = prefs.getInt("device_version_" + category, 0) + 1;
+        prefs.edit()
+                .putString(category, "device")
+                .putString("device_uri_" + category, uri)
+                .putString("device_title_" + category, title)
+                .putInt("device_version_" + category, version)
+                .apply();
+        createAll(context);
+        return deviceChannelId(context, category);
     }
 
     /** Legacy spoken-tone ids map to the current catalog, as in the web layer. */
@@ -103,10 +114,13 @@ public final class NotificationChannels {
         switch (sound) {
             case "subhanallah":
             case "melody-subhanallah": return "tone-subhanallah";
-            case "alhamdulillah": return "melody-breeze";
+            case "alhamdulillah":
+            case "gong": case "koshi": case "tuning":
+            case "melody-dawn": case "melody-breeze": case "melody-hijaz":
+            case "melody-oud": case "melody-piano": case "melody-evening": return "bell";
             case "allahuakbar": return "tone-takbir";
-            case "astaghfirullah": return "melody-oud";
-            case "salawat": return "melody-evening";
+            case "astaghfirullah": return "bell";
+            case "salawat": return "bell";
             default: return sound;
         }
     }
@@ -143,7 +157,10 @@ public final class NotificationChannels {
     /** The channel id each category currently schedules onto, pre-prayer included. */
     public static List<String> expectedIds(Context context) {
         List<String> ids = new ArrayList<>();
-        for (String[] spec : CATEGORIES) ids.add(channelId(spec[0], choice(context, spec[0])));
+        for (String[] spec : CATEGORIES) {
+            String sound = choice(context, spec[0]);
+            ids.add("device".equals(sound) ? deviceChannelId(context, spec[0]) : channelId(spec[0], sound));
+        }
         for (String[] spec : PRE_PRAYER) ids.add(spec[0]);
         return ids;
     }
@@ -152,6 +169,12 @@ public final class NotificationChannels {
     private static boolean createOne(Context context, NotificationManager manager, String id,
                                      String name, String description, int importance,
                                      String raw, boolean silent, boolean systemDefault) {
+        return createOne(context, manager, id, name, description, importance, raw, silent, systemDefault, null);
+    }
+
+    private static boolean createOne(Context context, NotificationManager manager, String id,
+                                     String name, String description, int importance,
+                                     String raw, boolean silent, boolean systemDefault, String customUri) {
         try {
             if (manager.getNotificationChannel(id) == null) {
                 NotificationChannel channel = new NotificationChannel(id, name, importance);
@@ -162,7 +185,9 @@ public final class NotificationChannels {
                         .setUsage(AudioAttributes.USAGE_NOTIFICATION)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                         .build();
-                if (silent) {
+                if (customUri != null && !customUri.isEmpty()) {
+                    channel.setSound(Uri.parse(customUri), attributes);
+                } else if (silent) {
                     channel.setSound(null, attributes);
                 } else if (systemDefault || raw == null || raw.isEmpty()) {
                     channel.setSound(
@@ -203,16 +228,18 @@ public final class NotificationChannels {
         if (manager == null) return present;
         for (String[] spec : CATEGORIES) {
             String sound = choice(context, spec[0]);
-            String id = channelId(spec[0], sound);
+            boolean device = "device".equals(sound);
+            String id = device ? deviceChannelId(context, spec[0]) : channelId(spec[0], sound);
             if (createOne(context, manager, id, spec[1], spec[2],
                     Integer.parseInt(spec[3]), SOUNDS.get(sound),
-                    "silent".equals(sound), "system".equals(sound))) {
+                    "silent".equals(sound), "system".equals(sound),
+                    device ? deviceUri(context, spec[0]) : null)) {
                 present.add(id);
             }
         }
         for (String[] spec : PRE_PRAYER) {
             if (createOne(context, manager, spec[0], spec[1],
-                    "قبل الصلاة بـ15 دقيقة", 4, spec[2], false, false)) {
+                    "صوت بشري: اقترب وقت الصلاة", 4, spec[2], false, false)) {
                 present.add(spec[0]);
             }
         }
