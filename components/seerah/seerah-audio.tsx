@@ -14,6 +14,7 @@ export function SeerahAudio() {
   const [playing, setPlaying] = React.useState<number | null>(null);
   const [saved, setSaved] = React.useState<Record<number, boolean>>({});
   const [busy, setBusy] = React.useState<number | null>(null);
+  const [progress, setProgress] = React.useState<number | null>(null);
   const [error, setError] = React.useState('');
 
   const fileName = (i: number) => `seerah-${i + 1}.m4a`;
@@ -67,20 +68,46 @@ export function SeerahAudio() {
   };
 
   const download = async (i: number) => {
-    setBusy(i); setError('');
+    setBusy(i); setError(''); setProgress(0);
     try {
       if (isNative()) {
-        const { Filesystem, Directory } = await import('@capacitor/filesystem');
-        await Filesystem.downloadFile({ url: SEERAH_EPISODES[i].url, path: `seerah/${fileName(i)}`, directory: Directory.Data, recursive: true });
+        // Native HTTP download with Range resume + progress. The episode
+        // host sends no CORS headers, so a WebView fetch always fails even
+        // on a perfect connection — that was the old 'weak net' error.
+        const { registerPlugin } = await import('@capacitor/core');
+        type Downloader = {
+          downloadAudio: (o: { url: string; path: string; expectedBytes: number }) => Promise<{ bytes: number }>;
+          addListener: (event: 'downloadProgress', cb: (d: { path: string; received: number; total: number }) => void) => Promise<{ remove: () => Promise<void> }>;
+        };
+        const plugin = registerPlugin<Downloader>('NajaSystem');
+        const path = `seerah/${fileName(i)}`;
+        const handle = await plugin.addListener('downloadProgress', (d) => {
+          if (d.path === path && d.total > 0) setProgress(Math.min(100, Math.round((d.received / d.total) * 100)));
+        }).catch(() => null);
+        try {
+          await plugin.downloadAudio({ url: SEERAH_EPISODES[i].url, path, expectedBytes: SEERAH_EPISODES[i].bytes });
+        } finally { await handle?.remove().catch(() => undefined); }
       } else {
-        const response = await fetch(SEERAH_EPISODES[i].url);
-        if (!response.ok) throw new Error('download failed');
+        // Web: same-origin proxy (host has no CORS), streamed with progress.
+        const response = await fetch(`/api/seerah-download?i=${i}`);
+        if (!response.ok || !response.body) throw new Error('download failed');
+        const total = SEERAH_EPISODES[i].bytes;
+        const reader = response.body.getReader();
+        const chunks: Uint8Array[] = [];
+        let received = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value); received += value.length;
+          if (total > 0) setProgress(Math.min(100, Math.round((received / total) * 100)));
+        }
+        if (received !== total) throw new Error('incomplete download');
         const cache = await caches.open(CACHE);
-        await cache.put(SEERAH_EPISODES[i].url, response);
+        await cache.put(SEERAH_EPISODES[i].url, new Response(new Blob(chunks as BlobPart[], { type: 'audio/mp4' })));
       }
       setSaved((s) => ({ ...s, [i]: true }));
-    } catch { setError('التنزيل ما كملش — جرّب تاني على نت ثابت.'); }
-    setBusy(null);
+    } catch { setError('التنزيل ما كملش — دوس تنزيل تاني وهيكمل من مكان ما وقف.'); }
+    setBusy(null); setProgress(null);
   };
 
   const remove = async (i: number) => {
@@ -120,7 +147,7 @@ export function SeerahAudio() {
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">{i + 1}. {episode.title}</p>
               <p className="numerals-ltr text-caption text-muted-foreground">
-                {episode.duration} · {Math.round(episode.bytes / 1048576)}MB{saved[i] ? ' · محفوظة أوفلاين ✓' : ''}
+                {episode.duration} · {Math.round(episode.bytes / 1048576)}MB{saved[i] ? ' · محفوظة أوفلاين ✓' : ''}{busy === i && progress !== null ? ` · بيتنزّل ${progress}%` : ''}
               </p>
             </div>
             {saved[i] ? (

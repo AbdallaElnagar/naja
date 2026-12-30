@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronLeft } from 'lucide-react';
 import { basmalaText, getPage, surahIndex } from '@/lib/quran';
@@ -55,9 +54,12 @@ export default async function MushafPageRoute({ params }: { params: Promise<Para
             {' • '}{ar ? 'جزء' : 'Juz'} {formatNumber(page.juz, locale)}
           </span>
         </p>
-        <Link href="/quran" aria-label={ar ? 'رجوع لفهرس القرآن' : 'Back to Quran index'} className="mushaf-screen__back">
+        {/* Plain anchor, not client routing: in the bundled app a soft
+            navigation out of the mushaf could silently do nothing, so the
+            exit is a full navigation to the Quran index. */}
+        <a href="/quran/" aria-label={ar ? 'رجوع لفهرس القرآن' : 'Back to Quran index'} className="mushaf-screen__back relative z-20">
           <ChevronLeft className="size-6" aria-hidden />
-        </Link>
+        </a>
       </header>
 
       <MushafTaps

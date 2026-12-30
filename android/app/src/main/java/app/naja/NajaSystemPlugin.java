@@ -493,5 +493,92 @@ public class NajaSystemPlugin extends Plugin implements SensorEventListener {
         call.resolve(result);
     }
 
+    /**
+     * Robust episode download: native HTTP (no WebView CORS), Range resume
+     * from a .part file, retries, progress events, size verification.
+     * Saves under filesDir/<path> — the same place Capacitor Filesystem
+     * Directory.Data reads from.
+     */
+    @PluginMethod
+    public void downloadAudio(PluginCall call) {
+        String url = call.getString("url", "");
+        String path = call.getString("path", "");
+        long expected = call.getLong("expectedBytes", 0L);
+        if (!url.startsWith("https://") || path.isEmpty() || path.contains("..")) {
+            call.reject("bad download request");
+            return;
+        }
+        new Thread(() -> {
+            java.io.File dest = new java.io.File(getContext().getFilesDir(), path);
+            java.io.File part = new java.io.File(dest.getParentFile(), dest.getName() + ".part");
+            try {
+                if (dest.getParentFile() != null) dest.getParentFile().mkdirs();
+                Exception lastError = null;
+                for (int attempt = 0; attempt < 4; attempt++) {
+                    try {
+                        long have = part.exists() ? part.length() : 0;
+                        if (expected > 0 && have > expected) { part.delete(); have = 0; }
+                        java.net.HttpURLConnection conn =
+                                (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+                        conn.setConnectTimeout(20000);
+                        conn.setReadTimeout(30000);
+                        conn.setRequestProperty("User-Agent", "naja-android");
+                        if (have > 0) conn.setRequestProperty("Range", "bytes=" + have + "-");
+                        int code = conn.getResponseCode();
+                        if (code == 416 && expected > 0 && have == expected) {
+                            // Already fully downloaded in a previous attempt.
+                        } else if (code == 200 || code == 206) {
+                            boolean append = code == 206 && have > 0;
+                            if (!append) have = 0;
+                            long total = expected > 0 ? expected
+                                    : have + Math.max(0, conn.getContentLengthLong());
+                            try (java.io.InputStream in = new java.io.BufferedInputStream(conn.getInputStream());
+                                 java.io.OutputStream out = new java.io.BufferedOutputStream(
+                                         new java.io.FileOutputStream(part, append))) {
+                                byte[] buf = new byte[65536];
+                                long received = have;
+                                long lastNotify = 0;
+                                int n;
+                                while ((n = in.read(buf)) != -1) {
+                                    out.write(buf, 0, n);
+                                    received += n;
+                                    long now = System.currentTimeMillis();
+                                    if (now - lastNotify > 400) {
+                                        lastNotify = now;
+                                        JSObject data = new JSObject();
+                                        data.put("path", path);
+                                        data.put("received", received);
+                                        data.put("total", total);
+                                        notifyListeners("downloadProgress", data);
+                                    }
+                                }
+                                out.flush();
+                            }
+                        } else {
+                            throw new java.io.IOException("HTTP " + code);
+                        }
+                        conn.disconnect();
+                        long size = part.length();
+                        if (expected > 0 && size != expected) {
+                            throw new java.io.IOException("size " + size + " != " + expected);
+                        }
+                        if (dest.exists()) dest.delete();
+                        if (!part.renameTo(dest)) throw new java.io.IOException("rename failed");
+                        JSObject result = new JSObject();
+                        result.put("path", path);
+                        result.put("bytes", size);
+                        call.resolve(result);
+                        return;
+                    } catch (Exception error) {
+                        lastError = error;
+                        try { Thread.sleep(1500L * (attempt + 1)); } catch (InterruptedException ignored) {}
+                    }
+                }
+                call.reject("download failed: " + (lastError != null ? lastError.getMessage() : "unknown"), lastError);
+            } catch (Exception error) {
+                call.reject("download failed: " + error.getMessage(), error);
+            }
+        }).start();
+    }
 
 }
